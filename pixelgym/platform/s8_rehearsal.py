@@ -1279,6 +1279,7 @@ class Rehearsal:
             self.expect(self.version_attempts()["A"] == 2, "A must have consumed two of four")
             pointer = self.active_pointer()
             counts = self.counts()
+            cap = self.plan["packages"]["B"]["deployment_attempt_cap"]
             for name in ("rollback_to_exhausted_B", "redeploy_exhausted_B"):
                 refusal = self.refused_return_to_b(name)
                 self.expect(refusal is not None, f"{name} was not refused")
@@ -1291,7 +1292,7 @@ class Rehearsal:
                     "fake_sends": self.counts(),
                 }
                 self.expect(
-                    self.active_pointer() == pointer and self.version_attempts()["B"] == 24,
+                    self.active_pointer() == pointer and self.version_attempts()["B"] == cap,
                     f"{name} changed the pointer or B's count",
                 )
             observations["smoke_sends_consumed_by_refusals"] = self.counts().get(

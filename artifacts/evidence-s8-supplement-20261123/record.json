@@ -151,10 +151,17 @@
     },
     "recovery_drill_20261205": {
       "b2": {
-        "downloaded_files": {
-          "s7-20261123-supplement": 15970,
-          "s8-20261123-supplement": 135
+        "downloaded": {
+          "s7-20261123-supplement": {
+            "bytes": 3120913095,
+            "files": 15970
+          },
+          "s8-20261123-supplement": {
+            "bytes": 1694983,
+            "files": 135
+          }
         },
+        "downloaded_equals_observed_on_upload": true,
         "exit_statuses": {
           "control-local-archives-blocked": 1,
           "control-original-s7-blocked": 1,
@@ -217,41 +224,56 @@
         "step_count": 14
       },
       "backblaze_copy_of_drill_logs": {
-        "bucket_total_bytes_with_versions": 30791971547,
-        "bucket_total_objects_with_versions": 24807,
-        "check": {
-          "check_exit_status": 0,
-          "differences": 0,
-          "matching_files": 69
-        },
-        "copy": {
-          "command": "rclone copy ~/.local/state/pixelgym/recovery/20261205/upload bb:<bucket>/s8-supplement-recovery-drill-20261205 --checksum --immutable --transfers 16",
-          "exit_status": 0,
-          "finished_utc": "2026-12-06T06:30:04Z",
-          "log": "copy.log",
-          "started_utc": "2026-12-06T06:30:01Z"
-        },
+        "bucket_total_bytes_with_versions": 30791993230,
+        "bucket_total_objects_with_versions": 24820,
         "estimated_monthly_charge_usd": 0.21,
+        "first_upload": {
+          "bucket_total_bytes_with_versions_after": 30791971547,
+          "bucket_total_objects_with_versions_after": 24807,
+          "check": {
+            "check_exit_status": 0,
+            "differences": 0,
+            "matching_files": 69
+          },
+          "copy": {
+            "command": "rclone copy ~/.local/state/pixelgym/recovery/20261205/upload bb:<bucket>/s8-supplement-recovery-drill-20261205 --checksum --immutable --transfers 16",
+            "exit_status": 0,
+            "finished_utc": "2026-12-06T06:30:04Z",
+            "log": "copy.log",
+            "started_utc": "2026-12-06T06:30:01Z"
+          },
+          "local_files": {
+            "bytes": 62507,
+            "files": 69
+          },
+          "object_lock_observation": {
+            "bucket_type": "allPrivate",
+            "default_retention": {
+              "mode": null,
+              "period": null
+            },
+            "file_retention_modes_observed": [
+              null
+            ],
+            "model_calls": 0,
+            "mutations": 0,
+            "object_lock_enabled": true,
+            "observed_bytes": 62507,
+            "observed_file_count": 69
+          },
+          "observed_equals_local": true
+        },
         "followup_upload_of_backblaze_logs": {
           "check_exit_status": 0,
           "copy_exit_status": 0,
           "differences": 0,
-          "matching_files": 13
-        },
-        "object_lock_observation": {
-          "bucket_type": "allPrivate",
-          "default_retention": {
-            "mode": null,
-            "period": null
+          "local_files": {
+            "bytes": 21683,
+            "files": 13
           },
-          "file_retention_modes_observed": [
-            null
-          ],
-          "model_calls": 0,
-          "mutations": 0,
-          "object_lock_enabled": true,
-          "observed_bytes": 62507,
-          "observed_file_count": 69
+          "matching_equals_local": true,
+          "matching_files": 13,
+          "object_lock_observed": false
         },
         "prefix": "s8-supplement-recovery-drill-20261205",
         "rate_is_operator_statement": true,
@@ -669,13 +691,13 @@
   },
   "generated_by": {
     "operator_statements_file": "operator-statements.json",
-    "operator_statements_sha256": "a5094d4be89110f9235da278c38e55a03bd77c8beadb57346a46c3a4512f571b",
+    "operator_statements_sha256": "228f0bc8eff6464b1a60ae4896e8c6cd914e71d573c82d1319c3574864beee44",
     "script": "scripts/build_s8_supplement_record.py"
   },
   "milestone_verdict": null,
   "operator_statements": {
     "limits": [
-      "The 2026-12-05 restore drill ran on the same host as the runs. Its Backblaze downloads ran outside the sandbox and read credentials from the working checkout's .env. The clone and the virtualenv packages were copied from the working checkout before any sandboxed step. The sandbox profile is allow-default with a deny list. The output was written under the operator's state directory, not in a git-ignored folder in the repository.",
+      "The 2026-12-05 restore drill ran on the same host as the runs. Its Backblaze downloads ran outside the sandbox and read credentials from the working checkout's .env, and the later sandboxed steps of that drill inherited the remaining .env variables (operator_observations.recovery_drill_20261205.environment). The clone and the virtualenv packages were copied from the working checkout before any sandboxed step. The sandbox profile is allow-default with a deny list; the Backblaze drill's profile did not deny the local drill's restored copies. The output was written under the operator's state directory, not in a git-ignored folder in the repository. Object Lock was observed for the 69 files of the first drill-log upload only.",
       "All runs, archives and the verifier ran on one host from the working checkout at 15e5da7c, not in an isolated interpreter.",
       "No Object Lock retention is applied to these prefixes; the listing shows no retention mode on any file. Applying retention needs separate owner approval.",
       "Sandbox enforcement for the two workers is the launcher's own report. Their profile bytes are retained privately and verify against the recorded digests; the profiles contain local paths and are not checked in.",
@@ -697,8 +719,10 @@
       "command_capture": "Each command's log (command, start and finish times, source head, Git status entry count, stdout JSON, exit status, stderr size) was written by a small shell wrapper in the agent's session scratchpad. The wrapper itself is not retained. Commands in the logs show local paths as ~ and the approval text as a reference.",
       "recovery_drill_20261205": {
         "backblaze_logs_upload": "The first upload (69 files) carried the drill logs, tools, sandbox profiles, plan and console logs. The Backblaze logs of that upload and the fixed backup script were added to the same prefix afterwards (13 files) with rclone copy --checksum --immutable and rclone check --one-way; that console log is the source of derived.recovery_drill_20261205.backblaze_copy_of_drill_logs.followup_upload_of_backblaze_logs.",
-        "redaction": "The drill and backup logs replace the home directory with ~ and the bucket name with <bucket> in its rclone remote forms. The bucket name is also a substring of the checkout folder name, so it remains inside checkout paths, as in the 2026-11-22 step files. backup.sh's first redaction pattern missed two rclone output forms (bb:NAME without a slash and 'bucket NAME path'); the two affected private logs were redacted afterwards, and the fixed script is stored beside the as-run one in the Backblaze prefix as backup.post-run-redaction-fix.sh.",
-        "setup": "The drill ran from a separate clone at the run revision with a separate Python 3.12 virtualenv whose third-party packages were copied from the working checkout's .venv, without the editable install of this project. Drill steps ran with the clone as their working directory.",
+        "date": "The drill is labelled 2026-12-05, the operator's local date. Its steps ran from 2026-12-06T06:17Z to 06:29Z and its Backblaze copy at 06:30Z (UTC), as the step files and logs record.",
+        "environment": "In the Backblaze drill, drill.sh exported every .env variable and unset only the Backblaze key ID, the application key and the rclone remote settings after the downloads. The bucket name and one other key-like variable therefore stayed in the environment of the later sandboxed steps (restores, S8 verify and report, negative controls); the sandbox allows network. The S7 bundle verifier ran under env -i. The local drill did not read .env.",
+        "redaction": "The drill and backup logs replace the home directory with ~ and the bucket name with <bucket> in its rclone remote forms; checkout paths are left as recorded. backup.sh's first redaction pattern missed two rclone output forms; the two affected private logs were redacted afterwards, and the fixed script is stored beside the as-run one in the Backblaze prefix as backup.post-run-redaction-fix.sh.",
+        "setup": "The drill ran from a separate clone at the run revision with a separate Python 3.12 virtualenv whose third-party packages were copied from the working checkout's .venv, without the editable install of this project. The restore and s8_rehearsal steps ran with the clone as their working directory; the control steps and the S7 bundle verifier ran from the drill directory, and the S7 verifier imported only from the restored source snapshot.",
         "tools": "setup.sh, drill.sh and backup.sh are retained privately and in the Backblaze prefix, with digests in derived.recovery_drill_20261205; they contain local paths and are not checked in. verify_s7_bundle.py is checked in as verify_s7_bundle.py.txt; it is the 2026-11-22 verifier plus one optional argument naming the archived qualify output (qualify.stdout.json in this run)."
       },
       "upload_order": "Both runs were archived after report rendering, then copied: the S8 state first, then the S7 qualification."

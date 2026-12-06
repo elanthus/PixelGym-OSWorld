@@ -3,8 +3,8 @@
 The supplemental scenario `rollback-exhaustion-supplement-v1` was executed once on 2026-11-23
 (UTC) from revision `15e5da7c96e0c96905a2c4af822cee9795a9aa70`, over a fresh S7 qualification
 made for it at the same revision. This folder records the digests, counts, commands, and exit
-statuses of both runs, their Backblaze copies, and a restore drill of both on 2026-12-05. It
-declares no verdict: the owner grades S8.
+statuses of both runs, their Backblaze copies, and a restore drill of both on 2026-12-05 (local
+time; 2026-12-06 UTC). It declares no verdict: the owner grades S8.
 
 [`record.json`](record.json) is the structured record.
 [`scripts/build_s8_supplement_record.py`](../../scripts/build_s8_supplement_record.py) generates
@@ -82,7 +82,8 @@ the actor and records the approval digest. The four owner decisions are in
 ## Recovery drill, 2026-12-05
 
 On the owner's approval both runs were restored from the local archives and, separately, from the
-Backblaze copies, then verified, in the shape of the
+Backblaze copies, then verified, between 06:17 and 06:29 UTC on 2026-12-06 (the evening of
+2026-12-05 local time, which names the drill), in the shape of the
 [2026-11-22 drill](../evidence-s8-rehearsal-20261119/README.md#recovery-drill-2026-11-22) of the
 full rehearsal. `record.json` holds it under `derived.recovery_drill_20261205`.
 
@@ -99,10 +100,12 @@ full rehearsal. `record.json` holds it under `derived.recovery_drill_20261205`.
 - **Results.** [`local-steps.jsonl`](recovery-drill-20261205/local-steps.jsonl) holds 11 steps
   and [`b2-steps.jsonl`](recovery-drill-20261205/b2-steps.jsonl) holds 14. Every step expected to
   exit 0 did so, and every step expected to exit nonzero did so. The Backblaze download held
-  16,105 objects, the count observed on 2026-11-23. The restored S7 and S8 verification digests,
+  15,970 and 135 files (3,122,608,078 bytes), equal to the counts and bytes observed when the
+  copies were made on 2026-11-23. The restored S7 and S8 verification digests,
   the S8 lifecycle digest, and the S7 seal digest equal the runs'. The S8 verifier's output is
   byte-identical to the archived `verify.stdout.json`, the re-rendered S8 and S7 reports equal the
-  archived ones, and the two drills' verifier outputs are byte-identical.
+  archived ones, and the two drills' verifier outputs are byte-identical (equal stdout SHA-256 in
+  the step files).
 - **Negative controls.** An absent qualification directory and the 2026-11-19 qualification
   (sealed and valid, but not the one the supplement plan binds) each exited nonzero with the
   expected error. Plain `verify` without `--qualification` exited nonzero with a permission error
@@ -110,15 +113,20 @@ full rehearsal. `record.json` holds it under `derived.recovery_drill_20261205`.
 - **Raw output.** Each step's stdout and stderr are retained privately with their SHA-256 in the
   step files. They, the drill tools, the sandbox profiles and the plan were copied to the
   Backblaze prefix `s8-supplement-recovery-drill-20261205` (69 files, `rclone check` 0
-  differences), followed by the upload's own logs (13 files, 0 differences). No retention mode is
-  set on these files. The bucket then held 30,791,971,547 bytes including versions, about $0.21
-  per month at $6.95 per TB per month, read from Backblaze's pricing page on 2026-12-05.
+  differences; the Object Lock listing matches the local file count and bytes and shows no
+  retention mode on them), followed by the upload's own logs (13 files, 0 differences; no Object
+  Lock listing was taken of these). After both uploads the bucket held 30,791,993,230 bytes in
+  24,820 objects including versions, about $0.21 per month at $6.95 per TB per month, read from
+  Backblaze's pricing page on 2026-12-05.
 
 Limits of the drill: it ran on the same host as the runs. The Backblaze downloads ran outside the
-sandbox and read credentials from the working checkout. The clone and the virtualenv packages were
-copied from the working checkout before any sandboxed step. The sandbox profile is allow-default
-with a deny list. The output was written under the operator's state directory, not in a
-git-ignored folder in the repository, because the drill denies the whole working checkout.
+sandbox and read credentials from the working checkout's `.env`; the later sandboxed steps of that
+drill inherited the remaining `.env` variables, including one key-like variable (the S7 verifier
+ran under `env -i`). The clone and the virtualenv packages were copied from the working checkout
+before any sandboxed step. The sandbox profile is allow-default with a deny list, and the
+Backblaze drill's profile did not deny the local drill's restored copies. The output was written
+under the operator's state directory, not in a git-ignored folder in the repository, because the
+drill denies the whole working checkout.
 The owner grades whether this meets the recovery check.
 
 ## Limits

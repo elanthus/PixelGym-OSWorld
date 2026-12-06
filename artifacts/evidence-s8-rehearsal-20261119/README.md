@@ -80,7 +80,9 @@ code and the stored evidence. The sealed rehearsal state is unchanged.
    had capacity left. Exhaustion is shown only by `redeploy_exhausted_B` (`StatefulLoadError`,
    smoke sends 5 to 6). On 2026-11-22 the owner chose to close this with a narrow supplemental
    scenario: exhaust B, explicitly deploy A so that B stays an eligible rollback target, then
-   request rollback. That scenario has not been run and needs separate approval.
+   request rollback. That scenario was executed once on 2026-11-23 (UTC) from revision `15e5da7c`
+   and is recorded in the [supplement record](../evidence-s8-supplement-20261123/README.md). This
+   run's evidence is unchanged, and the owner grades whether the supplement closes the finding.
 3. **No live episode from an old deployment was refused.** Both `409 deployment_changed` probes
    used episodes that had already ended. The live case rests on unit tests only. On 2026-11-22
    the owner accepted those regressions as coverage. This is an explicit exception to integrated

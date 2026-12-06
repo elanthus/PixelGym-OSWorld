@@ -129,8 +129,10 @@ the revision it runs from.
 **Status:** implemented and covered by unit tests and the opt-in real-sandbox integration test.
 Executed once on 2026-11-23 (UTC) from revision `15e5da7c`, over a fresh owner-approved
 qualification at the same revision and an owner-approved scenario approval document
-([evidence record](../artifacts/evidence-s8-supplement-20261123/README.md)). The owner has not
-graded it.
+([evidence record](../artifacts/evidence-s8-supplement-20261123/README.md)). Both runs were
+restored from the local archives and from Backblaze and re-verified on 2026-12-05
+([drill](../artifacts/evidence-s8-supplement-20261123/README.md#recovery-drill-2026-12-05)). The
+owner has not graded it.
 
 The owner also decided on 2026-11-22 to accept the existing unit regressions as coverage for a
 live episode that crosses a deployment change

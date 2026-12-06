@@ -24,6 +24,12 @@
       "date": "2026-11-23",
       "decision": "Approve the filled scenario approval document as written and run the supplement.",
       "recorded_as": "chat; the owner answered \"Approve, run it\". The approved document is derived.supplement.approval_sha256."
+    },
+    {
+      "id": 5,
+      "date": "2026-12-05",
+      "decision": "Run the prepared restore drill of both 2026-11-23 runs from the local archives and from Backblaze, including the Backblaze download, then check in a record of it.",
+      "recorded_as": "chat; the agent asked \"Run the drill, local and Backblaze?\" and the owner answered \"Run both\"; asked \"Check in a drill record like the November one?\", the owner answered \"Yes, open a PR\". The plan the owner approved also set the output location under the operator's state directory rather than a git-ignored folder in the repository, because the drill's isolation control denies the whole working checkout; the owner did not object."
     }
   ],
   "operator_observations": {
@@ -34,10 +40,21 @@
     },
     "command_capture": "Each command's log (command, start and finish times, source head, Git status entry count, stdout JSON, exit status, stderr size) was written by a small shell wrapper in the agent's session scratchpad. The wrapper itself is not retained. Commands in the logs show local paths as ~ and the approval text as a reference.",
     "backblaze_remote": "rclone ran with a b2 remote configured from environment variables loaded from the ignored .env for each command; no rclone config file was written and no credential was printed. The bucket name is not recorded here.",
-    "upload_order": "Both runs were archived after report rendering, then copied: the S8 state first, then the S7 qualification."
+    "upload_order": "Both runs were archived after report rendering, then copied: the S8 state first, then the S7 qualification.",
+    "backblaze_storage_20261205": {
+      "storage_rate_usd_per_tb_month": 6.95,
+      "rate_read_on": "2026-12-05",
+      "rate_source": "Backblaze B2 pricing page, pay-as-you-go storage. The same page and the transaction-pricing page state egress is free up to 3x average monthly data stored, then $0.01/GB, and that Class A, B and C calls are free. The drill downloaded 16,105 objects, 3,122,608,078 bytes, so the expected download charge is $0.00."
+    },
+    "recovery_drill_20261205": {
+      "tools": "setup.sh, drill.sh and backup.sh are retained privately and in the Backblaze prefix, with digests in derived.recovery_drill_20261205; they contain local paths and are not checked in. verify_s7_bundle.py is checked in as verify_s7_bundle.py.txt; it is the 2026-11-22 verifier plus one optional argument naming the archived qualify output (qualify.stdout.json in this run).",
+      "setup": "The drill ran from a separate clone at the run revision with a separate Python 3.12 virtualenv whose third-party packages were copied from the working checkout's .venv, without the editable install of this project. Drill steps ran with the clone as their working directory.",
+      "redaction": "The drill and backup logs replace the home directory with ~ and the bucket name with <bucket> in its rclone remote forms. The bucket name is also a substring of the checkout folder name, so it remains inside checkout paths, as in the 2026-11-22 step files. backup.sh's first redaction pattern missed two rclone output forms (bb:NAME without a slash and 'bucket NAME path'); the two affected private logs were redacted afterwards, and the fixed script is stored beside the as-run one in the Backblaze prefix as backup.post-run-redaction-fix.sh.",
+      "backblaze_logs_upload": "The first upload (69 files) carried the drill logs, tools, sandbox profiles, plan and console logs. The Backblaze logs of that upload and the fixed backup script were added to the same prefix afterwards (13 files) with rclone copy --checksum --immutable and rclone check --one-way; that console log is the source of derived.recovery_drill_20261205.backblaze_copy_of_drill_logs.followup_upload_of_backblaze_logs."
+    }
   },
   "limits": [
-    "No restore drill was run on these copies. The rclone check and Object Lock listing compare the uploaded objects with the local archives; they do not restore and re-verify the runs.",
+    "The 2026-12-05 restore drill ran on the same host as the runs. Its Backblaze downloads ran outside the sandbox and read credentials from the working checkout's .env. The clone and the virtualenv packages were copied from the working checkout before any sandboxed step. The sandbox profile is allow-default with a deny list. The output was written under the operator's state directory, not in a git-ignored folder in the repository.",
     "All runs, archives and the verifier ran on one host from the working checkout at 15e5da7c, not in an isolated interpreter.",
     "No Object Lock retention is applied to these prefixes; the listing shows no retention mode on any file. Applying retention needs separate owner approval.",
     "Sandbox enforcement for the two workers is the launcher's own report. Their profile bytes are retained privately and verify against the recorded digests; the profiles contain local paths and are not checked in.",

@@ -1,5 +1,19 @@
 {
   "derived": {
+    "checked_in_copies": {
+      "recovery-drill-20261205/b2-steps.jsonl": {
+        "equals_private_source": true,
+        "sha256": "5879d86f06620b33d476b426a20e8b3581af7327e3f9691c21f6bea3a9877dc3"
+      },
+      "recovery-drill-20261205/local-steps.jsonl": {
+        "equals_private_source": true,
+        "sha256": "5efccf6ba83255eb5239e2989416c0bf484c3e6430298d1e923576d1f591f5e4"
+      },
+      "recovery-drill-20261205/verify_s7_bundle.py.txt": {
+        "equals_private_source": true,
+        "sha256": "36089d04d28b463b40b9789a5fe88ef1f2dd5e43b43775370ca43a0ccaf86c63"
+      }
+    },
     "qualification": {
       "activation_performed": false,
       "campaign_allowance": 492,
@@ -134,6 +148,181 @@
       "source_binding_sha256": "sha256:0df6c1847bf71f43c9320fca129366cd8482aab93b9182bb660fc9e4a4980943",
       "source_revision": "15e5da7c96e0c96905a2c4af822cee9795a9aa70",
       "verification_sha256": "sha256:0df3445a538a0f30c2780090743e151aa6dea4261a4a05858e6402f76948dbef"
+    },
+    "recovery_drill_20261205": {
+      "b2": {
+        "downloaded_files": {
+          "s7-20261123-supplement": 15970,
+          "s8-20261123-supplement": 135
+        },
+        "exit_statuses": {
+          "control-local-archives-blocked": 1,
+          "control-original-s7-blocked": 1,
+          "control-original-s8-blocked": 1,
+          "control-working-checkout-blocked": 1,
+          "download-s7": 0,
+          "download-s8": 0,
+          "negative-absent-qualification": 1,
+          "negative-different-qualification": 1,
+          "observe-plain-verify-without-qualification": 1,
+          "restore-s7": 0,
+          "restore-s8": 0,
+          "s7-bundle-verify": 0,
+          "s8-recovery-verify": 0,
+          "s8-report": 0
+        },
+        "expected_nonzero_all_nonzero": true,
+        "expected_zero_all_zero": true,
+        "s7_verifier_output": {
+          "activation_performed": false,
+          "archived_report_sha256": "cb6b9d5f3897217395d08e6f3a12372d5d3ac92cf6b0d0698f6e14a4c3c96bf5",
+          "fake_sends": {
+            "qualification": 77
+          },
+          "imports_resolved_under_bundle_source": true,
+          "inspection_unchanged": true,
+          "publication_performed": false,
+          "real_provider_requests": 0,
+          "rendered_report_sha256": "cb6b9d5f3897217395d08e6f3a12372d5d3ac92cf6b0d0698f6e14a4c3c96bf5",
+          "report_sha256": "sha256:289eb5523a7b9272cc18f5791a28c42437f87d11df7ebbebc333ef862f6fd658",
+          "seal_sha256": "sha256:4eeeeb210c9a98b44fabab6bb0ed428f1e6d50b7a48ec17ddfc07993fa14f68b",
+          "source_binding_sha256": "sha256:0df6c1847bf71f43c9320fca129366cd8482aab93b9182bb660fc9e4a4980943",
+          "source_revision": "15e5da7c96e0c96905a2c4af822cee9795a9aa70",
+          "verification_sha256": "sha256:0df3445a538a0f30c2780090743e151aa6dea4261a4a05858e6402f76948dbef"
+        },
+        "s8_report_sha256_archived_copy": "e78138e316ece7dc48bb0492cb570e88536806fb6a7e9e0f9e09e89ae2273ce2",
+        "s8_report_sha256_rendered": "e78138e316ece7dc48bb0492cb570e88536806fb6a7e9e0f9e09e89ae2273ce2",
+        "s8_verifier_output": {
+          "campaign_total": 104,
+          "fake_sends": {
+            "B": 24,
+            "qualification": 77,
+            "smoke": 3
+          },
+          "lifecycle_sha256": "sha256:6f0e50abfc1f97be33075d801a3fd2ad39299ed804852f50dadd6a5d2abe8555",
+          "milestone_verdict": null,
+          "publication_performed": false,
+          "qualification_seal_verified": true,
+          "real_provider_requests": 0,
+          "verification_sha256": "sha256:4f3af54f621e502f9d6f0254d923b809c82103d444019600c2fb298047a41f91"
+        },
+        "s8_verifier_output_equals_archived_verify_stdout": true,
+        "sandbox_profile_sha256": "4bd414fef0ac91e7a0458833583721fc6b735ee89925ce5861f3152643e5fa9a",
+        "sandboxed_steps": 12,
+        "stderr_last_line": {
+          "negative-absent-qualification": "ValueError: the S7 qualification directory given for recovery is absent",
+          "negative-different-qualification": "ValueError: the S7 qualification seal differs from the digest in the S8 plan",
+          "observe-plain-verify-without-qualification": "PermissionError: [Errno 1] Operation not permitted: '~/.local/state/pixelgym/evidence/runs/s7-20261123-supplement/qualification'"
+        },
+        "step_count": 14
+      },
+      "backblaze_copy_of_drill_logs": {
+        "bucket_total_bytes_with_versions": 30791971547,
+        "bucket_total_objects_with_versions": 24807,
+        "check": {
+          "check_exit_status": 0,
+          "differences": 0,
+          "matching_files": 69
+        },
+        "copy": {
+          "command": "rclone copy ~/.local/state/pixelgym/recovery/20261205/upload bb:<bucket>/s8-supplement-recovery-drill-20261205 --checksum --immutable --transfers 16",
+          "exit_status": 0,
+          "finished_utc": "2026-12-06T06:30:04Z",
+          "log": "copy.log",
+          "started_utc": "2026-12-06T06:30:01Z"
+        },
+        "estimated_monthly_charge_usd": 0.21,
+        "followup_upload_of_backblaze_logs": {
+          "check_exit_status": 0,
+          "copy_exit_status": 0,
+          "differences": 0,
+          "matching_files": 13
+        },
+        "object_lock_observation": {
+          "bucket_type": "allPrivate",
+          "default_retention": {
+            "mode": null,
+            "period": null
+          },
+          "file_retention_modes_observed": [
+            null
+          ],
+          "model_calls": 0,
+          "mutations": 0,
+          "object_lock_enabled": true,
+          "observed_bytes": 62507,
+          "observed_file_count": 69
+        },
+        "prefix": "s8-supplement-recovery-drill-20261205",
+        "rate_is_operator_statement": true,
+        "storage_rate_usd_per_tb_month": 6.95
+      },
+      "backup_script_sha256_as_run": "e940bb0d0486340bb937f45234d278c07f485c14ea8e07b20395312750befd95",
+      "code_revision": "15e5da7c96e0c96905a2c4af822cee9795a9aa70",
+      "code_revision_equals_run_revision": true,
+      "drill_script_sha256": "af3ec26f6eb5c247815510b9505e94f60b1b1b37c21be2d80a57a57103fc0b6e",
+      "local": {
+        "exit_statuses": {
+          "control-original-s7-blocked": 1,
+          "control-original-s8-blocked": 1,
+          "control-working-checkout-blocked": 1,
+          "negative-absent-qualification": 1,
+          "negative-different-qualification": 1,
+          "observe-plain-verify-without-qualification": 1,
+          "restore-s7": 0,
+          "restore-s8": 0,
+          "s7-bundle-verify": 0,
+          "s8-recovery-verify": 0,
+          "s8-report": 0
+        },
+        "expected_nonzero_all_nonzero": true,
+        "expected_zero_all_zero": true,
+        "s7_verifier_output": {
+          "activation_performed": false,
+          "archived_report_sha256": "cb6b9d5f3897217395d08e6f3a12372d5d3ac92cf6b0d0698f6e14a4c3c96bf5",
+          "fake_sends": {
+            "qualification": 77
+          },
+          "imports_resolved_under_bundle_source": true,
+          "inspection_unchanged": true,
+          "publication_performed": false,
+          "real_provider_requests": 0,
+          "rendered_report_sha256": "cb6b9d5f3897217395d08e6f3a12372d5d3ac92cf6b0d0698f6e14a4c3c96bf5",
+          "report_sha256": "sha256:289eb5523a7b9272cc18f5791a28c42437f87d11df7ebbebc333ef862f6fd658",
+          "seal_sha256": "sha256:4eeeeb210c9a98b44fabab6bb0ed428f1e6d50b7a48ec17ddfc07993fa14f68b",
+          "source_binding_sha256": "sha256:0df6c1847bf71f43c9320fca129366cd8482aab93b9182bb660fc9e4a4980943",
+          "source_revision": "15e5da7c96e0c96905a2c4af822cee9795a9aa70",
+          "verification_sha256": "sha256:0df3445a538a0f30c2780090743e151aa6dea4261a4a05858e6402f76948dbef"
+        },
+        "s8_report_sha256_archived_copy": "e78138e316ece7dc48bb0492cb570e88536806fb6a7e9e0f9e09e89ae2273ce2",
+        "s8_report_sha256_rendered": "e78138e316ece7dc48bb0492cb570e88536806fb6a7e9e0f9e09e89ae2273ce2",
+        "s8_verifier_output": {
+          "campaign_total": 104,
+          "fake_sends": {
+            "B": 24,
+            "qualification": 77,
+            "smoke": 3
+          },
+          "lifecycle_sha256": "sha256:6f0e50abfc1f97be33075d801a3fd2ad39299ed804852f50dadd6a5d2abe8555",
+          "milestone_verdict": null,
+          "publication_performed": false,
+          "qualification_seal_verified": true,
+          "real_provider_requests": 0,
+          "verification_sha256": "sha256:4f3af54f621e502f9d6f0254d923b809c82103d444019600c2fb298047a41f91"
+        },
+        "s8_verifier_output_equals_archived_verify_stdout": true,
+        "sandbox_profile_sha256": "5105611f96f3a8145c00008db8d21696c8a2ac011b280eea1001ce32f4629da1",
+        "sandboxed_steps": 11,
+        "stderr_last_line": {
+          "negative-absent-qualification": "ValueError: the S7 qualification directory given for recovery is absent",
+          "negative-different-qualification": "ValueError: the S7 qualification seal differs from the digest in the S8 plan",
+          "observe-plain-verify-without-qualification": "PermissionError: [Errno 1] Operation not permitted: '~/.local/state/pixelgym/evidence/runs/s7-20261123-supplement/qualification'"
+        },
+        "step_count": 11
+      },
+      "s7_verifier_sha256": "36089d04d28b463b40b9789a5fe88ef1f2dd5e43b43775370ca43a0ccaf86c63",
+      "setup_script_sha256": "abdc500cad92688c4ce20dea430847b2bce8dbf4bddf58fb53f0a503939dba28",
+      "verifier_outputs_identical_across_drills": true
     },
     "retention": {
       "backblaze_prefixes": {
@@ -480,13 +669,13 @@
   },
   "generated_by": {
     "operator_statements_file": "operator-statements.json",
-    "operator_statements_sha256": "7421d565b5ad1cd838cfab1d0397b6e9f46288cceaca4d37ff0cc65ee94f5ac8",
+    "operator_statements_sha256": "a5094d4be89110f9235da278c38e55a03bd77c8beadb57346a46c3a4512f571b",
     "script": "scripts/build_s8_supplement_record.py"
   },
   "milestone_verdict": null,
   "operator_statements": {
     "limits": [
-      "No restore drill was run on these copies. The rclone check and Object Lock listing compare the uploaded objects with the local archives; they do not restore and re-verify the runs.",
+      "The 2026-12-05 restore drill ran on the same host as the runs. Its Backblaze downloads ran outside the sandbox and read credentials from the working checkout's .env. The clone and the virtualenv packages were copied from the working checkout before any sandboxed step. The sandbox profile is allow-default with a deny list. The output was written under the operator's state directory, not in a git-ignored folder in the repository.",
       "All runs, archives and the verifier ran on one host from the working checkout at 15e5da7c, not in an isolated interpreter.",
       "No Object Lock retention is applied to these prefixes; the listing shows no retention mode on any file. Applying retention needs separate owner approval.",
       "Sandbox enforcement for the two workers is the launcher's own report. Their profile bytes are retained privately and verify against the recorded digests; the profiles contain local paths and are not checked in.",
@@ -500,7 +689,18 @@
         "rate_source": "Backblaze B2 pricing page, pay-as-you-go storage; the page also states the first 10 GB of storage is free, which the estimate does not subtract",
         "storage_rate_usd_per_tb_month": 6.95
       },
+      "backblaze_storage_20261205": {
+        "rate_read_on": "2026-12-05",
+        "rate_source": "Backblaze B2 pricing page, pay-as-you-go storage. The same page and the transaction-pricing page state egress is free up to 3x average monthly data stored, then $0.01/GB, and that Class A, B and C calls are free. The drill downloaded 16,105 objects, 3,122,608,078 bytes, so the expected download charge is $0.00.",
+        "storage_rate_usd_per_tb_month": 6.95
+      },
       "command_capture": "Each command's log (command, start and finish times, source head, Git status entry count, stdout JSON, exit status, stderr size) was written by a small shell wrapper in the agent's session scratchpad. The wrapper itself is not retained. Commands in the logs show local paths as ~ and the approval text as a reference.",
+      "recovery_drill_20261205": {
+        "backblaze_logs_upload": "The first upload (69 files) carried the drill logs, tools, sandbox profiles, plan and console logs. The Backblaze logs of that upload and the fixed backup script were added to the same prefix afterwards (13 files) with rclone copy --checksum --immutable and rclone check --one-way; that console log is the source of derived.recovery_drill_20261205.backblaze_copy_of_drill_logs.followup_upload_of_backblaze_logs.",
+        "redaction": "The drill and backup logs replace the home directory with ~ and the bucket name with <bucket> in its rclone remote forms. The bucket name is also a substring of the checkout folder name, so it remains inside checkout paths, as in the 2026-11-22 step files. backup.sh's first redaction pattern missed two rclone output forms (bb:NAME without a slash and 'bucket NAME path'); the two affected private logs were redacted afterwards, and the fixed script is stored beside the as-run one in the Backblaze prefix as backup.post-run-redaction-fix.sh.",
+        "setup": "The drill ran from a separate clone at the run revision with a separate Python 3.12 virtualenv whose third-party packages were copied from the working checkout's .venv, without the editable install of this project. Drill steps ran with the clone as their working directory.",
+        "tools": "setup.sh, drill.sh and backup.sh are retained privately and in the Backblaze prefix, with digests in derived.recovery_drill_20261205; they contain local paths and are not checked in. verify_s7_bundle.py is checked in as verify_s7_bundle.py.txt; it is the 2026-11-22 verifier plus one optional argument naming the archived qualify output (qualify.stdout.json in this run)."
+      },
       "upload_order": "Both runs were archived after report rendering, then copied: the S8 state first, then the S7 qualification."
     },
     "owner_decisions": [
@@ -527,6 +727,12 @@
         "decision": "Approve the filled scenario approval document as written and run the supplement.",
         "id": 4,
         "recorded_as": "chat; the owner answered \"Approve, run it\". The approved document is derived.supplement.approval_sha256."
+      },
+      {
+        "date": "2026-12-05",
+        "decision": "Run the prepared restore drill of both 2026-11-23 runs from the local archives and from Backblaze, including the Backblaze download, then check in a record of it.",
+        "id": 5,
+        "recorded_as": "chat; the agent asked \"Run the drill, local and Backblaze?\" and the owner answered \"Run both\"; asked \"Check in a drill record like the November one?\", the owner answered \"Yes, open a PR\". The plan the owner approved also set the output location under the operator's state directory rather than a git-ignored folder in the repository, because the drill's isolation control denies the whole working checkout; the owner did not object."
       }
     ],
     "schema_version": "pixelgym-s8-supplement-operator-statements-v1"

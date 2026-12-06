@@ -61,7 +61,7 @@
     "qualify, verify, and report exit statuses for s7-20261027-s8driver were partly not captured in its own logs; that run was not used for this rehearsal",
     "worker sandbox proofs are self-reported by the launcher and their profile text was not retained",
     "the recovery check follows the 2026-11-20 amendment (Backblaze), which was written after the restores ran; the verifier was not run in an isolated interpreter",
-    "the rollback-to-B probe shows the lineage rule, not exhaustion; the supplemental scenario the owner chose for it has not been run",
+    "the rollback-to-B probe shows the lineage rule, not exhaustion; the supplemental scenario the owner chose for it was executed once on 2026-11-23 and is recorded separately in artifacts/evidence-s8-supplement-20261123; the owner has not graded it",
     "stale-deployment refusals were observed only for ended episodes; the owner accepted unit regressions for the live case",
     "operator_statements and derived.storage_estimate rest on what the operator typed; a reviewer without the private inputs cannot recompute the derived block"
   ],
@@ -168,7 +168,7 @@
       "date": "2026-11-22",
       "decision": "the rollback-for-exhaustion gap will be closed by a narrow supplemental scenario: exhaust B, explicitly deploy A so that B stays an eligible rollback target, then request rollback, capturing B's candidate ID, the exhaustion error, the rollback_failed audit event, A's unchanged deployment ID, and B's unchanged attempt count, with activation smoke sends accounted separately",
       "id": 5,
-      "recorded_as": "given in chat; the scenario has not been run and needs separate approval"
+      "recorded_as": "given in chat; the owner approved the scenario on 2026-11-23 and it was executed once that day, recorded in artifacts/evidence-s8-supplement-20261123"
     },
     {
       "date": "2026-11-22",
@@ -192,7 +192,7 @@
     {
       "finding": "the observation labelled rollback_to_exhausted_B was refused by the rollback lineage rule (TransitionError, candidate_id null), not by an exhaustion check; exhaustion is shown only by redeploy_exhausted_B (StatefulLoadError)",
       "id": 2,
-      "status": "confirmed in lifecycle.json; sealed evidence is unchanged. On 2026-11-22 the owner chose to close this with a narrow supplemental scenario (owner decision 5), which has not been run and needs separate approval"
+      "status": "confirmed in lifecycle.json; sealed evidence is unchanged. On 2026-11-22 the owner chose to close this with a narrow supplemental scenario (owner decision 5). That scenario was executed once on 2026-11-23 from revision 15e5da7c and is recorded in artifacts/evidence-s8-supplement-20261123; this run's evidence does not change and the owner grades whether the supplement closes the finding"
     },
     {
       "finding": "both 409 deployment_changed probes used episodes that had already ended; no live episode from an old deployment was refused in the rehearsal",

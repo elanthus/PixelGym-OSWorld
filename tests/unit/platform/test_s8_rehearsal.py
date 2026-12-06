@@ -977,6 +977,39 @@ def test_expectation_violation_is_a_sealed_stop_with_its_message(
     assert failure["fake_sends"] == {"qualification": 77}
 
 
+def test_step_6_compares_b_attempts_with_the_plan_cap(
+    qualified_fixture: Path,  # noqa: F811
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    launcher = LocalWorkerLauncher()
+    synthetic_host(monkeypatch)
+    state = prepared_state(qualified_fixture, tmp_path, "plan-cap")
+    original = Rehearsal.step_6
+
+    def step_6_with_a_different_plan_cap(self: Rehearsal) -> None:
+        # B holds 24 attempts here. A plan cap of 23 must stop the step; a literal 24 would not.
+        self.plan["packages"]["B"]["deployment_attempt_cap"] = 23
+        original(self)
+
+    monkeypatch.setattr(Rehearsal, "step_6", step_6_with_a_different_plan_cap)
+    rehearsal = Rehearsal(
+        qualified_fixture.parent / "checkout",
+        state,
+        preparer_factory=unit_preparer(launcher),
+        require_os_sandbox=False,
+    )
+    with cli.no_inet_sockets(), pytest.raises(RehearsalStopped, match="B's count"):
+        rehearsal.run()
+    failure = read_json(state / "failure.json")
+    assert failure["stage"] == STEP_NAMES[5]
+    assert failure["message"] == "rollback_to_exhausted_B changed the pointer or B's count"
+    assert [s["name"] for s in failure["completed_steps"]] == list(STEP_NAMES[:5])
+    stopped = failure["stopped_step"]["observations"]["rollback_to_exhausted_B"]
+    assert stopped["b_attempts"] == 24 and stopped["pointer_preserved"] is True
+    assert launcher.processes and all(p.poll() is not None for p in launcher.processes)
+
+
 def test_lifecycle_steps_must_run_in_order(
     qualified_fixture: Path,  # noqa: F811
     tmp_path: Path,

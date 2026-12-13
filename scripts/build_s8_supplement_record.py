@@ -13,6 +13,10 @@ The 2026-12-05 restore drill is derived from its private logs with the rehearsal
 reader, so its restored verification, lifecycle and seal digests must equal the runs'. The step
 files and the S7 verifier checked in beside the record must equal their private sources.
 
+The 2026-12-12 rerun of the Backblaze drill is derived the same way from its own private folder.
+Its environment and denial controls are recorded as observed, and its outputs are compared with
+the 2026-12-05 Backblaze drill's.
+
 The qualification and supplement sections reuse the rehearsal record's readers
 (``scripts/build_s8_evidence_record.py``), so both records apply the same digest and seal
 checks, including the S8 state against its seal. This builder also checks each archive
@@ -57,6 +61,7 @@ SCHEMA = "pixelgym-s8-supplement-evidence-record-v1"
 STATEMENTS_SCHEMA = "pixelgym-s8-supplement-operator-statements-v1"
 S7_RUN, S8_RUN = "s7-20261123-supplement", "s8-20261123-supplement"
 DRILL, DRILL_PREFIX = "recovery-drill-20261205", "s8-supplement-recovery-drill-20261205"
+RERUN, RERUN_PREFIX = "recovery-drill-20261212", "s8-supplement-recovery-drill-20261212"
 _EVIDENCE = Path.home() / ".local/state/pixelgym/evidence"
 
 __all__ = ["Inputs", "MissingInput", "build", "main"]
@@ -72,6 +77,7 @@ class Inputs:
     archives: Path
     b2_logs: Path
     drill: Path
+    rerun: Path
 
     @classmethod
     def defaults(cls) -> Inputs:
@@ -83,6 +89,7 @@ class Inputs:
             archives=_EVIDENCE / "archives",
             b2_logs=s8_run / "review/b2-logs",
             drill=_EVIDENCE.parent / "recovery/20261205",
+            rerun=_EVIDENCE.parent / "recovery/20261212",
         )
 
 
@@ -239,6 +246,24 @@ _DRILL_COPIES = {
     "b2-steps.jsonl": "drill-b2/logs/steps.jsonl",
     "verify_s7_bundle.py.txt": "tools/verify_s7_bundle.py",
 }
+_RERUN_FILES = (
+    "drill-b2/logs/control-environment-seen-by-steps.stdout",
+    "drill-b2/logs/control-network-blocked.stderr",
+    "tools/verify_s7_bundle.py",
+    "tools/drill.sh",
+    "tools/setup.sh",
+    "tools/b2-download.sh",
+    "upload/tools/backup.sh",
+    "b2-logs/copy.log",
+    "b2-logs/check.log",
+    "b2-logs/check.stderr",
+    "b2-logs/object-lock.stdout",
+    "b2-logs/bucket-size.stdout",
+    "upload-2.console.log",
+)
+_RERUN_COPIES = {"b2-steps.jsonl": "drill-b2/logs/steps.jsonl"}
+_ENV_PREFIX = "/usr/bin/env -i "
+_ENV_CONTROL = "control-environment-seen-by-steps"
 
 
 def _require_drill_inputs(inputs: Inputs, public: Path) -> None:
@@ -249,13 +274,16 @@ def _require_drill_inputs(inputs: Inputs, public: Path) -> None:
     ]
     paths += [inputs.drill / f for f in _DRILL_FILES]
     paths += [public / DRILL / name for name in _DRILL_COPIES]
+    paths += [inputs.rerun / "drill-b2" / f for f in _DRILL_SIDE_FILES]
+    paths += [inputs.rerun / f for f in _RERUN_FILES]
+    paths += [public / RERUN / name for name in _RERUN_COPIES]
     for path in paths:
         if not path.is_file():
             raise MissingInput(
                 f"required private input is absent: {rehearsal_record.redact(str(path))}"
             )
     folders = ("drill-b2/download/s7", "drill-b2/download/s8", "upload", "upload-2")
-    for folder in (inputs.drill / name for name in folders):
+    for folder in (root / name for root in (inputs.drill, inputs.rerun) for name in folders):
         if not any(f.is_file() for f in folder.rglob("*")):
             raise MissingInput(
                 f"required private input is absent: {rehearsal_record.redact(str(folder))}"
@@ -276,7 +304,7 @@ def recovery_drill(
 ) -> dict[str, Any]:
     """The 2026-12-05 drill: restores from the local archives and from Backblaze, re-verified with
     the original runs and the working checkout blocked, and the Backblaze copy of its logs."""
-    drill, logs = inputs.drill, inputs.drill / "b2-logs"
+    drill = inputs.drill
     # Read every input first; the digest comparisons follow.
     revisions = {
         _text(drill / f"drill-{side}/logs/checkout-revision.txt").strip()
@@ -297,11 +325,7 @@ def recovery_drill(
         "setup_script_sha256": _sha256(drill / "tools/setup.sh"),
         "backup_script_sha256_as_run": _sha256(drill / "upload/tools/backup.sh"),
     }
-    copy = command_log(logs / "copy.log")
-    check = {**rehearsal_record._rclone_check(logs / "check.stderr")}
-    check["check_exit_status"] = command_log(logs / "check.log")["exit_status"]
-    observation = rehearsal_record._observation(logs / "object-lock.stdout")
-    first_size = _json(logs / "bucket-size.stdout")
+    first = _first_log_upload(drill)
     followup_log = drill / "upload-2.console.log"
     followup = {
         "copy_exit_status": rehearsal_record._copy_exit(followup_log),
@@ -310,7 +334,7 @@ def recovery_drill(
     final = re.search(r"bucket total (\d+) (\d+)", _text(followup_log))
     if final is None:
         raise MissingInput("the follow-up upload log holds no bucket total")
-    first_upload, second_upload = _tree(drill / "upload"), _tree(drill / "upload-2")
+    second_upload = _tree(drill / "upload-2")
 
     sides = {
         side: rehearsal_record._drill_side(drill / f"drill-{side}", qualified, supplemented)
@@ -341,17 +365,7 @@ def recovery_drill(
         and sides["local"]["s8_verifier_output"] == sides["b2"]["s8_verifier_output"],
         "backblaze_copy_of_drill_logs": {
             "prefix": DRILL_PREFIX,
-            "first_upload": {
-                "copy": copy,
-                "check": check,
-                "local_files": first_upload,
-                "object_lock_observation": observation,
-                "observed_equals_local": observation["observed_file_count"] == first_upload["files"]
-                and observation["observed_bytes"] == first_upload["bytes"]
-                and check["matching_files"] == first_upload["files"],
-                "bucket_total_bytes_with_versions_after": first_size["bytes"],
-                "bucket_total_objects_with_versions_after": first_size["count"],
-            },
+            "first_upload": first,
             "followup_upload_of_backblaze_logs": {
                 **followup,
                 "local_files": second_upload,
@@ -367,19 +381,164 @@ def recovery_drill(
     }
 
 
+def _environment_observation(text: str, steps: list[dict[str, Any]]) -> tuple[list[str], int]:
+    """The lines of the control's ``env`` listing that its own command passed, and how many
+    other lines were withheld.
+
+    ``env`` output does not mark where one variable ends, so a leaked multi-line value can look
+    like further variables, including ones named PATH or LANG. A line is recorded only when it
+    equals an assignment in the control step's command, which the step file already publishes.
+    Every other line is counted and withheld whole, name included.
+    """
+    command = next((s["command"] for s in steps if s["name"] == _ENV_CONTROL), "")
+    passed: set[str] = set()
+    if command.startswith(_ENV_PREFIX):
+        for word in command.removeprefix(_ENV_PREFIX).split():
+            if "=" not in word:
+                break
+            passed.add(word)
+    lines = text.splitlines()
+    recorded = sorted(line for line in lines if line in passed)
+    return recorded, len(lines) - len(recorded)
+
+
+def _first_log_upload(root: Path) -> dict[str, Any]:
+    """The first upload of a drill's logs: copy, check, Object Lock listing and bucket size."""
+    logs, local = root / "b2-logs", _tree(root / "upload")
+    check = {**rehearsal_record._rclone_check(logs / "check.stderr")}
+    check["check_exit_status"] = command_log(logs / "check.log")["exit_status"]
+    observation = rehearsal_record._observation(logs / "object-lock.stdout")
+    size = _json(logs / "bucket-size.stdout")
+    return {
+        "copy": command_log(logs / "copy.log"),
+        "check": check,
+        "local_files": local,
+        "object_lock_observation": observation,
+        "observed_equals_local": observation["observed_file_count"] == local["files"]
+        and observation["observed_bytes"] == local["bytes"]
+        and check["matching_files"] == local["files"],
+        "bucket_total_bytes_with_versions_after": size["bytes"],
+        "bucket_total_objects_with_versions_after": size["count"],
+    }
+
+
+def recovery_rerun(
+    inputs: Inputs,
+    qualified: dict[str, Any],
+    supplemented: dict[str, Any],
+    retained: dict[str, Any],
+    storage_rate_usd_per_tb_month: float,
+) -> dict[str, Any]:
+    """The 2026-12-12 rerun of the Backblaze drill: a new download, restored and re-verified with
+    an emptied environment, no network, and the 2026-12-05 drill folder denied."""
+    rerun, side = inputs.rerun, inputs.rerun / "drill-b2"
+    logs = side / "logs"
+    # Read every input first; the digest comparisons follow.
+    steps = rehearsal_record._steps(logs / "steps.jsonl")
+    environment, withheld = _environment_observation(_text(logs / f"{_ENV_CONTROL}.stdout"), steps)
+    # A control that connected leaves no error; record that as null.
+    network_stderr = _text(logs / "control-network-blocked.stderr").strip().splitlines()
+    network_error = rehearsal_record.redact(network_stderr[-1]) if network_stderr else None
+    profile = _text(side / "sandbox-profile.sb")
+    revision = _text(logs / "checkout-revision.txt").strip()
+    earlier = inputs.drill / "drill-b2"
+    equal_to_earlier = {
+        f"{name}_sha256_equal": _sha256(logs / f"{name}.stdout")
+        == _sha256(earlier / "logs" / f"{name}.stdout")
+        for name in ("s7-bundle-verify", "s8-recovery-verify", "s8-report")
+    }
+    verify_equals_archive = _sha256(logs / "s8-recovery-verify.stdout") == _sha256(
+        side / "s8/run/review/command-logs/verify.stdout.json"
+    )
+    downloaded = {
+        run: _tree(side / "download" / key) for run, key in ((S7_RUN, "s7"), (S8_RUN, "s8"))
+    }
+    tools = {
+        "s7_verifier_sha256": _sha256(rerun / "tools/verify_s7_bundle.py"),
+        "s7_verifier_equals_20261205_verifier": _sha256(rerun / "tools/verify_s7_bundle.py")
+        == _sha256(inputs.drill / "tools/verify_s7_bundle.py"),
+        "drill_script_sha256": _sha256(rerun / "tools/drill.sh"),
+        "setup_script_sha256": _sha256(rerun / "tools/setup.sh"),
+        "download_script_sha256": _sha256(rerun / "tools/b2-download.sh"),
+        "backup_script_sha256_as_run": _sha256(rerun / "upload/tools/backup.sh"),
+    }
+    first = _first_log_upload(rerun)
+    followup_log = rerun / "upload-2.console.log"
+    followup = {
+        "copy_exit_status": rehearsal_record._copy_exit(followup_log),
+        **rehearsal_record._rclone_check(followup_log),
+    }
+    sizes = [json.loads(x) for x in _text(followup_log).splitlines() if x.startswith("{")]
+    if not sizes:
+        raise MissingInput("the follow-up upload log holds no bucket total")
+    second_upload = _tree(rerun / "upload-2")
+
+    b2 = rehearsal_record._drill_side(side, qualified, supplemented)
+    b2["s8_verifier_output_equals_archived_verify_stdout"] = verify_equals_archive
+    b2["downloaded"] = downloaded
+    b2["downloaded_equals_observed_on_upload"] = downloaded == {
+        run: {
+            "files": retained["backblaze_prefixes"][run]["observed_file_count"],
+            "bytes": retained["backblaze_prefixes"][run]["observed_bytes"],
+        }
+        for run in (S7_RUN, S8_RUN)
+    }
+    sandboxed = [s for s in steps if s["sandboxed"]]
+    total = int(sizes[-1]["bytes"])
+    return {
+        "code_revision": revision,
+        "code_revision_equals_run_revision": revision == supplemented["source_revision"],
+        **tools,
+        "b2": b2,
+        "isolation": {
+            "environment_control_lines_equal_to_passed_assignments": environment,
+            "environment_control_other_lines_withheld": withheld,
+            "sandboxed_step_commands_starting_with_env_i": sum(
+                1 for s in sandboxed if s["command"].startswith(_ENV_PREFIX)
+            ),
+            "sandboxed_steps": len(sandboxed),
+            "unsandboxed_steps": [s["name"] for s in steps if not s["sandboxed"]],
+            "profile_is_allow_default": "(allow default)" in profile,
+            "profile_denies_network": "(deny network*)" in profile,
+            "profile_denies_20261205_drill_folder": 'recovery/20261205")' in profile,
+            "network_control_stderr_last_line": network_error,
+        },
+        "outputs_equal_20261205_b2_drill": equal_to_earlier,
+        "backblaze_copy_of_drill_logs": {
+            "prefix": RERUN_PREFIX,
+            "first_upload": first,
+            "followup_upload_of_backblaze_logs": {
+                **followup,
+                "local_files": second_upload,
+                "matching_equals_local": followup["matching_files"] == second_upload["files"],
+                "object_lock_observed": False,
+            },
+            "bucket_total_bytes_with_versions": total,
+            "bucket_total_objects_with_versions": int(sizes[-1]["count"]),
+            "storage_rate_usd_per_tb_month": storage_rate_usd_per_tb_month,
+            "rate_is_operator_statement": True,
+            "estimated_monthly_charge_usd": round(total / 1e12 * storage_rate_usd_per_tb_month, 2),
+        },
+    }
+
+
 def checked_in_copies(inputs: Inputs, public: Path) -> dict[str, Any]:
     """The drill step files and verifier checked in beside the record must equal their sources."""
     digests = {
-        name: (_sha256(public / DRILL / name), _sha256(inputs.drill / private))
-        for name, private in _DRILL_COPIES.items()
+        f"{folder}/{name}": (_sha256(public / folder / name), _sha256(root / private))
+        for folder, root, names in (
+            (DRILL, inputs.drill, _DRILL_COPIES),
+            (RERUN, inputs.rerun, _RERUN_COPIES),
+        )
+        for name, private in names.items()
     }
     copies = {}
     for name, (public_digest, private_digest) in digests.items():
         _require(
             public_digest == private_digest,
-            f"checked-in {DRILL}/{name} differs from its private source",
+            f"checked-in {name} differs from its private source",
         )
-        copies[f"{DRILL}/{name}"] = {"sha256": public_digest, "equals_private_source": True}
+        copies[name] = {"sha256": public_digest, "equals_private_source": True}
     return copies
 
 
@@ -400,6 +559,7 @@ def build(inputs: Inputs, statements_path: Path) -> dict[str, Any]:
     size = _json(inputs.b2_logs / "bucket-size.json")
     storage = statements["operator_observations"]["backblaze_storage"]
     drill_rate = statements["operator_observations"]["backblaze_storage_20261205"]
+    rerun_rate = statements["operator_observations"]["backblaze_storage_20261212"]
     retained = retention(inputs)
     record = {
         "schema_version": SCHEMA,
@@ -419,6 +579,13 @@ def build(inputs: Inputs, statements_path: Path) -> dict[str, Any]:
                 supplemented,
                 retained,
                 drill_rate["storage_rate_usd_per_tb_month"],
+            ),
+            "recovery_rerun_20261212": recovery_rerun(
+                inputs,
+                qualified,
+                supplemented,
+                retained,
+                rerun_rate["storage_rate_usd_per_tb_month"],
             ),
             "checked_in_copies": checked_in_copies(inputs, statements_path.parent),
             "storage_estimate": {

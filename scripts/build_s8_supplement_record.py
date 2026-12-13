@@ -263,7 +263,11 @@ _RERUN_FILES = (
 )
 _RERUN_COPIES = {"b2-steps.jsonl": "drill-b2/logs/steps.jsonl"}
 _ENV_PREFIX = "/usr/bin/env -i "
-_ENV_VALUES_RECORDED = ("PATH", "LANG")
+# The two variables the rerun's steps were given, each with the plain form its value may take.
+_ENV_RECORDED = {
+    "PATH": re.compile(r"[A-Za-z0-9_./:-]*"),
+    "LANG": re.compile(r"[A-Za-z0-9_.@-]*"),
+}
 
 
 def _require_drill_inputs(inputs: Inputs, public: Path) -> None:
@@ -381,6 +385,26 @@ def recovery_drill(
     }
 
 
+def _environment_observation(text: str) -> tuple[list[str], int]:
+    """The PATH and LANG lines of an ``env`` listing, and how many other lines were withheld.
+
+    ``env`` output does not mark where one variable ends, so a leaked multi-line value can look
+    like further variables. Only a PATH or LANG line that appears once with a plain value is
+    recorded. Every other line is counted and withheld whole, name included.
+    """
+    lines = text.splitlines()
+    names = [line.partition("=")[0] for line in lines]
+    recorded = sorted(
+        line
+        for line, name in zip(lines, names, strict=True)
+        if name in _ENV_RECORDED
+        and names.count(name) == 1
+        and "=" in line
+        and _ENV_RECORDED[name].fullmatch(line.partition("=")[2])
+    )
+    return recorded, len(lines) - len(recorded)
+
+
 def _first_log_upload(root: Path) -> dict[str, Any]:
     """The first upload of a drill's logs: copy, check, Object Lock listing and bucket size."""
     logs, local = root / "b2-logs", _tree(root / "upload")
@@ -414,16 +438,8 @@ def recovery_rerun(
     logs = side / "logs"
     # Read every input first; the digest comparisons follow.
     steps = rehearsal_record._steps(logs / "steps.jsonl")
-    # A leaked variable is recorded by name only, so its value cannot reach the public record.
-    # A line with no "=" continues a multi-line value and is withheld whole.
-    environment = sorted(
-        line
-        if name in _ENV_VALUES_RECORDED
-        else f"{name}=<value withheld>"
-        if separator
-        else "<line without a name withheld>"
-        for line in _text(logs / "control-environment-seen-by-steps.stdout").splitlines()
-        for name, separator, _ in [line.partition("=")]
+    environment, withheld = _environment_observation(
+        _text(logs / "control-environment-seen-by-steps.stdout")
     )
     # A control that connected leaves no error; record that as null.
     network_stderr = _text(logs / "control-network-blocked.stderr").strip().splitlines()
@@ -481,6 +497,7 @@ def recovery_rerun(
         "b2": b2,
         "isolation": {
             "environment_seen_by_sandboxed_steps": environment,
+            "environment_lines_withheld": withheld,
             "sandboxed_step_commands_starting_with_env_i": sum(
                 1 for s in sandboxed if s["command"].startswith(_ENV_PREFIX)
             ),

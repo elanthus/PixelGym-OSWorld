@@ -141,8 +141,9 @@ local drill's restored copies. On the owner's approval the Backblaze drill was r
 
 What differs from the 2026-12-05 Backblaze drill:
 
-- **Environment.** The drill script was started with `env -i`, carrying `HOME` and `PATH`, and
-  stops if a Backblaze, rclone or key-like variable is present. Each of the 16 sandboxed steps ran
+- **Environment.** The drill script was started with `env -i`, which passed `HOME` and `PATH`;
+  the shell then set `PWD`, `OLDPWD`, `SHLVL`, `LOGNAME` and `_` itself. The script stops if a
+  Backblaze, rclone or key-like variable is present. Each of the 16 sandboxed steps ran
   under `env -i PATH=/usr/bin:/bin LANG=C.UTF-8`. The control step that prints its environment
   printed those two variables and nothing else.
 - **Credentials.** They were read from the working checkout's `.env` only inside a separate

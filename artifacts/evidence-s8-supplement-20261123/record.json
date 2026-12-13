@@ -859,7 +859,7 @@
   },
   "generated_by": {
     "operator_statements_file": "operator-statements.json",
-    "operator_statements_sha256": "1f045c48ba260b380ee38c785c5c716c99a5dcc28855002cf1034804431191d7",
+    "operator_statements_sha256": "e31d4efa699a2cd7bcebc007b012d41e7f629bc61288d0c9ff114e8bf0093d7e",
     "script": "scripts/build_s8_supplement_record.py"
   },
   "milestone_verdict": null,
@@ -902,7 +902,7 @@
       "recovery_rerun_20261212": {
         "backblaze_logs_upload": "The first upload (55 files) carried the drill logs, tools, sandbox profile, preflight outputs and the drill console log. The Backblaze logs of that upload were added to the same prefix afterwards (13 files) with rclone copy --checksum --immutable and rclone check --one-way; that console log is the source of derived.recovery_rerun_20261212.backblaze_copy_of_drill_logs.followup_upload_of_backblaze_logs.",
         "date": "The rerun's steps ran from 2026-12-12T23:43Z to 23:49Z and its Backblaze copy at 23:49Z (UTC), the afternoon of 2026-12-12 local time.",
-        "environment": "drill.sh was started with env -i, carrying HOME and PATH only, and stops if a Backblaze, rclone or key-like variable is present. Credentials were read from the working checkout's .env only inside b2-download.sh, a separate process run for the two downloads outside the sandbox. Every sandboxed step ran under env -i with PATH and LANG only; derived.recovery_rerun_20261212.isolation records the environment one such step printed. The sandbox profile denies all network access and reading or writing the working checkout, the original runs, the local archives, earlier restores, the evidence backup, and the 2026-11-22 and 2026-12-05 drill folders. Credentials stored elsewhere under the home directory were not denied for reading.",
+        "environment": "drill.sh was started with env -i, which passed HOME and PATH; the shell then set PWD, OLDPWD, SHLVL, LOGNAME and _ itself. The script stops if a Backblaze, rclone or key-like variable is present. Credentials were read from the working checkout's .env only inside b2-download.sh, a separate process run for the two downloads outside the sandbox. Every sandboxed step ran under env -i with PATH and LANG only; derived.recovery_rerun_20261212.isolation records the environment one such step printed. The sandbox profile denies all network access and reading or writing the working checkout, the original runs, the local archives, earlier restores, the evidence backup, and the 2026-11-22 and 2026-12-05 drill folders. Credentials stored elsewhere under the home directory were not denied for reading.",
         "preflight": "Before the drill, the agent ran S8 verify, S8 report and the S7 bundle verifier once under the new environment and a network-denying profile against the 2026-12-05 local restore, to learn whether the network denial would break them. Those outputs are retained under preflight/ in the Backblaze prefix and are not part of the derived record.",
         "redaction": "The drill and backup logs replace the home directory with ~ and the bucket name with <bucket> in its rclone remote forms; checkout paths are left as recorded. scripts/observe_b2_object_lock.py wrote the bucket name into one private log; its bucket field was replaced with <bucket> afterwards, before that log was uploaded.",
         "scope": "Only the Backblaze drill was repeated. The local-archive drill was not; its 2026-12-05 run never read .env, and its steps did not run under env -i.",

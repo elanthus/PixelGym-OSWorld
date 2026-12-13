@@ -415,10 +415,15 @@ def recovery_rerun(
     # Read every input first; the digest comparisons follow.
     steps = rehearsal_record._steps(logs / "steps.jsonl")
     # A leaked variable is recorded by name only, so its value cannot reach the public record.
+    # A line with no "=" continues a multi-line value and is withheld whole.
     environment = sorted(
-        line if name in _ENV_VALUES_RECORDED else f"{name}=<value withheld>"
+        line
+        if name in _ENV_VALUES_RECORDED
+        else f"{name}=<value withheld>"
+        if separator
+        else "<line without a name withheld>"
         for line in _text(logs / "control-environment-seen-by-steps.stdout").splitlines()
-        for name in [line.partition("=")[0]]
+        for name, separator, _ in [line.partition("=")]
     )
     # A control that connected leaves no error; record that as null.
     network_stderr = _text(logs / "control-network-blocked.stderr").strip().splitlines()

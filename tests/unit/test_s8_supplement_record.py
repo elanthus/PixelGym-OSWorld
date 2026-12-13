@@ -654,7 +654,7 @@ def test_a_rerun_that_leaked_environment_or_allowed_network_is_recorded_not_refu
     side = inputs.rerun / "drill-b2"
     _write(
         side / "logs/control-environment-seen-by-steps.stdout",
-        "A_KEY=credential-value\nPATH=/usr/bin\n",
+        "A_KEY=credential-value\nsecond-line-of-value\nPATH=/usr/bin\n",
     )
     _write(side / "logs/control-network-blocked.stderr", "")
     _write(side / "sandbox-profile.sb", "(version 1)\n(allow default)\n")
@@ -669,10 +669,12 @@ def test_a_rerun_that_leaked_environment_or_allowed_network_is_recorded_not_refu
     rerun = record["derived"]["recovery_rerun_20261212"]
 
     assert rerun["isolation"]["environment_seen_by_sandboxed_steps"] == [
+        "<line without a name withheld>",
         "A_KEY=<value withheld>",
         "PATH=/usr/bin",
     ]
     assert "credential-value" not in generator.encode(record)
+    assert "second-line-of-value" not in generator.encode(record)
     assert rerun["isolation"]["network_control_stderr_last_line"] is None
     assert rerun["isolation"]["profile_denies_network"] is False
     assert rerun["isolation"]["profile_denies_20261205_drill_folder"] is False

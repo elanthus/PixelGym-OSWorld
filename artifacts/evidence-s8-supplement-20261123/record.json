@@ -490,11 +490,11 @@
       "download_script_sha256": "424c9d695f5d1f69100ddb2fdce0e12419f92d534e2f2c29e8a7e3ff0fac9c11",
       "drill_script_sha256": "47537a2b380eac7ff6da8406ff96cd0d7f4d3a5fb3c7a885ded22eb20b003b8d",
       "isolation": {
-        "environment_lines_withheld": 0,
-        "environment_seen_by_sandboxed_steps": [
+        "environment_control_lines_equal_to_passed_assignments": [
           "LANG=C.UTF-8",
           "PATH=/usr/bin:/bin"
         ],
+        "environment_control_other_lines_withheld": 0,
         "network_control_stderr_last_line": "PermissionError: [Errno 1] Operation not permitted",
         "profile_denies_20261205_drill_folder": true,
         "profile_denies_network": true,

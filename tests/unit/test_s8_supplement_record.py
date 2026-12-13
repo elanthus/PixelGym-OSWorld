@@ -628,8 +628,11 @@ def test_the_clean_environment_rerun_is_derived(tmp_path: Path) -> None:
     assert b2["s8_verifier_output_equals_archived_verify_stdout"] is True
     assert b2["downloaded_equals_observed_on_upload"] is True
     assert isolation == {
-        "environment_seen_by_sandboxed_steps": ["LANG=C.UTF-8", "PATH=/usr/bin:/bin"],
-        "environment_lines_withheld": 0,
+        "environment_control_lines_equal_to_passed_assignments": [
+            "LANG=C.UTF-8",
+            "PATH=/usr/bin:/bin",
+        ],
+        "environment_control_other_lines_withheld": 0,
         "sandboxed_step_commands_starting_with_env_i": 5,
         "sandboxed_steps": 5,
         "unsandboxed_steps": ["download-s8"],
@@ -670,8 +673,10 @@ def test_a_rerun_that_leaked_environment_or_allowed_network_is_recorded_not_refu
     record = _build(inputs, public)
     rerun = record["derived"]["recovery_rerun_20261212"]
 
-    assert rerun["isolation"]["environment_seen_by_sandboxed_steps"] == ["LANG=C.UTF-8"]
-    assert rerun["isolation"]["environment_lines_withheld"] == 5
+    assert rerun["isolation"]["environment_control_lines_equal_to_passed_assignments"] == [
+        "LANG=C.UTF-8"
+    ]
+    assert rerun["isolation"]["environment_control_other_lines_withheld"] == 5
     rendered = generator.encode(record)
     for leaked in (
         "A_KEY",

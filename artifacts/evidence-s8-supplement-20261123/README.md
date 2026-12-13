@@ -145,7 +145,9 @@ What differs from the 2026-12-05 Backblaze drill:
   the shell then set `PWD`, `OLDPWD`, `SHLVL`, `LOGNAME` and `_` itself. The script stops if a
   Backblaze, rclone or key-like variable is present. Each of the 16 sandboxed steps ran
   under `env -i PATH=/usr/bin:/bin LANG=C.UTF-8`. The control step that prints its environment
-  printed those two variables and nothing else.
+  printed two lines, each equal to one of those two assignments, and no other line. `env` output
+  does not mark where a variable ends, so the record counts lines and does not claim variable
+  boundaries.
 - **Credentials.** They were read from the working checkout's `.env` only inside a separate
   download script, run for the two downloads outside the sandbox.
 - **Network.** The sandbox profile denies all network access. The control step's outbound

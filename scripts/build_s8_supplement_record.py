@@ -491,8 +491,8 @@ def recovery_rerun(
         **tools,
         "b2": b2,
         "isolation": {
-            "environment_seen_by_sandboxed_steps": environment,
-            "environment_lines_withheld": withheld,
+            "environment_control_lines_equal_to_passed_assignments": environment,
+            "environment_control_other_lines_withheld": withheld,
             "sandboxed_step_commands_starting_with_env_i": sum(
                 1 for s in sandboxed if s["command"].startswith(_ENV_PREFIX)
             ),

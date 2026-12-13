@@ -263,6 +263,7 @@ _RERUN_FILES = (
 )
 _RERUN_COPIES = {"b2-steps.jsonl": "drill-b2/logs/steps.jsonl"}
 _ENV_PREFIX = "/usr/bin/env -i "
+_ENV_VALUES_RECORDED = ("PATH", "LANG")
 
 
 def _require_drill_inputs(inputs: Inputs, public: Path) -> None:
@@ -413,8 +414,15 @@ def recovery_rerun(
     logs = side / "logs"
     # Read every input first; the digest comparisons follow.
     steps = rehearsal_record._steps(logs / "steps.jsonl")
-    environment = sorted(_text(logs / "control-environment-seen-by-steps.stdout").splitlines())
-    network_error = _text(logs / "control-network-blocked.stderr").strip().splitlines()[-1]
+    # A leaked variable is recorded by name only, so its value cannot reach the public record.
+    environment = sorted(
+        line if name in _ENV_VALUES_RECORDED else f"{name}=<value withheld>"
+        for line in _text(logs / "control-environment-seen-by-steps.stdout").splitlines()
+        for name in [line.partition("=")[0]]
+    )
+    # A control that connected leaves no error; record that as null.
+    network_stderr = _text(logs / "control-network-blocked.stderr").strip().splitlines()
+    network_error = rehearsal_record.redact(network_stderr[-1]) if network_stderr else None
     profile = _text(side / "sandbox-profile.sb")
     revision = _text(logs / "checkout-revision.txt").strip()
     earlier = inputs.drill / "drill-b2"
@@ -476,7 +484,7 @@ def recovery_rerun(
             "profile_is_allow_default": "(allow default)" in profile,
             "profile_denies_network": "(deny network*)" in profile,
             "profile_denies_20261205_drill_folder": 'recovery/20261205")' in profile,
-            "network_control_stderr_last_line": rehearsal_record.redact(network_error),
+            "network_control_stderr_last_line": network_error,
         },
         "outputs_equal_20261205_b2_drill": equal_to_earlier,
         "backblaze_copy_of_drill_logs": {

@@ -656,7 +656,7 @@ def test_a_rerun_that_leaked_environment_or_allowed_network_is_recorded_not_refu
     _write(
         side / "logs/control-environment-seen-by-steps.stdout",
         "A_KEY=credential-value\nsecond-line-of-value\nthird-line=tail\n"
-        "LANG=fourth-line\nLANG=C.UTF-8\nPATH=/usr/bin\n",
+        "LANG=fourth-line\nPATH=secret-token\nLANG=C.UTF-8\n",
     )
     _write(side / "logs/control-network-blocked.stderr", "")
     _write(side / "sandbox-profile.sb", "(version 1)\n(allow default)\n")
@@ -670,10 +670,18 @@ def test_a_rerun_that_leaked_environment_or_allowed_network_is_recorded_not_refu
     record = _build(inputs, public)
     rerun = record["derived"]["recovery_rerun_20261212"]
 
-    assert rerun["isolation"]["environment_seen_by_sandboxed_steps"] == ["PATH=/usr/bin"]
+    assert rerun["isolation"]["environment_seen_by_sandboxed_steps"] == ["LANG=C.UTF-8"]
     assert rerun["isolation"]["environment_lines_withheld"] == 5
     rendered = generator.encode(record)
-    for leaked in ("A_KEY", "credential-value", "second-line", "third-line", "tail", "fourth"):
+    for leaked in (
+        "A_KEY",
+        "credential-value",
+        "second-line",
+        "third-line",
+        "tail",
+        "fourth",
+        "secret-token",
+    ):
         assert leaked not in rendered
     assert rerun["isolation"]["network_control_stderr_last_line"] is None
     assert rerun["isolation"]["profile_denies_network"] is False

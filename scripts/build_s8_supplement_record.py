@@ -263,11 +263,7 @@ _RERUN_FILES = (
 )
 _RERUN_COPIES = {"b2-steps.jsonl": "drill-b2/logs/steps.jsonl"}
 _ENV_PREFIX = "/usr/bin/env -i "
-# The two variables the rerun's steps were given, each with the plain form its value may take.
-_ENV_RECORDED = {
-    "PATH": re.compile(r"[A-Za-z0-9_./:-]*"),
-    "LANG": re.compile(r"[A-Za-z0-9_.@-]*"),
-}
+_ENV_CONTROL = "control-environment-seen-by-steps"
 
 
 def _require_drill_inputs(inputs: Inputs, public: Path) -> None:
@@ -385,23 +381,24 @@ def recovery_drill(
     }
 
 
-def _environment_observation(text: str) -> tuple[list[str], int]:
-    """The PATH and LANG lines of an ``env`` listing, and how many other lines were withheld.
+def _environment_observation(text: str, steps: list[dict[str, Any]]) -> tuple[list[str], int]:
+    """The lines of the control's ``env`` listing that its own command passed, and how many
+    other lines were withheld.
 
     ``env`` output does not mark where one variable ends, so a leaked multi-line value can look
-    like further variables. Only a PATH or LANG line that appears once with a plain value is
-    recorded. Every other line is counted and withheld whole, name included.
+    like further variables, including ones named PATH or LANG. A line is recorded only when it
+    equals an assignment in the control step's command, which the step file already publishes.
+    Every other line is counted and withheld whole, name included.
     """
+    command = next((s["command"] for s in steps if s["name"] == _ENV_CONTROL), "")
+    passed: set[str] = set()
+    if command.startswith(_ENV_PREFIX):
+        for word in command.removeprefix(_ENV_PREFIX).split():
+            if "=" not in word:
+                break
+            passed.add(word)
     lines = text.splitlines()
-    names = [line.partition("=")[0] for line in lines]
-    recorded = sorted(
-        line
-        for line, name in zip(lines, names, strict=True)
-        if name in _ENV_RECORDED
-        and names.count(name) == 1
-        and "=" in line
-        and _ENV_RECORDED[name].fullmatch(line.partition("=")[2])
-    )
+    recorded = sorted(line for line in lines if line in passed)
     return recorded, len(lines) - len(recorded)
 
 
@@ -438,9 +435,7 @@ def recovery_rerun(
     logs = side / "logs"
     # Read every input first; the digest comparisons follow.
     steps = rehearsal_record._steps(logs / "steps.jsonl")
-    environment, withheld = _environment_observation(
-        _text(logs / "control-environment-seen-by-steps.stdout")
-    )
+    environment, withheld = _environment_observation(_text(logs / f"{_ENV_CONTROL}.stdout"), steps)
     # A control that connected leaves no error; record that as null.
     network_stderr = _text(logs / "control-network-blocked.stderr").strip().splitlines()
     network_error = rehearsal_record.redact(network_stderr[-1]) if network_stderr else None

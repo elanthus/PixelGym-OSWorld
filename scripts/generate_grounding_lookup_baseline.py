@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -33,8 +34,10 @@ if str(REPO_ROOT) not in sys.path:
 
 from pixelgym.grounding.evaluation import (
     PARSER_VERSION_V1,
+    PROMPT_VERSION,
     Condition,
     parse_prediction,
+    prompt_for,
     score_point,
 )
 
@@ -42,6 +45,11 @@ SCHEMA_VERSION = "pixelgym-grounding-lookup-baseline-v1"
 DATASET_PATH = "artifacts/grounding-dataset.jsonl"
 OVERLAYS_PATH = "artifacts/grounding-overlays.jsonl"
 RESULTS_PATH = "artifacts/grounding-results.json"
+PROTOCOL_PATH = "artifacts/grounding-protocol.md"
+# The protocol's statement that a request carried one image and no earlier conversation.
+PROTOCOL_REQUEST_STATEMENT = (
+    "Codex runs are non-interactive, ephemeral, read-only, and receive exactly one image."
+)
 JSON_OUTPUT = "artifacts/grounding-lookup-baseline-v1.json"
 MD_OUTPUT = "artifacts/grounding-lookup-baseline-v1.md"
 CONDITIONS: tuple[Condition, ...] = ("raw", "marks")
@@ -175,15 +183,73 @@ def _memory(
     return Counter(answer for answer in answers if answer is not None)
 
 
-def interpretation(dataset: dict[str, Any], lookup: dict[str, Any]) -> str:
-    """The closing paragraph, with each sentence about the data chosen by the computed values."""
+def check_model_requests(root: Path, examples: list[dict[str, Any]]) -> dict[str, Any]:
+    """Read the two sources behind the record's statement about what a model request carried.
+
+    The protocol must still state that a request was ephemeral with exactly one image. The v1
+    prompt for every example and condition, with the instruction text removed, must contain
+    no number except the screen size: no coordinate or mark ID of this or any other example.
+    This reads the protocol and the prompt template. It does not read the provider's stored
+    records of the run.
+    """
+
+    protocol = (root / PROTOCOL_PATH).read_text(encoding="utf-8")
+    if PROTOCOL_REQUEST_STATEMENT not in protocol:
+        raise LookupBaselineError(
+            f"{PROTOCOL_PATH} no longer states that a request receives exactly one image"
+        )
+    numbers: set[str] = set()
+    prompts = 0
+    for example in examples:
+        screen = {str(example["screen_width"]), str(example["screen_height"])}
+        for condition in CONDITIONS:
+            prompt = prompt_for(
+                {
+                    "target": example["instruction"],
+                    "screen_width": example["screen_width"],
+                    "screen_height": example["screen_height"],
+                },
+                condition,
+                prompt_version=PROMPT_VERSION,
+            )
+            if prompt.count(example["instruction"]) != 1:
+                raise LookupBaselineError(
+                    f"{example['example_id']} prompt does not carry its instruction once"
+                )
+            found = set(re.findall(r"\d+", prompt.replace(example["instruction"], "")))
+            if not found <= screen:
+                raise LookupBaselineError(
+                    f"{example['example_id']} {condition} prompt carries numbers besides the "
+                    f"screen size: {sorted(found - screen)}"
+                )
+            numbers |= found
+            prompts += 1
+    return {
+        "protocol": PROTOCOL_PATH,
+        "protocol_statement": PROTOCOL_REQUEST_STATEMENT,
+        "prompt_version": PROMPT_VERSION,
+        "prompts_checked": prompts,
+        "numbers_in_prompts_outside_the_instruction": sorted(numbers, key=int),
+        "provider_records_read": False,
+    }
+
+
+def interpretation(
+    dataset: dict[str, Any], lookup: dict[str, Any], *, requests_checked: bool
+) -> str:
+    """The closing paragraphs, with each sentence about the data chosen by the computed values.
+
+    The paragraph about the model's requests is written only when ``check_model_requests`` read
+    the protocol and the prompt template for this record.
+    """
 
     n = dataset["example_count"]
     boxes = dataset["max_distinct_target_boxes_per_instruction"]
     mark_ids = dataset["max_distinct_target_mark_ids_per_instruction"]
     states = dataset["max_screen_states_per_instruction"]
+    not_proposed = dataset["target_not_proposed_count"]
     raw, marks = lookup["raw"]["correct_count"], lookup["marks"]["correct_count"]
-    if boxes == 1 and mark_ids == 1:
+    if boxes == 1 and mark_ids == 1 and not_proposed == 0:
         text = (
             "In this dataset each instruction has one target box and one mark ID on every task "
             "seed it appears on. "
@@ -191,29 +257,44 @@ def interpretation(dataset: dict[str, Any], lookup: dict[str, Any]) -> str:
     else:
         text = (
             f"In this dataset an instruction has up to {boxes} distinct target boxes and "
-            f"{mark_ids} distinct mark IDs across task seeds. "
+            f"{mark_ids} distinct mark IDs across task seeds"
+            + (
+                f", and the target is missing from the proposed marks on {not_proposed} examples"
+                if not_proposed
+                else ""
+            )
+            + ". "
         )
     text += (
         "An answer memorized from the other seeds was correct on the held-out seed, without "
         f"the screenshot, for {raw}/{n} raw and {marks}/{n} marks examples. "
     )
-    if states == 1:
+    if states == 1 and dataset["min_task_seeds_per_instruction"] >= 2:
         text += (
             "Each instruction appears in one screen state (the target and screen-state aliasing "
             "the protocol discloses), so a held-out example shares its instruction and its "
             "screen state with the examples the lookup was fitted on. This record does not test "
             "a lookup across screen states. "
         )
+    elif states == 1:
+        text += (
+            "Each instruction appears in one screen state, and at least one instruction appears "
+            "on a single task seed, so its held-out example has no fitted example with the same "
+            "instruction. This record does not test a lookup across screen states. "
+        )
     else:
         text += f"An instruction appears in up to {states} screen states. "
-    text = text.rstrip() + (
-        "\n\nThe model run was a different situation. Per the protocol "
-        "(`artifacts/grounding-protocol.md`), each request was ephemeral and received exactly "
-        "one image, and the v1 prompt template adds only the instruction, the screen size and "
-        "the response format, so within a request the model had no other example to look an "
-        "answer up in. This record reads the protocol and the prompt template; it did not "
-        "re-check the stored provider records. The model's stored scores are unchanged. "
-    )
+    text = text.rstrip() + "\n\n"
+    if requests_checked:
+        text += (
+            "The model run was a different situation. Per the protocol "
+            "(`artifacts/grounding-protocol.md`), each request was ephemeral and received "
+            "exactly one image, and the v1 prompt template adds only the instruction, the "
+            "screen size and the response format, so within a request the model had no other "
+            "example to look an answer up in. This record reads the protocol and the prompt "
+            "template; it did not re-check the stored provider records. The model's stored "
+            "scores are unchanged. "
+        )
     if raw == n and marks == n:
         text += (
             "The baseline shows a limit of the dataset: a score on it cannot separate a policy "
@@ -228,7 +309,11 @@ def _distinct(examples: list[dict[str, Any]], key: str) -> list[Any]:
     return sorted({json.dumps(example[key]) for example in examples})
 
 
-def analyze(examples: list[dict[str, Any]]) -> dict[str, Any]:
+def analyze(
+    examples: list[dict[str, Any]], model_requests: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    """Score the lookup on ``examples``. ``model_requests`` is ``check_model_requests``'s result."""
+
     n = len(examples)
     seeds = sorted({example["task_seed"] for example in examples})
     per_example = []
@@ -309,13 +394,15 @@ def analyze(examples: list[dict[str, Any]]) -> dict[str, Any]:
         "max_screen_states_per_instruction": max(
             len(item["screen_states"]) for item in instructions
         ),
+        "min_task_seeds_per_instruction": min(item["task_seed_count"] for item in instructions),
         "target_not_proposed_count": sum(example["target_mark_id"] is None for example in examples),
         "instructions": instructions,
     }
     lookup: dict[str, Any] = {condition: block(condition) for condition in CONDITIONS}
     return {
         "schema_version": SCHEMA_VERSION,
-        "inputs": [DATASET_PATH, OVERLAYS_PATH, RESULTS_PATH],
+        "inputs": [DATASET_PATH, OVERLAYS_PATH, RESULTS_PATH]
+        + ([PROTOCOL_PATH] if model_requests is not None else []),
         "parser_version": PARSER_VERSION_V1,
         "policy": {
             "sees": "the instruction text only; no screenshot, marked or unmarked",
@@ -343,7 +430,10 @@ def analyze(examples: list[dict[str, Any]]) -> dict[str, Any]:
             "example_count": n,
         },
         "per_example": per_example,
-        "interpretation_note": interpretation(dataset, lookup),
+        "model_request_check": model_requests,
+        "interpretation_note": interpretation(
+            dataset, lookup, requests_checked=model_requests is not None
+        ),
     }
 
 
@@ -424,13 +514,20 @@ def serialize(result: dict[str, Any]) -> str:
     return json.dumps(result, indent=2, sort_keys=True) + "\n"
 
 
+def build(root: Path) -> dict[str, Any]:
+    """The record for the frozen inputs under ``root``."""
+
+    examples = load_examples(root)
+    return analyze(examples, check_model_requests(root, examples))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--repository-root", type=Path, default=REPO_ROOT)
     parser.add_argument("--output-dir", type=Path, default=None, help="default: <root>/artifacts")
     args = parser.parse_args(argv)
     root = args.repository_root
-    result = analyze(load_examples(root))
+    result = build(root)
     out = args.output_dir or root / "artifacts"
     out.mkdir(parents=True, exist_ok=True)
     (out / Path(JSON_OUTPUT).name).write_text(serialize(result), encoding="utf-8")

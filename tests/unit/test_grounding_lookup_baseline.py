@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 @pytest.fixture(scope="module")
 def result() -> dict[str, Any]:
-    return baseline.analyze(baseline.load_examples(ROOT))
+    return baseline.build(ROOT)
 
 
 def _example(example_id: str, *, seed: int, instruction: str, bbox: list[int]) -> dict[str, Any]:
@@ -168,6 +168,67 @@ def test_a_target_that_was_not_proposed_is_not_memorized_as_a_mark_id() -> None:
     # Seeds 1 and 2 still recall mark 1 from each other; nothing was learned from seed 0.
     assert result["leave_one_task_seed_out"]["marks"]["conflicting_memory_count"] == 0
     assert result["leave_one_task_seed_out"]["marks"]["abstained_count"] == 0
+    # One distinct mark ID is not "one mark ID on every task seed" when a seed has none.
+    note = result["interpretation_note"]
+    assert "one mark ID on every task seed" not in note
+    assert "the target is missing from the proposed marks on 1 examples" in note
+
+
+def test_interpretation_does_not_claim_a_shared_instruction_for_a_single_seed() -> None:
+    examples = [
+        _example("a", seed=0, instruction="Click the field", bbox=[10, 10, 50, 30]),
+        _example("b", seed=1, instruction="Click the other field", bbox=[10, 10, 50, 30]),
+    ]
+    result = baseline.analyze(examples)
+    assert result["dataset"]["min_task_seeds_per_instruction"] == 1
+    note = result["interpretation_note"]
+    assert "shares its instruction" not in note
+    assert "has no fitted example with the same instruction" in note
+
+
+def test_the_model_request_paragraph_needs_the_request_check(result: dict[str, Any]) -> None:
+    examples = baseline.load_examples(ROOT)
+    unchecked = baseline.analyze(examples)
+    assert unchecked["model_request_check"] is None
+    assert baseline.PROTOCOL_PATH not in unchecked["inputs"]
+    assert "The model run was a different situation" not in unchecked["interpretation_note"]
+    assert baseline.PROTOCOL_PATH in result["inputs"]
+    assert "This record reads the protocol and the prompt template" in result["interpretation_note"]
+
+
+def test_model_request_check_reads_the_protocol_and_every_v1_prompt(
+    result: dict[str, Any],
+) -> None:
+    check = result["model_request_check"]
+    assert check["prompts_checked"] == 200
+    assert check["numbers_in_prompts_outside_the_instruction"] == ["768", "1024"]
+    assert check["prompt_version"] == "pixelgym-grounding-prompt-v1"
+    assert check["provider_records_read"] is False
+    protocol = (ROOT / baseline.PROTOCOL_PATH).read_text(encoding="utf-8")
+    assert check["protocol_statement"] in protocol
+
+
+def test_model_request_check_rejects_a_protocol_without_the_one_image_statement(
+    tmp_path: Path,
+) -> None:
+    protocol = tmp_path / baseline.PROTOCOL_PATH
+    protocol.parent.mkdir(parents=True)
+    protocol.write_text("- Codex runs are non-interactive and may receive several images.\n")
+    with pytest.raises(baseline.LookupBaselineError, match="exactly one image"):
+        baseline.check_model_requests(tmp_path, baseline.load_examples(ROOT))
+
+
+def test_model_request_check_rejects_a_prompt_that_carries_an_example_answer(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    real = baseline.prompt_for
+
+    def with_example(example: dict[str, Any], condition: Any, **kwargs: Any) -> str:
+        return real(example, condition, **kwargs) + " For example, the Tax ID field is at 768, 280."
+
+    monkeypatch.setattr(baseline, "prompt_for", with_example)
+    with pytest.raises(baseline.LookupBaselineError, match=r"besides the screen size: \['280'\]"):
+        baseline.check_model_requests(ROOT, baseline.load_examples(ROOT))
 
 
 def test_interpretation_on_the_frozen_data_states_the_computed_values(

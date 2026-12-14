@@ -301,26 +301,58 @@ def _delta(value: object, baseline: object, *, kind: str) -> str:
     return f"Δ {difference:+.1f} ms"
 
 
-def _comparison_card(candidate: Any, baseline: Any, mlflow_base_url: str) -> dict[str, Any]:
+def _comparison_blockers(selected: Sequence[Any]) -> list[str]:
+    """Reasons the selected candidates cannot be compared; empty when they can.
+
+    Candidates are comparable only when they share a dataset fingerprint, scorer, target
+    semantics, and recorded primary metric. A difference between runs that differ in any of
+    these is not a measurement of the policies, so the page shows no deltas while this list is
+    non-empty.
+    """
+
+    if len(selected) < 2:
+        return ["fewer than two candidates are selected"]
+    shared: tuple[tuple[str, Callable[[Any], object]], ...] = (
+        ("the dataset fingerprint differs", lambda item: item.gate_report.dataset_fingerprint),
+        ("the scorer version differs", lambda item: item.policy.scorer_version),
+        ("the target semantics differ", lambda item: item.policy.target_semantics),
+    )
+    blockers = [reason for reason, read in shared if len({read(item) for item in selected}) > 1]
+    if any(item.summary is None for item in selected):
+        blockers.append("a candidate has no recorded primary metric")
+    if len({item.summary.primary_metric for item in selected if item.summary is not None}) > 1:
+        blockers.append("the primary metric differs")
+    return blockers
+
+
+def _comparison_card(candidate: Any, baseline: Any | None, mlflow_base_url: str) -> dict[str, Any]:
+    """One candidate's card. ``baseline`` is None when the comparison is blocked: no deltas."""
+
     report = candidate.gate_report
-    baseline_report = baseline.gate_report
-    return {
+    card: dict[str, Any] = {
         "candidate": candidate,
-        "accuracy_delta": _delta(
-            report.accuracy.observed, baseline_report.accuracy.observed, kind="accuracy"
-        ),
-        "cost_delta": _delta(
-            report.cost_usd_per_100.observed,
-            baseline_report.cost_usd_per_100.observed,
-            kind="money",
-        ),
-        "latency_delta": _delta(
-            report.provider_latency_p95_ms.observed,
-            baseline_report.provider_latency_p95_ms.observed,
-            kind="latency",
-        ),
+        "accuracy_delta": None,
+        "cost_delta": None,
+        "latency_delta": None,
         "evidence": _evidence_links(candidate, mlflow_base_url),
     }
+    if baseline is None:
+        return card
+    baseline_report = baseline.gate_report
+    card["accuracy_delta"] = _delta(
+        report.accuracy.observed, baseline_report.accuracy.observed, kind="accuracy"
+    )
+    card["cost_delta"] = _delta(
+        report.cost_usd_per_100.observed,
+        baseline_report.cost_usd_per_100.observed,
+        kind="money",
+    )
+    card["latency_delta"] = _delta(
+        report.provider_latency_p95_ms.observed,
+        baseline_report.provider_latency_p95_ms.observed,
+        kind="latency",
+    )
+    return card
 
 
 def _timeline_events(events: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -831,26 +863,15 @@ def create_control_app(
             raise HTTPException(422, "compare accepts at most four candidates")
         all_candidates = control.list_candidates()
         selected = [candidate_or_404(item) for item in selected_ids]
-        comparison_keys = {
-            (
-                item.gate_report.dataset_fingerprint,
-                item.policy.scorer_version,
-                item.policy.target_semantics,
-                item.summary.primary_metric if item.summary is not None else "unknown",
-            )
-            for item in selected
-        }
-        compatible = (
-            len(selected) >= 2
-            and len(comparison_keys) == 1
-            and all(item.summary is not None for item in selected)
-        )
+        blockers = _comparison_blockers(selected)
+        compatible = not blockers
         prompt_diff_query = (
             urlencode([("candidate", item.candidate_id) for item in selected[:2]])
             if len(selected) >= 2
             else None
         )
-        cards = [_comparison_card(item, selected[0], mlflow_base_url) for item in selected]
+        baseline = selected[0] if compatible else None
+        cards = [_comparison_card(item, baseline, mlflow_base_url) for item in selected]
         return render(
             request,
             "compare.html",
@@ -859,6 +880,7 @@ def create_control_app(
             selected_ids=selected_ids,
             cards=cards,
             compatible=compatible,
+            blockers=blockers,
             prompt_diff_query=prompt_diff_query,
         )
 

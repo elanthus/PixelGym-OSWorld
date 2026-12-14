@@ -3404,6 +3404,7 @@ def test_compare_always_displays_accuracy_cost_latency_and_compatibility(
     assert "Accuracy" in response.text
     assert "80.0%" in response.text
     assert "Δ +10.0 pp" in response.text
+    assert "Differences are not shown" not in response.text
     assert "Raw-response index (1)" in response.text
     assert "Per-example errors" in response.text
     assert "Gate report" in response.text
@@ -3527,6 +3528,78 @@ def test_compare_blocks_promotion_for_different_primary_metrics(
     )
     assert "PROMOTION COMPARISON BLOCKED" in blocked.text
     assert "recorded primary metric" in blocked.text
+    assert "Differences are not shown because the primary metric differs." in blocked.text
+    # The observed values stay; no difference between the two runs is drawn.
+    assert "80.0%" in blocked.text
+    assert "Δ" not in blocked.text
+
+
+def test_blocked_compare_shows_no_deltas_across_datasets(
+    tmp_path: Path, passing_evidence, policy_factory
+) -> None:
+    from dataclasses import replace
+
+    policy, summary, report = passing_evidence
+    control = ControlStore(tmp_path / "control.db", reviewer_identity="local-reviewer")
+    control.migrate()
+    first = control.register_candidate(
+        source_run_id=summary.run_id,
+        policy=policy,
+        gate_report=report,
+        artifacts=[],
+        summary=summary,
+    )
+    other_policy = policy_factory(model="scored-on-another-dataset")
+    other_dataset = "sha256:" + "f" * 64
+    other_summary = replace(
+        summary,
+        run_id="run-other-dataset",
+        policy_id=other_policy.policy_id,
+        dataset_fingerprint=other_dataset,
+        correct_count=90,
+        accuracy=0.9,
+    )
+    other = control.register_candidate(
+        source_run_id=other_summary.run_id,
+        policy=other_policy,
+        gate_report=replace(
+            report,
+            run_id=other_summary.run_id,
+            policy_id=other_policy.policy_id,
+            dataset_fingerprint=other_dataset,
+            accuracy=replace(report.accuracy, observed=0.9),
+        ),
+        artifacts=[],
+        summary=other_summary,
+    )
+    client = TestClient(create_control_app(control, csrf_secret="test-secret-at-least-sixteen"))
+    blocked = client.get(f"/compare?candidate={first.candidate_id}&candidate={other.candidate_id}")
+    assert "PROMOTION COMPARISON BLOCKED" in blocked.text
+    assert "Differences are not shown because the dataset fingerprint differs." in blocked.text
+    assert "80.0%" in blocked.text and "90.0%" in blocked.text
+    assert "Δ" not in blocked.text
+    # The same two accuracies do produce a delta once nothing blocks the comparison.
+    assert "+10.0 pp" not in blocked.text
+
+
+def test_compare_of_one_candidate_shows_no_delta_against_itself(
+    tmp_path: Path, passing_evidence
+) -> None:
+    policy, summary, report = passing_evidence
+    control = ControlStore(tmp_path / "control.db", reviewer_identity="local-reviewer")
+    control.migrate()
+    only = control.register_candidate(
+        source_run_id=summary.run_id,
+        policy=policy,
+        gate_report=report,
+        artifacts=[],
+        summary=summary,
+    )
+    client = TestClient(create_control_app(control, csrf_secret="test-secret-at-least-sixteen"))
+    response = client.get(f"/compare?candidate={only.candidate_id}")
+    assert "PROMOTION COMPARISON BLOCKED" in response.text
+    assert "because fewer than two candidates are selected." in response.text
+    assert "Δ" not in response.text
 
 
 def test_runs_render_recorded_badges_filters_summary_and_fixture_disclosure(

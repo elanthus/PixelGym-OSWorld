@@ -61,11 +61,11 @@ def recall(memorized: Counter[Answer]) -> Answer | None:
     task seeds. ``None`` means the baseline abstains, which scores as an incorrect, invalid
     output.
 
-    When the other seeds disagree, the baseline gives the answer it saw most often. That is the
-    best a policy without the screenshot can do, so it is the strongest form of this baseline
-    and the one a dataset should be measured against. Abstaining instead would lower the
-    baseline's score and make the dataset look harder to game than it is. Equally frequent
-    answers are broken by taking the smallest, so the result does not depend on row order.
+    When the other seeds disagree, the baseline gives the answer it saw most often. Abstaining
+    instead would lower the baseline's score and make the dataset look harder to game than it
+    is. This is a simple rule, not a proven optimum: for points, a click inside the overlap of
+    two memorized boxes can beat the centre of the most frequent one. Equally frequent answers
+    are broken by taking the smallest, so the result does not depend on row order.
     """
 
     if not memorized:
@@ -84,12 +84,18 @@ def load_examples(root: Path) -> list[dict[str, Any]]:
     """Dataset rows joined with their marks and the stored model outcome, cross-checked."""
 
     dataset = _read_jsonl(root / DATASET_PATH)
-    overlays = {row["example_id"]: row for row in _read_jsonl(root / OVERLAYS_PATH)}
-    results = json.loads((root / RESULTS_PATH).read_text(encoding="utf-8"))
-    model = {row["example_id"]: row for row in results["per_example"]}
+    overlay_rows = _read_jsonl(root / OVERLAYS_PATH)
+    result_rows = json.loads((root / RESULTS_PATH).read_text(encoding="utf-8"))["per_example"]
+    overlays = {row["example_id"]: row for row in overlay_rows}
+    model = {row["example_id"]: row for row in result_rows}
     ids = [row["example_id"] for row in dataset]
-    if len(set(ids)) != len(ids):
-        raise LookupBaselineError("dataset contains duplicate example IDs")
+    for name, rows, unique in (
+        ("dataset", dataset, set(ids)),
+        ("overlays", overlay_rows, overlays),
+        ("results", result_rows, model),
+    ):
+        if len(unique) != len(rows):
+            raise LookupBaselineError(f"{name} contain duplicate example IDs")
     if set(ids) != set(overlays) or set(ids) != set(model):
         raise LookupBaselineError("dataset, overlays and results cover different examples")
     examples = []
@@ -101,6 +107,10 @@ def load_examples(root: Path) -> list[dict[str, Any]]:
             raise LookupBaselineError(f"{example_id} lacks a four-value bbox")
         if stored.get("bbox") != bbox or stored.get("target_id") != row["target_id"]:
             raise LookupBaselineError(f"dataset and results disagree about {example_id}")
+        size = (row["screen_width"], row["screen_height"])
+        if (overlay.get("screen_width"), overlay.get("screen_height")) != size:
+            raise LookupBaselineError(f"dataset and overlay screen sizes differ for {example_id}")
+        _check_target_mark(example_id, row["target_id"], bbox, overlay)
         examples.append(
             {
                 "example_id": example_id,
@@ -118,6 +128,21 @@ def load_examples(root: Path) -> list[dict[str, Any]]:
             }
         )
     return examples
+
+
+def _check_target_mark(
+    example_id: str, target_id: str, bbox: list[int], overlay: dict[str, Any]
+) -> None:
+    """The overlay's target mark, when it has one, must be the dataset's target control."""
+
+    target_mark_id = overlay["target_mark_id"]
+    if target_mark_id is None:
+        return  # the target was not among the proposed marks
+    named = [mark for mark in overlay["marks"] if mark["mark_id"] == target_mark_id]
+    if len(named) != 1:
+        raise LookupBaselineError(f"{example_id} target mark {target_mark_id} is not one mark")
+    if named[0].get("semantic_id") != target_id or named[0].get("bbox") != bbox:
+        raise LookupBaselineError(f"{example_id} target mark is not the dataset's target control")
 
 
 def correct_answer(example: dict[str, Any], condition: Condition) -> Answer | None:
@@ -148,6 +173,55 @@ def _memory(
         correct_answer(row, condition) for row in training if row["instruction"] == instruction
     )
     return Counter(answer for answer in answers if answer is not None)
+
+
+def interpretation(dataset: dict[str, Any], lookup: dict[str, Any]) -> str:
+    """The closing paragraph, with each sentence about the data chosen by the computed values."""
+
+    n = dataset["example_count"]
+    boxes = dataset["max_distinct_target_boxes_per_instruction"]
+    mark_ids = dataset["max_distinct_target_mark_ids_per_instruction"]
+    states = dataset["max_screen_states_per_instruction"]
+    raw, marks = lookup["raw"]["correct_count"], lookup["marks"]["correct_count"]
+    if boxes == 1 and mark_ids == 1:
+        text = (
+            "In this dataset each instruction has one target box and one mark ID on every task "
+            "seed it appears on. "
+        )
+    else:
+        text = (
+            f"In this dataset an instruction has up to {boxes} distinct target boxes and "
+            f"{mark_ids} distinct mark IDs across task seeds. "
+        )
+    text += (
+        "An answer memorized from the other seeds was correct on the held-out seed, without "
+        f"the screenshot, for {raw}/{n} raw and {marks}/{n} marks examples. "
+    )
+    if states == 1:
+        text += (
+            "Each instruction appears in one screen state (the target and screen-state aliasing "
+            "the protocol discloses), so a held-out example shares its instruction and its "
+            "screen state with the examples the lookup was fitted on. This record does not test "
+            "a lookup across screen states. "
+        )
+    else:
+        text += f"An instruction appears in up to {states} screen states. "
+    text = text.rstrip() + (
+        "\n\nThe model run was a different situation. Per the protocol "
+        "(`artifacts/grounding-protocol.md`), each request was ephemeral and received exactly "
+        "one image, and the v1 prompt template adds only the instruction, the screen size and "
+        "the response format, so within a request the model had no other example to look an "
+        "answer up in. This record reads the protocol and the prompt template; it did not "
+        "re-check the stored provider records. The model's stored scores are unchanged. "
+    )
+    if raw == n and marks == n:
+        text += (
+            "The baseline shows a limit of the dataset: a score on it cannot separate a policy "
+            "that reads the screen from one fitted to these instructions. "
+        )
+    else:
+        text += "A policy fitted to these instructions scores that much without the screen. "
+    return text + "This was computed after the model run, on the same examples."
 
 
 def _distinct(examples: list[dict[str, Any]], key: str) -> list[Any]:
@@ -208,9 +282,9 @@ def analyze(examples: list[dict[str, Any]]) -> dict[str, Any]:
                 "task_seed_count": len({row["task_seed"] for row in rows}),
                 "screen_states": sorted({row["screen_state"] for row in rows}),
                 "distinct_target_boxes": [json.loads(box) for box in _distinct(rows, "bbox")],
-                "distinct_target_mark_ids": [
-                    json.loads(mark) for mark in _distinct(rows, "target_mark_id")
-                ],
+                "distinct_target_mark_ids": sorted(
+                    {row["target_mark_id"] for row in rows if row["target_mark_id"] is not None}
+                ),
             }
         )
     boxes = [len(item["distinct_target_boxes"]) for item in instructions]
@@ -226,6 +300,19 @@ def analyze(examples: list[dict[str, Any]]) -> dict[str, Any]:
             "conflicting_memory_count": total["conflicting_memory"],
         }
 
+    dataset = {
+        "example_count": n,
+        "task_seed_count": len(seeds),
+        "instruction_count": len(instructions),
+        "max_distinct_target_boxes_per_instruction": max(boxes),
+        "max_distinct_target_mark_ids_per_instruction": max(mark_ids),
+        "max_screen_states_per_instruction": max(
+            len(item["screen_states"]) for item in instructions
+        ),
+        "target_not_proposed_count": sum(example["target_mark_id"] is None for example in examples),
+        "instructions": instructions,
+    }
+    lookup: dict[str, Any] = {condition: block(condition) for condition in CONDITIONS}
     return {
         "schema_version": SCHEMA_VERSION,
         "inputs": [DATASET_PATH, OVERLAYS_PATH, RESULTS_PATH],
@@ -247,15 +334,8 @@ def analyze(examples: list[dict[str, Any]]) -> dict[str, Any]:
                 "abstains; scored as an invalid output, incorrect, kept in the denominator"
             ),
         },
-        "dataset": {
-            "example_count": n,
-            "task_seed_count": len(seeds),
-            "instruction_count": len(instructions),
-            "max_distinct_target_boxes_per_instruction": max(boxes),
-            "max_distinct_target_mark_ids_per_instruction": max(mark_ids),
-            "instructions": instructions,
-        },
-        "leave_one_task_seed_out": {condition: block(condition) for condition in CONDITIONS},
+        "dataset": dataset,
+        "leave_one_task_seed_out": lookup,
         "model_run_for_reference": {
             "source": RESULTS_PATH,
             "raw_correct_count": sum(example["model_raw_correct"] for example in examples),
@@ -263,17 +343,7 @@ def analyze(examples: list[dict[str, Any]]) -> dict[str, Any]:
             "example_count": n,
         },
         "per_example": per_example,
-        "interpretation_note": (
-            "In this dataset each instruction has the same target box and the same mark ID on "
-            "every task seed and screen state it appears on, so an answer memorized from other "
-            "seeds is correct on a held-out seed without the screenshot. The model run was a "
-            "different situation: the protocol (`artifacts/grounding-protocol.md`) made each "
-            "request ephemeral with exactly one image, so the model had no other example to "
-            "look an answer up in, and its stored scores are unchanged. The baseline shows a "
-            "limit of the dataset. A score on it cannot separate a policy that reads the screen "
-            "from one fitted to these instructions. This was computed after the model run, on "
-            "the same examples."
-        ),
+        "interpretation_note": interpretation(dataset, lookup),
     }
 
 
@@ -330,7 +400,10 @@ def render_markdown(result: dict[str, Any]) -> str:
             f"The {n} examples use {dataset['instruction_count']} instruction texts across "
             f"{dataset['task_seed_count']} task seeds. No instruction has more than "
             f"{dataset['max_distinct_target_boxes_per_instruction']} distinct target box or "
-            f"{dataset['max_distinct_target_mark_ids_per_instruction']} distinct target mark ID."
+            f"{dataset['max_distinct_target_mark_ids_per_instruction']} distinct target mark ID, "
+            f"and none appears in more than {dataset['max_screen_states_per_instruction']} "
+            f"screen state. The target was missing from the proposed marks on "
+            f"{dataset['target_not_proposed_count']} examples."
         ),
         "",
         "| Instruction | Examples | Task seeds | Screen states | Target boxes | Mark IDs |",

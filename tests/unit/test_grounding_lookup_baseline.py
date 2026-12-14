@@ -134,6 +134,68 @@ def test_an_instruction_seen_on_one_seed_only_is_an_incorrect_abstention() -> No
     }
 
 
+def test_a_tied_memory_answers_the_smaller_box_centre() -> None:
+    # The held-out seed's memory holds each box once. The tie goes to the smaller centre, which
+    # is the box the held-out seed itself uses, so the answer is right.
+    near, far = [10, 10, 50, 30], [500, 400, 540, 420]
+    examples = [
+        _example("0", seed=0, instruction="Click the field", bbox=near),
+        _example("1", seed=1, instruction="Click the field", bbox=far),
+        _example("2", seed=2, instruction="Click the field", bbox=near),
+    ]
+    held_out = baseline.analyze(examples)["per_example"][2]
+    assert held_out["raw"] == {
+        "response": '{"x":30,"y":20}',
+        "parse_status": "parsed",
+        "correct": True,
+    }
+
+
+def test_a_target_that_was_not_proposed_is_not_memorized_as_a_mark_id() -> None:
+    examples = [
+        _example(str(seed), seed=seed, instruction="Click the field", bbox=[10, 10, 50, 30])
+        for seed in range(3)
+    ]
+    for example in examples:  # one shared screen, so a memorized mark ID exists on every seed
+        example["marks"] = [{"mark_id": 1, "bbox": [10, 10, 50, 30]}]
+        example["target_mark_id"] = 1
+    examples[0]["target_mark_id"] = None
+    result = baseline.analyze(examples)
+    dataset = result["dataset"]
+    assert dataset["target_not_proposed_count"] == 1
+    assert dataset["instructions"][0]["distinct_target_mark_ids"] == [1]
+    assert dataset["max_distinct_target_mark_ids_per_instruction"] == 1
+    # Seeds 1 and 2 still recall mark 1 from each other; nothing was learned from seed 0.
+    assert result["leave_one_task_seed_out"]["marks"]["conflicting_memory_count"] == 0
+    assert result["leave_one_task_seed_out"]["marks"]["abstained_count"] == 0
+
+
+def test_interpretation_on_the_frozen_data_states_the_computed_values(
+    result: dict[str, Any],
+) -> None:
+    note = result["interpretation_note"]
+    assert "each instruction has one target box and one mark ID" in note
+    assert "for 100/100 raw and 100/100 marks examples" in note
+    assert "Each instruction appears in one screen state" in note
+    assert "cannot separate a policy that reads the screen" in note
+
+
+def test_interpretation_does_not_claim_fixed_answers_when_the_data_has_none() -> None:
+    shared, moved = [10, 10, 50, 30], [500, 400, 540, 420]
+    examples = [
+        _example(str(seed), seed=seed, instruction="Click the field", bbox=shared)
+        for seed in range(3)
+    ] + [_example("3", seed=3, instruction="Click the field", bbox=moved)]
+    examples[1]["screen_state"] = "validation_error"
+    note = baseline.analyze(examples)["interpretation_note"]
+    assert "up to 2 distinct target boxes and 4 distinct mark IDs" in note
+    assert "for 3/4 raw and 0/4 marks examples" in note
+    assert "An instruction appears in up to 2 screen states." in note
+    assert "one target box" not in note
+    assert "cannot separate" not in note
+    assert "does not test a lookup across screen states" not in note
+
+
 def test_committed_artifacts_match_regeneration(tmp_path: Path) -> None:
     assert baseline.main(["--repository-root", str(ROOT), "--output-dir", str(tmp_path)]) == 0
     for output in (baseline.JSON_OUTPUT, baseline.MD_OUTPUT):
@@ -163,7 +225,11 @@ def _copy_inputs(tmp_path: Path) -> Path:
 
 
 def _rewrite_first_dataset_row(root: Path, change: Any) -> None:
-    path = root / baseline.DATASET_PATH
+    _rewrite_jsonl(root, baseline.DATASET_PATH, change)
+
+
+def _rewrite_jsonl(root: Path, relative: str, change: Any) -> None:
+    path = root / relative
     rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
     change(rows)
     path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
@@ -195,3 +261,48 @@ def test_rejects_a_dataset_box_that_differs_from_the_scored_one(tmp_path: Path) 
     _rewrite_first_dataset_row(root, lambda rows: rows[0].update(bbox=[0, 0, 5, 5]))
     with pytest.raises(baseline.LookupBaselineError, match="disagree"):
         baseline.load_examples(root)
+
+
+def test_rejects_a_duplicate_overlay_row(tmp_path: Path) -> None:
+    root = _copy_inputs(tmp_path)
+    _rewrite_jsonl(root, baseline.OVERLAYS_PATH, lambda rows: rows.append(rows[0]))
+    with pytest.raises(baseline.LookupBaselineError, match="overlays contain duplicate"):
+        baseline.load_examples(root)
+
+
+def test_rejects_a_duplicate_result_row(tmp_path: Path) -> None:
+    root = _copy_inputs(tmp_path)
+    path = root / baseline.RESULTS_PATH
+    results = json.loads(path.read_text(encoding="utf-8"))
+    results["per_example"].append(results["per_example"][0])
+    path.write_text(json.dumps(results), encoding="utf-8")
+    with pytest.raises(baseline.LookupBaselineError, match="results contain duplicate"):
+        baseline.load_examples(root)
+
+
+def test_rejects_an_overlay_with_another_screen_size(tmp_path: Path) -> None:
+    root = _copy_inputs(tmp_path)
+    _rewrite_jsonl(root, baseline.OVERLAYS_PATH, lambda rows: rows[0].update(screen_width=800))
+    with pytest.raises(baseline.LookupBaselineError, match="screen sizes differ"):
+        baseline.load_examples(root)
+
+
+def test_rejects_a_target_mark_that_names_another_control(tmp_path: Path) -> None:
+    root = _copy_inputs(tmp_path)
+    # Mark 2 exists on the screen but is the contact-email field, not this example's target.
+    _rewrite_jsonl(root, baseline.OVERLAYS_PATH, lambda rows: rows[0].update(target_mark_id=2))
+    with pytest.raises(baseline.LookupBaselineError, match="not the dataset's target control"):
+        baseline.load_examples(root)
+
+
+def test_rejects_a_target_mark_that_is_not_on_the_screen(tmp_path: Path) -> None:
+    root = _copy_inputs(tmp_path)
+    _rewrite_jsonl(root, baseline.OVERLAYS_PATH, lambda rows: rows[0].update(target_mark_id=99))
+    with pytest.raises(baseline.LookupBaselineError, match="is not one mark"):
+        baseline.load_examples(root)
+
+
+def test_accepts_an_overlay_whose_target_was_not_proposed(tmp_path: Path) -> None:
+    root = _copy_inputs(tmp_path)
+    _rewrite_jsonl(root, baseline.OVERLAYS_PATH, lambda rows: rows[0].update(target_mark_id=None))
+    assert baseline.load_examples(root)[0]["target_mark_id"] is None

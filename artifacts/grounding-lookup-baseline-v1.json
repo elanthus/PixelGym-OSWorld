@@ -226,6 +226,8 @@
     ],
     "max_distinct_target_boxes_per_instruction": 1,
     "max_distinct_target_mark_ids_per_instruction": 1,
+    "max_screen_states_per_instruction": 1,
+    "target_not_proposed_count": 0,
     "task_seed_count": 20
   },
   "inputs": [
@@ -233,7 +235,7 @@
     "artifacts/grounding-overlays.jsonl",
     "artifacts/grounding-results.json"
   ],
-  "interpretation_note": "In this dataset each instruction has the same target box and the same mark ID on every task seed and screen state it appears on, so an answer memorized from other seeds is correct on a held-out seed without the screenshot. The model run was a different situation: the protocol (`artifacts/grounding-protocol.md`) made each request ephemeral with exactly one image, so the model had no other example to look an answer up in, and its stored scores are unchanged. The baseline shows a limit of the dataset. A score on it cannot separate a policy that reads the screen from one fitted to these instructions. This was computed after the model run, on the same examples.",
+  "interpretation_note": "In this dataset each instruction has one target box and one mark ID on every task seed it appears on. An answer memorized from the other seeds was correct on the held-out seed, without the screenshot, for 100/100 raw and 100/100 marks examples. Each instruction appears in one screen state (the target and screen-state aliasing the protocol discloses), so a held-out example shares its instruction and its screen state with the examples the lookup was fitted on. This record does not test a lookup across screen states.\n\nThe model run was a different situation. Per the protocol (`artifacts/grounding-protocol.md`), each request was ephemeral and received exactly one image, and the v1 prompt template adds only the instruction, the screen size and the response format, so within a request the model had no other example to look an answer up in. This record reads the protocol and the prompt template; it did not re-check the stored provider records. The model's stored scores are unchanged. The baseline shows a limit of the dataset: a score on it cannot separate a policy that reads the screen from one fitted to these instructions. This was computed after the model run, on the same examples.",
   "leave_one_task_seed_out": {
     "marks": {
       "abstained_count": 0,

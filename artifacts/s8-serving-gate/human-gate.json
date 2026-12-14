@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "gate": "S8",
+  "verdict": "PASS",
+  "declared_by": "project owner",
+  "declared_at": "2026-12-14",
+  "declaration": "I'm declaring S8 a PASS against ebaa22d5.",
+  "declaration_recorded_by": "Agent, from the project owner's written declaration on 2026-12-14.",
+  "graded_revision": "ebaa22d5847d8137cf7328ec84f7f6b1365130a6",
+  "run_revisions": {
+    "full_rehearsal": "578202a798459368eaf17c16cd6c1b1a0f756af5",
+    "rollback_exhaustion_supplement": "15e5da7c96e0c96905a2c4af822cee9795a9aa70"
+  },
+  "evidence_index": "docs/evidence-index.md",
+  "evidence_packages": [
+    {
+      "path": "artifacts/evidence-s8-rehearsal-20261119/record.json",
+      "sha256": "sha256:055ef1d0e0ed393e5a5de189170016959e2999f3a07a8b36828b306e10e77700"
+    },
+    {
+      "path": "artifacts/evidence-s8-supplement-20261123/record.json",
+      "sha256": "sha256:5f8b0e5f229b95249fbabe1560c72a24cdc92ee900e6392445e01acbb1d6b28a"
+    }
+  ],
+  "acceptance_criteria": "The acceptance evidence and implementation boundary in docs/s7-serving-demo-proposal.md, including the Backblaze recovery amendment of 2026-11-20 and the owner's decisions on rollback and live-episode coverage of 2026-11-22.",
+  "recovery_evidence": {
+    "full_rehearsal": {
+      "local_archive": "artifacts/evidence-s8-rehearsal-20261119/recovery-drill-20261122/local-steps.jsonl",
+      "backblaze_b2": "artifacts/evidence-s8-rehearsal-20261119/recovery-drill-20261122/b2-steps.jsonl"
+    },
+    "rollback_exhaustion_supplement": {
+      "local_archive": "artifacts/evidence-s8-supplement-20261123/recovery-drill-20261205/local-steps.jsonl",
+      "backblaze_b2": "artifacts/evidence-s8-supplement-20261123/recovery-drill-20261212/b2-steps.jsonl"
+    },
+    "note": "The December 12 rerun is the authoritative Backblaze recovery evidence for the supplement. It supersedes the earlier Backblaze drill for this assessment."
+  },
+  "claim": {
+    "supported": [
+      "The November 20 rehearsal completed the full seven-step serving lifecycle. The service rejected an unapproved deployment, recovered an interrupted action without sending it twice, completed the 20-action episode with exactly one reward of 1, enforced the deployment attempt limit and rolled back to A. The rehearsal used 109 of its 111 permitted fake sends.",
+      "The November 23 supplement demonstrated that the service refuses to roll back to a deployment that has exhausted its allowance. B was an eligible rollback target when the request was made. The service rejected the request because B had reached its limit, recorded the failure and kept A active. B's attempt count remained at 24. The supplement used 104 of its 111 permitted fake sends.",
+      "Both runs and their S7 qualifications were recovered from local archives and from Backblaze B2. The recovered evidence reproduced the original verification digests and reports. The recovery checks also rejected missing and mismatched qualifications.",
+      "The December 12 Backblaze recovery drill used a fresh download and a clean verification environment. The sandbox blocked network access and access to earlier restored copies. All 18 steps returned their expected exit statuses. The recovered verification outputs and report matched the retained evidence byte for byte.",
+      "Both evidence records were regenerated successfully from the retained private data and command logs. They distinguish measured results from operator statements and disclose information that was never captured."
+    ],
+    "not_claimed": [
+      "The rehearsal did not exercise a live episode across a deployment change. Unit tests cover that case under the exception agreed on November 22.",
+      "The original rehearsal retained the hashes of five worker sandbox profiles without retaining their contents. Those profiles cannot be independently inspected.",
+      "Recovery on a different machine remains untested.",
+      "The recovery drills do not establish complete isolation from every credential stored on the host.",
+      "The Backblaze copies have no storage-enforced retention policy.",
+      "The audit log does not authenticate the identity of the approver.",
+      "The rehearsal used scripted policies, simulated provider requests and a local HTTP listener. It establishes no claim about model quality, service availability or production readiness.",
+      "Zero real-provider requests and zero spending are properties of the fixture-only design. They were not independently measured against network traffic or billing records.",
+      "The campaign ceilings of 415 and 492 do not represent a single limit covering every historical fake send."
+    ]
+  },
+  "limitations": [
+    {
+      "surface": "Rollback to an exhausted deployment",
+      "classification": "tested",
+      "evidence": "artifacts/evidence-s8-supplement-20261123/record.json",
+      "residual_risk": "The original rehearsal established that the rollback lineage rule rejected B. The separately approved November 23 supplement established that exhaustion also prevents an otherwise eligible rollback. The two observations come from separate runs with separate qualifications."
+    },
+    {
+      "surface": "Live episodes across deployment changes",
+      "classification": "known limitation",
+      "evidence": "artifacts/evidence-s8-rehearsal-20261119/README.md",
+      "residual_risk": "Both deployment_changed responses in the rehearsal concerned episodes that had already ended. The owner accepted the existing unit regressions in tests/unit/platform/test_stateful_control_plane.py as coverage for the live case on 2026-11-22."
+    },
+    {
+      "surface": "Archive recovery",
+      "classification": "tested",
+      "evidence": "artifacts/evidence-s8-rehearsal-20261119/recovery-drill-20261122/b2-steps.jsonl",
+      "residual_risk": "The owner replaced the original private LFS requirement with Backblaze B2 on November 20. The November 22 recovery drill used the amended S8 verifier at aa12bfa9 because the original verifier could not explicitly bind a restored qualification. The recovered digests and reports matched the originals."
+    },
+    {
+      "surface": "Recovery verifier isolation",
+      "classification": "tested",
+      "evidence": "artifacts/evidence-s8-supplement-20261123/recovery-drill-20261212/b2-steps.jsonl",
+      "residual_risk": "The December 12 recovery drill resolved the earlier environment and restored-copy isolation findings. All 16 sandboxed steps started with env -i and explicitly supplied PATH and LANG. The sandbox blocked network access and access to the earlier recovery directories. The two downloads ran separately outside the sandbox. The S8 verifier imported from a separate clone without python -I. The sandbox allowed access to parts of the home directory, so the evidence does not establish complete host-level credential isolation.",
+      "proposal_requirement": "docs/s7-serving-demo-proposal.md, section 'Evidence, reporting, and backup recovery'"
+    },
+    {
+      "surface": "Worker sandbox enforcement",
+      "classification": "mitigated",
+      "evidence": "artifacts/evidence-s8-rehearsal-20261119/acceptance-regression-steps.jsonl",
+      "residual_risk": "The launcher reported sandbox enforcement for the original rehearsal workers. Their five profile hashes survive, but the profiles themselves were never captured. The supplement retained both worker profiles and verified their contents against their recorded hashes. The separate Darwin sandbox regression run recorded four passing tests and two skipped tests that required the Claude CLI."
+    },
+    {
+      "surface": "Acceptance regression coverage",
+      "classification": "mitigated",
+      "evidence": "artifacts/evidence-s8-rehearsal-20261119/acceptance-regression-steps.jsonl",
+      "residual_risk": "The driver's original acceptance record contains only the stored-verification replay. Additional regression checks ran afterward at the rehearsal revision. They recorded 130 passing serving-stack tests, 133 passing S7 and S8 tests, and four passing Darwin sandbox tests with two skips."
+    },
+    {
+      "surface": "Hard-coded attempt limit",
+      "classification": "known limitation",
+      "evidence": "pixelgym/platform/s8_rehearsal.py",
+      "residual_risk": "Step 6 compares B's attempt count with a literal 24. This matches the approved limit for both runs. A plan with a different limit would require a correction to the driver."
+    },
+    {
+      "surface": "Cumulative fake-send accounting",
+      "classification": "known limitation",
+      "evidence": "artifacts/evidence-s8-supplement-20261123/record.json",
+      "residual_risk": "The qualification records account for 458 fake sends across all qualification attempts. The full rehearsal added 32 serving and smoke sends, and the supplement added another 27, bringing the historical total to 517. The supplement's recorded ceiling of 492 includes the cumulative qualification allowance and one campaign's serving and smoke allowance. It excludes the earlier rehearsal's 32 sends. Both campaigns were separately approved and stayed within their individual 111-send limits. No single ledger covers all 517 sends."
+    },
+    {
+      "surface": "Approval authority",
+      "classification": "known limitation",
+      "evidence": "artifacts/evidence-s8-supplement-20261123/operator-statements.json",
+      "residual_risk": "The owner approved the qualifications and execution limits in chat. For the supplement, the agent completed the actor and approval-date fields before the owner approved the document as written. The approval digest identifies the authorized document. The recorded actor remains an unauthenticated string."
+    },
+    {
+      "surface": "Evidence retention and storage location",
+      "classification": "known limitation",
+      "evidence": "artifacts/evidence-s8-rehearsal-20261119/README.md",
+      "residual_risk": "The evidence has verified local and Backblaze copies. No Object Lock retention period has been applied. The driver requires run state outside the checkout, which conflicts with the repository's general instruction to store generated data in a git-ignored directory inside it."
+    },
+    {
+      "surface": "Incomplete historical logs",
+      "classification": "known limitation",
+      "evidence": "artifacts/evidence-s8-rehearsal-20261119/operator-statements.json",
+      "residual_risk": "The original logs omitted the rclone version, some upload exit statuses, bucket totals and report command lines. The operator statements identify those omissions and distinguish terminal observations from retained records. Recomputing the derived evidence requires access to the private inputs."
+    },
+    {
+      "surface": "Single-host execution",
+      "classification": "known limitation",
+      "evidence": "artifacts/evidence-s8-supplement-20261123/operator-statements.json",
+      "residual_risk": "The rehearsals, archive operations and recovery drills all ran on one Darwin host. The recovery environments reused locally installed dependencies. Portability and recovery after loss of the original machine remain untested."
+    }
+  ],
+  "agent_checks": {
+    "historical_checks": [
+      {
+        "date": "2026-12-06",
+        "revision": "2d8ca5a8",
+        "unit_tests": {
+          "files": [
+            "tests/unit/platform/test_s8_rehearsal.py",
+            "tests/unit/platform/test_s8_rollback_supplement.py",
+            "tests/unit/platform/test_stateful_control_plane.py"
+          ],
+          "passed": 80,
+          "seconds": 269.96
+        },
+        "note": "Recorded in the earlier draft. Both evidence generators reported matching records, but the command exit statuses were masked by a pipe."
+      },
+      {
+        "date": "2026-12-13",
+        "revision": "b006c253",
+        "unit_suite": {
+          "command": ".venv/bin/pytest -q -n 4 --dist worksteal tests/unit",
+          "passed": 3851,
+          "skipped": 6,
+          "seconds": 245.45,
+          "exit_status": 0
+        },
+        "note": "Recorded at the head of PR 308. Its Git tree matches the graded revision. The supplement evidence generator also reported an exact match and exited 0."
+      }
+    ],
+    "current_review": {
+      "date": "2026-12-14",
+      "revision": "ebaa22d5847d8137cf7328ec84f7f6b1365130a6",
+      "unit_tests": {
+        "command": ".venv/bin/python -m pytest -q tests/unit/test_s8_evidence_record.py tests/unit/test_s8_supplement_record.py tests/unit/platform/test_stateful_control_plane.py::test_v5_serves_episodes_and_rollback_crosses_kinds tests/unit/platform/test_stateful_control_plane.py::test_rollback_from_grounding_restores_a_stateful_version",
+        "passed": 63,
+        "seconds": 5.79,
+        "exit_status": 0
+      },
+      "record_regeneration": [
+        {
+          "command": ".venv/bin/python -m scripts.build_s8_evidence_record --check",
+          "output": "record.json matches the regenerated record",
+          "seconds": 12.984,
+          "exit_status": 0
+        },
+        {
+          "command": ".venv/bin/python -m scripts.build_s8_supplement_record --check",
+          "output": "record.json matches the regenerated record",
+          "seconds": 24.788,
+          "exit_status": 0
+        }
+      ],
+      "evidence_consistency": {
+        "evidence_package_hashes_matched": 2,
+        "checked_in_supporting_files_matched": 9,
+        "historical_recovery_steps_checked": 67,
+        "unexpected_recovery_exit_statuses": 0,
+        "authoritative_supplement_backblaze_recovery_date": "2026-12-12",
+        "authoritative_supplement_backblaze_steps": 18,
+        "historical_fake_sends": 517
+      },
+      "source_drift": "No differences between 15e5da7c and the graded revision under pixelgym/, scripts/s7_serving.py or scripts/s8_rehearsal.py.",
+      "note": "These checks were performed against retained evidence. The serving campaigns, recovery drills, full unit suite and opt-in sandbox tests were not repeated during this review."
+    }
+  },
+  "not_declared": [
+    "Changes to public README or project status wording",
+    "Default stateful activation or deployment beyond the approved rehearsals",
+    "Any paid provider call",
+    "Changes to Object Lock retention",
+    "Cleanup or deletion of retained evidence",
+    "Publication of private run contents"
+  ]
+}

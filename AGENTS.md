@@ -37,8 +37,10 @@ not a model-quality or production-readiness claim and does not grade later chang
 recorded D5.10 `PASS` on 2026-10-25 against revision `fd54dc2782ac8e7b3526f19e7fa46a0131175e5e`
 in `artifacts/grounding-v5-d510/human-gate.json` for the environment, platform, and
 evidence-discipline claim; the Haiku result is descriptive only, and later dated amendments to that
-record are the owner's. The v5 stateful serving rehearsal (S8) remains unfinished; agents must not
-infer a new milestone verdict.
+record are the owner's. The owner recorded S8 `PASS` on 2026-12-14 against revision
+`ebaa22d5847d8137cf7328ec84f7f6b1365130a6` in the [S8 gate record](artifacts/s8-serving-gate/human-gate.json).
+That decision covers the scripted stateful serving rehearsal and rollback supplement.
+Agents must not infer a new milestone verdict or deployment approval from it.
 
 Current repository layout includes the following core paths:
 

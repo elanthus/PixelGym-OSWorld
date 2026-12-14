@@ -1,10 +1,10 @@
 # S8 rehearsal driver
 
-- **Status:** driver implemented; the rehearsal was executed once on 2026-11-20 (UTC) from
-  revision `578202a7` ([evidence record](../artifacts/evidence-s8-rehearsal-20261119/README.md)), and the
-  [rollback-for-exhaustion supplement](#rollback-for-exhaustion-supplement) once on 2026-11-23
-  (UTC) from `15e5da7c` ([evidence record](../artifacts/evidence-s8-supplement-20261123/README.md)). S8
-  remains a human-owned gate that the owner has not graded. No milestone verdict is recorded here.
+- **Status:** The owner recorded [S8 PASS](../artifacts/s8-serving-gate/human-gate.json) on
+  2026-12-14 against `ebaa22d5`. The decision covers the
+  [2026-11-20 rehearsal](../artifacts/evidence-s8-rehearsal-20261119/README.md) at `578202a7`
+  and the [2026-11-23 rollback supplement](../artifacts/evidence-s8-supplement-20261123/README.md)
+  at `15e5da7c` (both dates UTC). It does not authorize new deployments or paid calls.
 - **Specification:** the seven ordered lifecycle steps, the recovery rules, and the acceptance
   table in the [S7 proposal](s7-serving-demo-proposal.md#phase-caps-and-proposed-rehearsal).
 - **Code:** `pixelgym/platform/s8_rehearsal.py` and `scripts/s8_rehearsal.py`.
@@ -130,15 +130,10 @@ approval has no such field, so neither approval can stand in for the other. `run
 `report` read the scenario from the plan. The scenario needs its own sealed S7 qualification at
 the revision it runs from.
 
-**Status:** implemented and covered by unit tests and the opt-in real-sandbox integration test.
-Executed once on 2026-11-23 (UTC) from revision `15e5da7c`, over a fresh owner-approved
-qualification at the same revision and an owner-approved scenario approval document
-([evidence record](../artifacts/evidence-s8-supplement-20261123/README.md)). Both runs were
-restored from the local archives and from Backblaze and re-verified on 2026-12-05 local time
-(2026-12-06 UTC; [drill](../artifacts/evidence-s8-supplement-20261123/README.md#recovery-drill-2026-12-05)), and
-the Backblaze half was repeated on 2026-12-12 (UTC) in an emptied environment with network denied
-([rerun](../artifacts/evidence-s8-supplement-20261123/README.md#clean-environment-rerun-2026-12-12)). The
-owner has not graded it.
+The supplement ran once on 2026-11-23 (UTC) at `15e5da7c` with a fresh qualification and
+separate owner approval. The [recorded rollback](../artifacts/evidence-s8-supplement-20261123/record.json)
+selected B and failed because B had reached 24 attempts. The audit event named B, its attempt
+count stayed at 24, and A remained active.
 
 The owner also decided on 2026-11-22 to accept the existing unit regressions as coverage for a
 live episode that crosses a deployment change
@@ -147,6 +142,14 @@ deployment_changed` observations concern episodes that had already ended; no int
 live case is planned. This is an explicit exception to integrated evidence for that case.
 
 ## Recovery verification
+
+The owner's decision cites the [November 22 drill](../artifacts/evidence-s8-rehearsal-20261119/README.md#recovery-drill-2026-11-22)
+for both copies of the full rehearsal. For the supplement, it cites the
+[December 5 local restore](../artifacts/evidence-s8-supplement-20261123/recovery-drill-20261205/local-steps.jsonl)
+and the [December 12 Backblaze rerun](../artifacts/evidence-s8-supplement-20261123/README.md#clean-environment-rerun-2026-12-12).
+After a fresh download, the verifier ran with a clean environment. The sandbox blocked
+network connections and reads from earlier restores. The verification digests and reports
+matched the originals. All restores ran on the original host.
 
 A sealed S8 plan records the absolute path of the S7 qualification it consumed. Plain `verify`
 reads that path. If the directory is absent it reports `qualification_seal_verified: null` and

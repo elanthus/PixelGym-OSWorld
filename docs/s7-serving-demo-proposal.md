@@ -5,13 +5,11 @@
   no model-quality result or D5.10 verdict.
 - **Status:** owner approved implementation and scripted qualification on 2026-10-20 under the
   proposed caps. On 2026-11-19 the owner approved activating the exact packages of the
-  `s7-20261119-main` qualification for one rehearsal. Publication remains blocked.
-- **Current state:** the owner approved a fresh successor qualification on 2026-10-26
-  ([details](#activation-compatibility-after-review-repairs)). Two later qualifications followed,
-  and the rehearsal was executed once on 2026-11-20 (UTC); the owner has not graded it
-  ([S8 driver status](#s8-driver-status)).
-- **Reader and decision:** the project owner, deciding whether to implement and qualify the two
-  packages and rehearsal below. Exact package approval and serving approval remain separate.
+  `s7-20261119-main` qualification for one rehearsal. The run contents remain private.
+- **S8 decision:** The owner recorded [PASS](../artifacts/s8-serving-gate/human-gate.json)
+  on 2026-12-14 against `ebaa22d5` for the [rehearsal and rollback supplement](#s8-driver-status).
+  The proposal below preserves the approval boundaries for qualification, activation and
+  publication. New deployments still need owner approval.
 - **Inspected base:** `acaa0da8a6ec752e39510a3f05339a9f204fe1a7` (PR #249).
 - **Terms:** S7 and S8 are stages of the v5 stateful serving extension; see the
   [glossary](glossary.md).
@@ -30,7 +28,7 @@ transfer still requires a fresh observation.
 The implementation for this approval stops after qualification and exact package/report
 generation. It exposes only `prepare`, `qualify`, `verify`, and `report` commands through
 `python -m scripts.s7_serving`; there is no activation, approval, deployment, or publication
-command. The full serving rehearsal below remains the next owner-controlled phase.
+command. The owner approved the subsequent S8 rehearsal separately.
 
 The local dependency constraint is generated from the already installed Python runtime,
 distribution versions, and installed RECORD digests before any send. The lock binds interpreter
@@ -120,20 +118,24 @@ The rehearsal below is implemented as `python -m scripts.s8_rehearsal` with `pre
 owner approval document bound to the exact sealed packages and refuses to fabricate approval or
 terms.
 
-The owner approved two further qualifications after the 2026-10-26 successor. The first, on
-2026-10-27 at `580df9dc`, was never used: the host's Python and installed distributions changed
-before the rehearsal, so its runtime lock stopped verifying. The second, on 2026-11-19 at
+After the 2026-10-26 successor, the owner approved two qualifications for the rehearsal.
+The first, on 2026-10-27 at `580df9dc`, went unused because the host's Python and installed
+distributions changed before the rehearsal. The second, on 2026-11-19 at
 `578202a7`, declares all five earlier runs as predecessors (304 prior sends) and carries
 cumulative ceilings of **381** qualification and **415** campaign sends. The owner signed the
 approval document for its exact packages, and the rehearsal ran once from that checkout on
 2026-11-20 (UTC) with 109 of 111 campaign sends
-([evidence record](../artifacts/evidence-s8-rehearsal-20261119/README.md)). S8 remains a human-owned gate
-that the owner has not graded.
+([evidence record](../artifacts/evidence-s8-rehearsal-20261119/README.md)).
+
+The [rollback supplement](s8-rehearsal.md#rollback-for-exhaustion-supplement) ran on 2026-11-23
+(UTC) at `15e5da7c` with its own qualification and approval. It used 104 of 111 permitted fake
+sends. The [S8 decision](../artifacts/s8-serving-gate/human-gate.json) covers both runs and
+explains why the campaigns have separate ledgers.
 
 ## Decisions requested
 
-Approve this specification before generating qualification outputs or configuring an approved
-gate-policy digest. The proposed choices are:
+The original proposal required approval before generating qualification outputs or configuring
+an approved gate-policy digest. Those requirements still apply to new runs.
 
 | Decision | Proposal |
 | --- | --- |
@@ -485,8 +487,9 @@ What this amendment does not settle:
 - **Same host.** The recorded restores ran on the host that produced the evidence.
 
 The recorded steps for `s7-20261119-main` and `s8-20261119-main` are in the
-[S8 evidence record](../artifacts/evidence-s8-rehearsal-20261119/README.md). The owner grades
-whether they meet this check.
+[S8 evidence record](../artifacts/evidence-s8-rehearsal-20261119/README.md). The
+[recovery evidence selected for S8](s8-rehearsal.md#recovery-verification) also covers the
+supplement and its separate qualification.
 
 ## Acceptance evidence and implementation boundary
 

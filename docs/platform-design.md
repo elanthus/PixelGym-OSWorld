@@ -3,7 +3,9 @@
 - **Scope:** Milestone 4 grounding-evaluation and policy-delivery platform, and its v5 stateful
   serving extension (`pixelgym-serving-v2`)
 - **Status:** Milestone 4 gate D4.12 recorded as passed for the scripted provider at revision
-  `4c4a7fb` ([record](../artifacts/platform/human-gate.json)); v5 stateful serving in progress
+  `4c4a7fb` ([record](../artifacts/platform/human-gate.json)). The owner recorded
+  [S8 PASS](../artifacts/s8-serving-gate/human-gate.json) on 2026-12-14 at `ebaa22d5` for the
+  scripted stateful serving rehearsal and its rollback supplement.
 - **Terms:** see the [glossary](glossary.md)
 
 ## Goal
@@ -139,11 +141,17 @@ source-bound packages, durable fake-send reservations, and the `scripts.s7_servi
 `prepare`/`qualify`/`verify`/`report` commands. It exposes no activation command. S7 registration
 also requires its stored-evidence verifier in `StatefulServingConfig.gate_verifiers`; configuring
 only an approved policy digest is insufficient. The optional S7 preparer verifies the exact
-qualified package, source bytes, and runtime binding before starting a worker. Candidate approval,
-demo serving terms, and the full serving rehearsal remain separate owner decisions. The
-[S8 rehearsal driver](s8-rehearsal.md) consumes an owner approval document and a sealed
-qualification; it was executed once on 2026-11-20 (UTC) and awaits the owner's grade
-([evidence record](../artifacts/evidence-s8-rehearsal-20261119/README.md)).
+qualified package, source bytes, and runtime binding before starting a worker.
+The [S8 driver](s8-rehearsal.md) requires a sealed qualification and the owner's approval
+for the exact packages and terms.
+
+The [November 20 rehearsal](../artifacts/evidence-s8-rehearsal-20261119/README.md) recovered
+an interrupted action without a duplicate send and rolled back to A. When it tried to return
+to B, the service found no eligible rollback target. The
+[November 23 supplement](../artifacts/evidence-s8-supplement-20261123/README.md) made B eligible
+and showed that the service refused the rollback because B had used all its attempts.
+A stayed active. The S8 decision leaves the default configuration and the approval
+requirements for new deployments unchanged.
 
 ## Analysis and evidence
 
@@ -172,7 +180,7 @@ latency, cost, and redaction, and a second approval before any full run.
 | S5: credential-free policy subprocess with local egress-denial proof | Delivered (`pixelgym/platform/policy_subprocess.py`) |
 | S6: control-plane wiring and kind-aware runtime | Delivered (`pixelgym/platform/stateful_control.py`, `pixelgym/platform/stateful_runtime.py`) |
 | S7: scripted gate policy, package qualification, and evidence tooling | Implemented; exact-package activation remains owner-gated |
-| S8: full serving rehearsal and human gate | Driver implemented (`pixelgym/platform/s8_rehearsal.py`, `scripts/s8_rehearsal.py`, [design](s8-rehearsal.md)); rehearsal executed once on 2026-11-20 (UTC) at `578202a7` ([evidence record](../artifacts/evidence-s8-rehearsal-20261119/README.md)); human gate not graded. A [rollback-for-exhaustion supplement](s8-rehearsal.md#rollback-for-exhaustion-supplement) was executed once on 2026-11-23 (UTC) at `15e5da7c` ([evidence record](../artifacts/evidence-s8-supplement-20261123/README.md)) and is not graded |
+| S8: full serving rehearsal and human gate | [Owner recorded PASS](../artifacts/s8-serving-gate/human-gate.json) on 2026-12-14 at `ebaa22d5`. See the [rehearsal and recovery evidence](s8-rehearsal.md). |
 
 Known limitations: single-user local control plane; provider aliases can drift; write-once
 retention protects versions but not availability; one synthetic form cannot establish general

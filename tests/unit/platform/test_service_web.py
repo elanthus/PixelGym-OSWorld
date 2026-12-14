@@ -3404,6 +3404,7 @@ def test_compare_always_displays_accuracy_cost_latency_and_compatibility(
     assert "Accuracy" in response.text
     assert "80.0%" in response.text
     assert "Δ +10.0 pp" in response.text
+    assert "<h1>Compatible comparison</h1>" in response.text
     assert "Differences are not shown" not in response.text
     assert "Raw-response index (1)" in response.text
     assert "Per-example errors" in response.text
@@ -3578,8 +3579,6 @@ def test_blocked_compare_shows_no_deltas_across_datasets(
     assert "Differences are not shown because the dataset fingerprint differs." in blocked.text
     assert "80.0%" in blocked.text and "90.0%" in blocked.text
     assert "Δ" not in blocked.text
-    # The same two accuracies do produce a delta once nothing blocks the comparison.
-    assert "+10.0 pp" not in blocked.text
 
 
 def test_compare_of_one_candidate_shows_no_delta_against_itself(
@@ -3600,6 +3599,87 @@ def test_compare_of_one_candidate_shows_no_delta_against_itself(
     assert "PROMOTION COMPARISON BLOCKED" in response.text
     assert "because fewer than two candidates are selected." in response.text
     assert "Δ" not in response.text
+
+
+def test_compare_treats_a_candidate_named_twice_as_one(tmp_path: Path, passing_evidence) -> None:
+    policy, summary, report = passing_evidence
+    control = ControlStore(tmp_path / "control.db", reviewer_identity="local-reviewer")
+    control.migrate()
+    only = control.register_candidate(
+        source_run_id=summary.run_id,
+        policy=policy,
+        gate_report=report,
+        artifacts=[],
+        summary=summary,
+    )
+    client = TestClient(create_control_app(control, csrf_secret="test-secret-at-least-sixteen"))
+    response = client.get(f"/compare?candidate={only.candidate_id}&candidate={only.candidate_id}")
+    assert "<h1>Comparison blocked</h1>" in response.text
+    assert "because fewer than two candidates are selected." in response.text
+    assert response.text.count('class="metric-card"') == 1
+    assert "Δ" not in response.text
+
+
+@pytest.mark.parametrize(
+    ("difference", "reason"),
+    [
+        ({"scorer_version": "another-scorer-v9"}, "the scorer version differs"),
+        ({"target_semantics": "another-target-rule"}, "the target semantics differ"),
+        ({"summary": None}, "a candidate has no recorded primary metric"),
+        (
+            {"scorer_version": "another-scorer-v9", "primary_metric": "mean_distance"},
+            "the scorer version differs; the primary metric differs",
+        ),
+    ],
+)
+def test_blocked_compare_names_every_blocker_and_shows_no_deltas(
+    tmp_path: Path,
+    passing_evidence,
+    policy_factory,
+    difference: dict[str, str | None],
+    reason: str,
+) -> None:
+    from dataclasses import replace
+
+    policy, summary, report = passing_evidence
+    control = ControlStore(tmp_path / "control.db", reviewer_identity="local-reviewer")
+    control.migrate()
+    first = control.register_candidate(
+        source_run_id=summary.run_id,
+        policy=policy,
+        gate_report=report,
+        artifacts=[],
+        summary=summary,
+    )
+    other_policy = policy_factory(
+        model="differs-from-the-first",
+        scorer_version=difference.get("scorer_version"),
+        target_semantics=difference.get("target_semantics"),
+    )
+    other_summary = (
+        None
+        if "summary" in difference
+        else replace(
+            summary,
+            run_id="run-other",
+            policy_id=other_policy.policy_id,
+            primary_metric=difference.get("primary_metric") or summary.primary_metric,
+        )
+    )
+    other = control.register_candidate(
+        source_run_id="run-other",
+        policy=other_policy,
+        gate_report=replace(report, run_id="run-other", policy_id=other_policy.policy_id),
+        artifacts=[],
+        summary=other_summary,
+    )
+    client = TestClient(create_control_app(control, csrf_secret="test-secret-at-least-sixteen"))
+    blocked = client.get(f"/compare?candidate={first.candidate_id}&candidate={other.candidate_id}")
+    assert "<h1>Comparison blocked</h1>" in blocked.text
+    assert "<h1>Compatible comparison</h1>" not in blocked.text
+    assert f"Differences are not shown because {reason}." in blocked.text
+    assert blocked.text.count('class="metric-card"') == 2
+    assert "Δ" not in blocked.text
 
 
 def test_runs_render_recorded_badges_filters_summary_and_fixture_disclosure(

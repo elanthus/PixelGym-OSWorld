@@ -3,6 +3,8 @@
 The digest fixture was recorded from the inline f-string renderer at revision 2e22ab6, before the
 Jinja2 template migration, and re-recorded once for the intentional issue #165 HTML changes
 (submission history, nav link, status polling script, error-summary focus, rollback label).
+The `compare_blocked` digest alone was re-recorded when a blocked comparison stopped showing
+deltas and began stating why it is blocked; the other compare pages kept their digests.
 The renderer must reproduce every recorded page byte for byte.
 Record a new fixture only for an intentional, reviewed change to user-visible HTML:
 

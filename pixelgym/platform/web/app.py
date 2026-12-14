@@ -858,9 +858,10 @@ def create_control_app(
     def compare_view(
         request: Request, candidate: Annotated[list[str] | None, Query()] = None
     ) -> str:
-        selected_ids = candidate or []
-        if len(selected_ids) > 4:
+        if candidate is not None and len(candidate) > 4:
             raise HTTPException(422, "compare accepts at most four candidates")
+        # A candidate named twice is one candidate; comparing it with itself measures nothing.
+        selected_ids = list(dict.fromkeys(candidate or []))
         all_candidates = control.list_candidates()
         selected = [candidate_or_404(item) for item in selected_ids]
         blockers = _comparison_blockers(selected)

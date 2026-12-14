@@ -212,7 +212,7 @@
     {
       "finding": "pixelgym/platform/s8_rehearsal.py compares B's attempt count with a literal 24 in step 6 instead of the plan's cap",
       "id": 6,
-      "status": "confirmed; not changed"
+      "status": "confirmed at the rehearsal revision 578202a7; the executed run is not changed. The driver was changed afterwards to compare with the plan's cap for B (plan.json, packages.B.deployment_attempt_cap), which is 24 in this run's sealed plan"
     },
     {
       "finding": "approved_on in the approval document reads 11.19.26; the run state lives outside the repository because the driver refuses an in-checkout path while AGENTS.md section 7 asks for a git-ignored path inside it; the 2026-10-27 qualification (77 sends) was never used",

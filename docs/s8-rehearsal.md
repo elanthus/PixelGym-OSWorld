@@ -30,6 +30,10 @@ retains screenshots, backend checkpoints, and a dispatch ledger for independent 
 | `verify --state S [--qualification Q]` | Recomputes the semantic verification from stored bytes (hashes, SQLite integrity, stored-action replay, recovery, cap, and rollback inspection) and compares it with `verification.json`; leaves the directory unchanged. With `--qualification Q`, a recovery check: requires the restored S7 qualification `Q` and that its seal equals the digest in the S8 plan | Any drift between stored and recomputed verification; a broken seal; an S7 seal that differs from the digest in the plan; with `--qualification`, an absent directory |
 | `report --state S` | Renders the stored lifecycle, verification, and acceptance records; constructs no policy, transport, server, backend, or network client | A broken seal or an unbound verification record |
 
+Before resuming the paused ledger, `run` rechecks the approval against the sealed qualification
+and compares both deployment attempt caps in the plan with the approved terms. A mismatch stops
+the run before the control plane or any worker starts.
+
 There is no activation, approval, deployment, publication, archive, or LFS command. Candidate
 approval and demo serving terms are recorded by `run` only because the owner approval document
 that `prepare` verified names them; the approval digest is the recorded authority, and the local

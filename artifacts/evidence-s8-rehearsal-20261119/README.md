@@ -98,7 +98,8 @@ code and the stored evidence. The sealed rehearsal state is unchanged.
    cannot be checked against content. The owner asked for the driver to retain profile bytes
    before the next worker launch; that does not change this run.
 6. **Step 6 of the driver compares B's attempt count with a literal 24** instead of the plan's
-   cap. The code is unchanged here.
+   cap. That is the code the rehearsal ran. The driver was changed afterwards to compare with the
+   plan's cap for B, which is 24 in this run's sealed plan; the executed run is not changed.
 
 ## Recovery drill, 2026-11-22
 

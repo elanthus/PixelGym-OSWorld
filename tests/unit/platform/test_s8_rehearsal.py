@@ -274,6 +274,60 @@ def test_bind_approval_refuses_changed_package_terms(qualified_fixture: Path, fi
     assert bind_approval(qualified_fixture, approval_document(qualified_fixture))["actor"]
 
 
+@pytest.mark.parametrize(("role", "cap"), [("A", 5), ("B", 23), ("B", 24.0)])
+def test_run_rejects_changed_plan_cap_before_resuming_ledger(
+    qualified_fixture: Path,  # noqa: F811
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    role: str,
+    cap: float,
+) -> None:
+    synthetic_host(monkeypatch)
+    state = prepared_state(qualified_fixture, tmp_path)
+    plan_path = state / "plan.json"
+    plan = read_json(plan_path)
+    plan["packages"][role]["deployment_attempt_cap"] = cap
+    plan_path.unlink()
+    write_json(plan_path, plan)
+    launcher = LocalWorkerLauncher()
+    rehearsal = Rehearsal(
+        qualified_fixture.parent / "checkout",
+        state,
+        preparer_factory=unit_preparer(launcher),
+        require_os_sandbox=False,
+    )
+    before = s8_rehearsal.ledger_state(state / "send-budget.sqlite")
+    with cli.no_inet_sockets(), pytest.raises(RehearsalStopped, match=f"package {role} cap"):
+        rehearsal.run()
+    assert s8_rehearsal.ledger_state(state / "send-budget.sqlite") == before
+    assert not (state / "control.sqlite").exists()
+    assert not launcher.processes
+
+
+def test_run_rechecks_approval_when_plan_and_approval_caps_change_together(
+    qualified_fixture: Path,  # noqa: F811
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    synthetic_host(monkeypatch)
+    state = prepared_state(qualified_fixture, tmp_path)
+    approval = read_json(state / "approval.json")
+    plan = read_json(state / "plan.json")
+    approval["packages"]["B"]["deployment_attempt_cap"] = 23
+    plan["packages"]["B"]["deployment_attempt_cap"] = 23
+    plan["approval_sha256"] = content_digest(approval)
+    for name, document in (("approval.json", approval), ("plan.json", plan)):
+        (state / name).unlink()
+        write_json(state / name, document)
+
+    rehearsal = Rehearsal(qualified_fixture.parent / "checkout", state)
+    before = s8_rehearsal.ledger_state(state / "send-budget.sqlite")
+    with cli.no_inet_sockets(), pytest.raises(ValueError, match="approval for package B differs"):
+        rehearsal.run()
+    assert s8_rehearsal.ledger_state(state / "send-budget.sqlite") == before
+    assert not (state / "control.sqlite").exists()
+
+
 def test_prepare_refuses_unsealed_or_stopped_qualification(
     qualified_fixture: Path,  # noqa: F811
     tmp_path: Path,
@@ -975,6 +1029,39 @@ def test_expectation_violation_is_a_sealed_stop_with_its_message(
     assert failure["message"] == "no stack" and failure["completed_steps"] == []
     assert failure["activation_performed"] is False
     assert failure["fake_sends"] == {"qualification": 77}
+
+
+def test_step_6_compares_b_attempts_with_the_plan_cap(
+    qualified_fixture: Path,  # noqa: F811
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    launcher = LocalWorkerLauncher()
+    synthetic_host(monkeypatch)
+    state = prepared_state(qualified_fixture, tmp_path, "plan-cap")
+    original = Rehearsal.step_6
+
+    def step_6_with_a_different_plan_cap(self: Rehearsal) -> None:
+        # B holds 24 attempts here. A plan cap of 23 must stop the step; a literal 24 would not.
+        self.plan["packages"]["B"]["deployment_attempt_cap"] = 23
+        original(self)
+
+    monkeypatch.setattr(Rehearsal, "step_6", step_6_with_a_different_plan_cap)
+    rehearsal = Rehearsal(
+        qualified_fixture.parent / "checkout",
+        state,
+        preparer_factory=unit_preparer(launcher),
+        require_os_sandbox=False,
+    )
+    with cli.no_inet_sockets(), pytest.raises(RehearsalStopped, match="B's count"):
+        rehearsal.run()
+    failure = read_json(state / "failure.json")
+    assert failure["stage"] == STEP_NAMES[5]
+    assert failure["message"] == "rollback_to_exhausted_B changed the pointer or B's count"
+    assert [s["name"] for s in failure["completed_steps"]] == list(STEP_NAMES[:5])
+    stopped = failure["stopped_step"]["observations"]["rollback_to_exhausted_B"]
+    assert stopped["b_attempts"] == 24 and stopped["pointer_preserved"] is True
+    assert launcher.processes and all(p.poll() is not None for p in launcher.processes)
 
 
 def test_lifecycle_steps_must_run_in_order(

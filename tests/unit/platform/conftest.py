@@ -31,6 +31,8 @@ def policy_factory(repository_root: Path, gate_policy: GatePolicy):
         model: str | None = None,
         provider: str = "scripted-demo",
         code_state: str = "clean",
+        scorer_version: str | None = None,
+        target_semantics: str | None = None,
     ):
         return build_policy_manifest(
             provider=provider,
@@ -42,9 +44,9 @@ def policy_factory(repository_root: Path, gate_policy: GatePolicy):
             condition="raw",
             parameters={"deterministic": True, "hidden_retries": 0},
             parser_version="pixelgym-grounding-parser-v1",
-            scorer_version=gate_policy.required_scorer_version,
+            scorer_version=scorer_version or gate_policy.required_scorer_version,
             overlay_version="none-raw-coordinate-policy",
-            target_semantics=gate_policy.required_target_semantics,
+            target_semantics=target_semantics or gate_policy.required_target_semantics,
             source_provenance=SourceProvenance(
                 SOURCE_PROVENANCE_SCHEMA_VERSION,
                 revision,

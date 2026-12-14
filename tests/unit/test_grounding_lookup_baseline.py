@@ -1,0 +1,197 @@
+"""Tests for the no-image instruction-lookup baseline on the frozen v1 grounding dataset."""
+
+from __future__ import annotations
+
+import json
+import shutil
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from scripts import generate_grounding_lookup_baseline as baseline
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+@pytest.fixture(scope="module")
+def result() -> dict[str, Any]:
+    return baseline.analyze(baseline.load_examples(ROOT))
+
+
+def _example(example_id: str, *, seed: int, instruction: str, bbox: list[int]) -> dict[str, Any]:
+    """One synthetic example whose only mark is its own target."""
+
+    return {
+        "example_id": example_id,
+        "instruction": instruction,
+        "target_id": "target",
+        "task_seed": seed,
+        "screen_state": "initial",
+        "bbox": bbox,
+        "screen_width": 1024,
+        "screen_height": 768,
+        "marks": [{"mark_id": seed + 1, "bbox": bbox}],
+        "target_mark_id": seed + 1,
+        "model_raw_correct": False,
+        "model_marks_correct": False,
+    }
+
+
+def test_lookup_scores_every_frozen_example_without_a_screenshot(result: dict[str, Any]) -> None:
+    for condition in baseline.CONDITIONS:
+        block = result["leave_one_task_seed_out"][condition]
+        assert (block["correct_count"], block["example_count"]) == (100, 100)
+        assert block["abstained_count"] == 0
+        assert block["conflicting_memory_count"] == 0
+    assert all(
+        row[condition]["parse_status"] == "parsed"
+        for row in result["per_example"]
+        for condition in baseline.CONDITIONS
+    )
+
+
+def test_each_frozen_instruction_has_one_box_and_one_mark_id(result: dict[str, Any]) -> None:
+    dataset = result["dataset"]
+    assert dataset["instruction_count"] == 10 and dataset["task_seed_count"] == 20
+    assert dataset["max_distinct_target_boxes_per_instruction"] == 1
+    assert dataset["max_distinct_target_mark_ids_per_instruction"] == 1
+    assert all(item["task_seed_count"] == 10 for item in dataset["instructions"])
+
+
+def test_model_reference_counts_match_the_frozen_results(result: dict[str, Any]) -> None:
+    frozen = json.loads((ROOT / baseline.RESULTS_PATH).read_text(encoding="utf-8"))
+    reference = result["model_run_for_reference"]
+    assert reference["raw_correct_count"] == frozen["conditions"]["raw"]["correct_count"] == 56
+    assert reference["marks_correct_count"] == frozen["conditions"]["marks"]["correct_count"]
+
+
+def test_recall_abstains_without_a_memorized_answer_and_returns_a_single_one() -> None:
+    assert baseline.recall(Counter()) is None
+    assert baseline.recall(Counter({(768, 94): 9})) == (768, 94)
+    assert baseline.recall(Counter({3: 9})) == 3
+
+
+def test_recall_gives_the_most_frequent_of_several_memorized_answers() -> None:
+    assert baseline.recall(Counter({(10, 10): 2, (500, 400): 7})) == (500, 400)
+    assert baseline.recall(Counter({4: 1, 9: 5, 2: 3})) == 9
+
+
+def test_recall_breaks_a_tie_by_the_smallest_answer_whatever_the_row_order() -> None:
+    assert baseline.recall(Counter({7: 2, 3: 2, 9: 1})) == 3
+    assert baseline.recall(Counter({3: 2, 7: 2, 9: 1})) == 3
+    assert baseline.recall(Counter({(500, 400): 2, (10, 90): 2})) == (10, 90)
+    assert baseline.recall(Counter({(10, 90): 2, (10, 20): 2})) == (10, 20)
+
+
+def test_a_conflicting_memory_answers_the_majority_box_and_is_counted() -> None:
+    # Three seeds share a box and the fourth moves it. Each of the three still recalls the
+    # shared box (2 against 1) and is right; the fourth recalls it too (3 against 0) and misses.
+    shared, moved = [10, 10, 50, 30], [500, 400, 540, 420]
+    examples = [
+        _example(str(seed), seed=seed, instruction="Click the field", bbox=shared)
+        for seed in range(3)
+    ] + [_example("3", seed=3, instruction="Click the field", bbox=moved)]
+    raw = baseline.analyze(examples)["leave_one_task_seed_out"]["raw"]
+    assert (raw["correct_count"], raw["example_count"]) == (3, 4)
+    assert raw["conflicting_memory_count"] == 3
+    assert raw["abstained_count"] == 0
+
+
+def test_the_held_out_seed_is_not_in_the_memory() -> None:
+    # Two seeds, one instruction, a different box and mark ID on each. A lookup that could see
+    # the held-out seed would be right twice; one that cannot is wrong twice.
+    examples = [
+        _example("a", seed=0, instruction="Click the field", bbox=[10, 10, 50, 30]),
+        _example("b", seed=1, instruction="Click the field", bbox=[500, 400, 540, 420]),
+    ]
+    result = baseline.analyze(examples)
+    assert result["leave_one_task_seed_out"]["raw"]["correct_count"] == 0
+    assert result["leave_one_task_seed_out"]["marks"]["correct_count"] == 0
+    # The memorized point is a valid click that misses; the memorized mark ID does not exist on
+    # the held-out screen, which the frozen parser reports as an invalid output.
+    assert result["per_example"][0]["raw"]["response"] == '{"x":520,"y":410}'
+    assert result["per_example"][0]["raw"]["parse_status"] == "parsed"
+    assert result["per_example"][0]["marks"]["response"] == '{"mark_id":2}'
+    assert result["per_example"][0]["marks"]["parse_status"] == "invalid"
+
+
+def test_an_instruction_seen_on_one_seed_only_is_an_incorrect_abstention() -> None:
+    examples = [
+        _example("a", seed=0, instruction="Click the field", bbox=[10, 10, 50, 30]),
+        _example("b", seed=1, instruction="Click the other field", bbox=[10, 10, 50, 30]),
+    ]
+    result = baseline.analyze(examples)
+    for condition in baseline.CONDITIONS:
+        block = result["leave_one_task_seed_out"][condition]
+        assert (block["correct_count"], block["abstained_count"]) == (0, 2)
+        assert block["example_count"] == 2  # abstentions stay in the denominator
+    assert result["per_example"][0]["raw"] == {
+        "response": None,
+        "parse_status": "invalid",
+        "correct": False,
+    }
+
+
+def test_committed_artifacts_match_regeneration(tmp_path: Path) -> None:
+    assert baseline.main(["--repository-root", str(ROOT), "--output-dir", str(tmp_path)]) == 0
+    for output in (baseline.JSON_OUTPUT, baseline.MD_OUTPUT):
+        name = Path(output).name
+        assert (tmp_path / name).read_text(encoding="utf-8") == (ROOT / output).read_text(
+            encoding="utf-8"
+        )
+
+
+def test_markdown_numbers_come_from_json(result: dict[str, Any]) -> None:
+    text = baseline.render_markdown(result)
+    assert "| Instruction lookup, leave one task seed out | no | 100/100 | 100/100 |" in text
+    assert (
+        "| Stored model run (`artifacts/grounding-results.json`) | yes | 56/100 | 100/100 |" in text
+    )
+    changed = json.loads(json.dumps(result))
+    changed["leave_one_task_seed_out"]["raw"]["correct_count"] = 7
+    assert "| no | 7/100 | 100/100 |" in baseline.render_markdown(changed)
+
+
+def _copy_inputs(tmp_path: Path) -> Path:
+    for relative in (baseline.DATASET_PATH, baseline.OVERLAYS_PATH, baseline.RESULTS_PATH):
+        destination = tmp_path / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / relative, destination)
+    return tmp_path
+
+
+def _rewrite_first_dataset_row(root: Path, change: Any) -> None:
+    path = root / baseline.DATASET_PATH
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    change(rows)
+    path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+
+
+def test_rejects_a_dataset_that_covers_other_examples_than_the_overlays(tmp_path: Path) -> None:
+    root = _copy_inputs(tmp_path)
+    _rewrite_first_dataset_row(root, lambda rows: rows.pop(0))
+    with pytest.raises(baseline.LookupBaselineError, match="different examples"):
+        baseline.load_examples(root)
+
+
+def test_rejects_a_duplicate_example(tmp_path: Path) -> None:
+    root = _copy_inputs(tmp_path)
+    _rewrite_first_dataset_row(root, lambda rows: rows.append(rows[0]))
+    with pytest.raises(baseline.LookupBaselineError, match="duplicate"):
+        baseline.load_examples(root)
+
+
+def test_rejects_a_missing_bbox(tmp_path: Path) -> None:
+    root = _copy_inputs(tmp_path)
+    _rewrite_first_dataset_row(root, lambda rows: rows[0].pop("bbox"))
+    with pytest.raises(baseline.LookupBaselineError, match="bbox"):
+        baseline.load_examples(root)
+
+
+def test_rejects_a_dataset_box_that_differs_from_the_scored_one(tmp_path: Path) -> None:
+    root = _copy_inputs(tmp_path)
+    _rewrite_first_dataset_row(root, lambda rows: rows[0].update(bbox=[0, 0, 5, 5]))
+    with pytest.raises(baseline.LookupBaselineError, match="disagree"):
+        baseline.load_examples(root)

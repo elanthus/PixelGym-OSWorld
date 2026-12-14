@@ -1,0 +1,369 @@
+#!/usr/bin/env python3
+"""Score a no-image instruction lookup on the frozen v1 grounding dataset.
+
+Reads ``artifacts/grounding-dataset.jsonl``, ``artifacts/grounding-overlays.jsonl`` and
+``artifacts/grounding-results.json`` and writes ``artifacts/grounding-lookup-baseline-v1.json``
+plus a Markdown rendering of it. The frozen report and its inputs are not modified, and no model
+is called.
+
+The baseline never opens a screenshot. For each held-out task seed it memorizes, from every
+other task seed, the answer that was correct for each instruction text: the centre of the target
+box for the raw condition and the target's mark ID for the marks condition. On the held-out seed
+it answers from the instruction alone. Its answer is written as the response text a model would
+return and goes through the frozen v1 parser and scorer, so it is held to the same rules: an
+instruction it has no answer for is an invalid output, stays in the denominator, and scores as
+incorrect.
+
+This is a post-hoc description of the dataset, not a re-scoring of the model run.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    # Run as a file, sys.path[0] is `scripts/`; the package import below needs the repo root.
+    sys.path.insert(0, str(REPO_ROOT))
+
+from pixelgym.grounding.evaluation import (
+    PARSER_VERSION_V1,
+    Condition,
+    parse_prediction,
+    score_point,
+)
+
+SCHEMA_VERSION = "pixelgym-grounding-lookup-baseline-v1"
+DATASET_PATH = "artifacts/grounding-dataset.jsonl"
+OVERLAYS_PATH = "artifacts/grounding-overlays.jsonl"
+RESULTS_PATH = "artifacts/grounding-results.json"
+JSON_OUTPUT = "artifacts/grounding-lookup-baseline-v1.json"
+MD_OUTPUT = "artifacts/grounding-lookup-baseline-v1.md"
+CONDITIONS: tuple[Condition, ...] = ("raw", "marks")
+
+# A memorized answer: a mark ID, or the integer (x, y) centre of a target box.
+type Answer = int | tuple[int, int]
+
+
+class LookupBaselineError(ValueError):
+    """Raised when the frozen inputs do not have the expected structure."""
+
+
+def recall(memorized: Counter[Answer]) -> Answer | None:
+    """The one answer the baseline gives for an instruction, from the answers it memorized.
+
+    ``memorized`` counts each distinct correct answer seen for this instruction on the other
+    task seeds. ``None`` means the baseline abstains, which scores as an incorrect, invalid
+    output.
+
+    When the other seeds disagree, the baseline gives the answer it saw most often. That is the
+    best a policy without the screenshot can do, so it is the strongest form of this baseline
+    and the one a dataset should be measured against. Abstaining instead would lower the
+    baseline's score and make the dataset look harder to game than it is. Equally frequent
+    answers are broken by taking the smallest, so the result does not depend on row order.
+    """
+
+    if not memorized:
+        return None  # the instruction never appeared on another seed
+    highest = max(memorized.values())
+    return min(answer for answer, count in memorized.items() if count == highest)
+
+
+def _read_jsonl(path: Path) -> list[dict[str, Any]]:
+    return [
+        json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()
+    ]
+
+
+def load_examples(root: Path) -> list[dict[str, Any]]:
+    """Dataset rows joined with their marks and the stored model outcome, cross-checked."""
+
+    dataset = _read_jsonl(root / DATASET_PATH)
+    overlays = {row["example_id"]: row for row in _read_jsonl(root / OVERLAYS_PATH)}
+    results = json.loads((root / RESULTS_PATH).read_text(encoding="utf-8"))
+    model = {row["example_id"]: row for row in results["per_example"]}
+    ids = [row["example_id"] for row in dataset]
+    if len(set(ids)) != len(ids):
+        raise LookupBaselineError("dataset contains duplicate example IDs")
+    if set(ids) != set(overlays) or set(ids) != set(model):
+        raise LookupBaselineError("dataset, overlays and results cover different examples")
+    examples = []
+    for row in dataset:
+        example_id = row["example_id"]
+        overlay, stored = overlays[example_id], model[example_id]
+        bbox = row.get("bbox")
+        if not (isinstance(bbox, list) and len(bbox) == 4):
+            raise LookupBaselineError(f"{example_id} lacks a four-value bbox")
+        if stored.get("bbox") != bbox or stored.get("target_id") != row["target_id"]:
+            raise LookupBaselineError(f"dataset and results disagree about {example_id}")
+        examples.append(
+            {
+                "example_id": example_id,
+                "instruction": row["target"],
+                "target_id": row["target_id"],
+                "task_seed": row["task_seed"],
+                "screen_state": row["screen_state"],
+                "bbox": bbox,
+                "screen_width": row["screen_width"],
+                "screen_height": row["screen_height"],
+                "marks": overlay["marks"],
+                "target_mark_id": overlay["target_mark_id"],
+                "model_raw_correct": stored["raw"]["correct"] is True,
+                "model_marks_correct": stored["marks"]["correct"] is True,
+            }
+        )
+    return examples
+
+
+def correct_answer(example: dict[str, Any], condition: Condition) -> Answer | None:
+    """What a policy fitted to this example would memorize as the answer for its instruction."""
+
+    if condition == "marks":
+        mark_id: int | None = example["target_mark_id"]
+        return mark_id  # None when the target was not among the proposed marks
+    x0, y0, x1, y1 = example["bbox"]
+    return ((x0 + x1) // 2, (y0 + y1) // 2)
+
+
+def response_text(answer: Answer | None) -> str | None:
+    """The answer as the JSON text the frozen v1 parser expects from a model."""
+
+    if answer is None:
+        return None
+    if isinstance(answer, int):
+        return json.dumps({"mark_id": answer}, separators=(",", ":"))
+    x, y = answer
+    return json.dumps({"x": x, "y": y}, separators=(",", ":"))
+
+
+def _memory(
+    training: list[dict[str, Any]], instruction: str, condition: Condition
+) -> Counter[Answer]:
+    answers = (
+        correct_answer(row, condition) for row in training if row["instruction"] == instruction
+    )
+    return Counter(answer for answer in answers if answer is not None)
+
+
+def _distinct(examples: list[dict[str, Any]], key: str) -> list[Any]:
+    return sorted({json.dumps(example[key]) for example in examples})
+
+
+def analyze(examples: list[dict[str, Any]]) -> dict[str, Any]:
+    n = len(examples)
+    seeds = sorted({example["task_seed"] for example in examples})
+    per_example = []
+    totals = {
+        condition: {"correct": 0, "abstained": 0, "conflicting_memory": 0}
+        for condition in CONDITIONS
+    }
+    for example in examples:
+        training = [row for row in examples if row["task_seed"] != example["task_seed"]]
+        row: dict[str, Any] = {
+            "example_id": example["example_id"],
+            "task_seed": example["task_seed"],
+            "screen_state": example["screen_state"],
+            "instruction": example["instruction"],
+        }
+        for condition in CONDITIONS:
+            memorized = _memory(training, example["instruction"], condition)
+            response = response_text(recall(memorized))
+            parsed = parse_prediction(
+                response,
+                condition=condition,
+                width=example["screen_width"],
+                height=example["screen_height"],
+                marks=example["marks"],
+                parser_version=PARSER_VERSION_V1,
+            )
+            correct, _distance = score_point(
+                parsed.point,
+                example["bbox"],
+                width=example["screen_width"],
+                height=example["screen_height"],
+            )
+            totals[condition]["correct"] += int(correct)
+            totals[condition]["abstained"] += int(response is None)
+            totals[condition]["conflicting_memory"] += int(len(memorized) > 1)
+            row[condition] = {
+                "response": response,
+                "parse_status": parsed.status,
+                "correct": correct,
+            }
+        per_example.append(row)
+
+    instructions = []
+    for instruction in sorted({example["instruction"] for example in examples}):
+        rows = [example for example in examples if example["instruction"] == instruction]
+        instructions.append(
+            {
+                "instruction": instruction,
+                "target_id": sorted({row["target_id"] for row in rows}),
+                "example_count": len(rows),
+                "task_seed_count": len({row["task_seed"] for row in rows}),
+                "screen_states": sorted({row["screen_state"] for row in rows}),
+                "distinct_target_boxes": [json.loads(box) for box in _distinct(rows, "bbox")],
+                "distinct_target_mark_ids": [
+                    json.loads(mark) for mark in _distinct(rows, "target_mark_id")
+                ],
+            }
+        )
+    boxes = [len(item["distinct_target_boxes"]) for item in instructions]
+    mark_ids = [len(item["distinct_target_mark_ids"]) for item in instructions]
+
+    def block(condition: Condition) -> dict[str, Any]:
+        total = totals[condition]
+        return {
+            "correct_count": total["correct"],
+            "example_count": n,
+            "accuracy": total["correct"] / n,
+            "abstained_count": total["abstained"],
+            "conflicting_memory_count": total["conflicting_memory"],
+        }
+
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "inputs": [DATASET_PATH, OVERLAYS_PATH, RESULTS_PATH],
+        "parser_version": PARSER_VERSION_V1,
+        "policy": {
+            "sees": "the instruction text only; no screenshot, marked or unmarked",
+            "held_out_unit": "task seed",
+            "memory": (
+                "for each held-out task seed, the correct answer for each instruction text on "
+                "every other task seed"
+            ),
+            "raw_answer": "integer centre of the memorized target box",
+            "marks_answer": "memorized target mark ID",
+            "several_memorized_answers": (
+                "gives the most frequent one; equally frequent answers are broken by taking "
+                "the smallest"
+            ),
+            "no_memorized_answer": (
+                "abstains; scored as an invalid output, incorrect, kept in the denominator"
+            ),
+        },
+        "dataset": {
+            "example_count": n,
+            "task_seed_count": len(seeds),
+            "instruction_count": len(instructions),
+            "max_distinct_target_boxes_per_instruction": max(boxes),
+            "max_distinct_target_mark_ids_per_instruction": max(mark_ids),
+            "instructions": instructions,
+        },
+        "leave_one_task_seed_out": {condition: block(condition) for condition in CONDITIONS},
+        "model_run_for_reference": {
+            "source": RESULTS_PATH,
+            "raw_correct_count": sum(example["model_raw_correct"] for example in examples),
+            "marks_correct_count": sum(example["model_marks_correct"] for example in examples),
+            "example_count": n,
+        },
+        "per_example": per_example,
+        "interpretation_note": (
+            "In this dataset each instruction has the same target box and the same mark ID on "
+            "every task seed and screen state it appears on, so an answer memorized from other "
+            "seeds is correct on a held-out seed without the screenshot. The model run was a "
+            "different situation: the protocol (`artifacts/grounding-protocol.md`) made each "
+            "request ephemeral with exactly one image, so the model had no other example to "
+            "look an answer up in, and its stored scores are unchanged. The baseline shows a "
+            "limit of the dataset. A score on it cannot separate a policy that reads the screen "
+            "from one fitted to these instructions. This was computed after the model run, on "
+            "the same examples."
+        ),
+    }
+
+
+def render_markdown(result: dict[str, Any]) -> str:
+    """Render the Markdown supplement using only values present in ``result``."""
+
+    dataset, policy = result["dataset"], result["policy"]
+    lookup, model = result["leave_one_task_seed_out"], result["model_run_for_reference"]
+    n = dataset["example_count"]
+    lines = [
+        "# Grounding v1 no-image lookup baseline",
+        "",
+        (
+            "Generated by `scripts/generate_grounding_lookup_baseline.py` from "
+            + ", ".join(f"`{path}`" for path in result["inputs"])
+            + ". Structured source: `artifacts/grounding-lookup-baseline-v1.json`. This "
+            "supplements, and does not replace, the frozen `artifacts/grounding-report.md`. "
+            "No model was called."
+        ),
+        "",
+        "## Baseline",
+        "",
+    ]
+    lines += [f"- `{name}`: {text}." for name, text in policy.items()]
+    lines += [
+        (
+            f"- `scoring`: frozen parser `{result['parser_version']}` and the frozen "
+            "point-in-box rule, unchanged."
+        ),
+        "",
+        "## Result",
+        "",
+        "| Policy | Sees the screenshot | Raw coordinates | Numbered marks |",
+        "|---|---|---:|---:|",
+        (
+            f"| Instruction lookup, leave one task seed out | no | "
+            f"{lookup['raw']['correct_count']}/{n} | {lookup['marks']['correct_count']}/{n} |"
+        ),
+        (
+            f"| Stored model run (`{model['source']}`) | yes | "
+            f"{model['raw_correct_count']}/{n} | {model['marks_correct_count']}/{n} |"
+        ),
+        "",
+        (
+            f"The lookup abstained on {lookup['raw']['abstained_count']} raw and "
+            f"{lookup['marks']['abstained_count']} marks examples. Its memory held more than one "
+            f"answer for the instruction on {lookup['raw']['conflicting_memory_count']} raw and "
+            f"{lookup['marks']['conflicting_memory_count']} marks examples."
+        ),
+        "",
+        "## Why the lookup works here",
+        "",
+        (
+            f"The {n} examples use {dataset['instruction_count']} instruction texts across "
+            f"{dataset['task_seed_count']} task seeds. No instruction has more than "
+            f"{dataset['max_distinct_target_boxes_per_instruction']} distinct target box or "
+            f"{dataset['max_distinct_target_mark_ids_per_instruction']} distinct target mark ID."
+        ),
+        "",
+        "| Instruction | Examples | Task seeds | Screen states | Target boxes | Mark IDs |",
+        "|---|---:|---:|---|---|---|",
+    ]
+    for item in dataset["instructions"]:
+        boxes = ", ".join(f"`{box}`" for box in item["distinct_target_boxes"])
+        marks = ", ".join(str(mark) for mark in item["distinct_target_mark_ids"])
+        lines.append(
+            f"| {item['instruction']} | {item['example_count']} | {item['task_seed_count']} | "
+            f"{', '.join(item['screen_states'])} | {boxes} | {marks} |"
+        )
+    lines += ["", "## Interpretation", "", result["interpretation_note"], ""]
+    return "\n".join(lines)
+
+
+def serialize(result: dict[str, Any]) -> str:
+    return json.dumps(result, indent=2, sort_keys=True) + "\n"
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
+    parser.add_argument("--repository-root", type=Path, default=REPO_ROOT)
+    parser.add_argument("--output-dir", type=Path, default=None, help="default: <root>/artifacts")
+    args = parser.parse_args(argv)
+    root = args.repository_root
+    result = analyze(load_examples(root))
+    out = args.output_dir or root / "artifacts"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / Path(JSON_OUTPUT).name).write_text(serialize(result), encoding="utf-8")
+    (out / Path(MD_OUTPUT).name).write_text(render_markdown(result), encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

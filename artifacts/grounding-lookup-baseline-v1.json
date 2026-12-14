@@ -1,0 +1,1872 @@
+{
+  "dataset": {
+    "example_count": 100,
+    "instruction_count": 10,
+    "instructions": [
+      {
+        "distinct_target_boxes": [
+          [
+            536,
+            79,
+            1000,
+            109
+          ]
+        ],
+        "distinct_target_mark_ids": [
+          1
+        ],
+        "example_count": 10,
+        "instruction": "Click the Company name field",
+        "screen_states": [
+          "initial"
+        ],
+        "target_id": [
+          "company_name"
+        ],
+        "task_seed_count": 10
+      },
+      {
+        "distinct_target_boxes": [
+          [
+            536,
+            141,
+            1000,
+            171
+          ]
+        ],
+        "distinct_target_mark_ids": [
+          2
+        ],
+        "example_count": 10,
+        "instruction": "Click the Contact email field",
+        "screen_states": [
+          "text_field_focused"
+        ],
+        "target_id": [
+          "contact_email"
+        ],
+        "task_seed_count": 10
+      },
+      {
+        "distinct_target_boxes": [
+          [
+            536,
+            203,
+            1000,
+            233
+          ]
+        ],
+        "distinct_target_mark_ids": [
+          3
+        ],
+        "example_count": 10,
+        "instruction": "Click the Contact phone field",
+        "screen_states": [
+          "validation_error"
+        ],
+        "target_id": [
+          "contact_phone"
+        ],
+        "task_seed_count": 10
+      },
+      {
+        "distinct_target_boxes": [
+          [
+            536,
+            327,
+            1000,
+            359
+          ]
+        ],
+        "distinct_target_mark_ids": [
+          5
+        ],
+        "example_count": 10,
+        "instruction": "Click the Country dropdown",
+        "screen_states": [
+          "completed_review"
+        ],
+        "target_id": [
+          "country"
+        ],
+        "task_seed_count": 10
+      },
+      {
+        "distinct_target_boxes": [
+          [
+            536,
+            426,
+            715,
+            445
+          ]
+        ],
+        "distinct_target_mark_ids": [
+          9
+        ],
+        "example_count": 10,
+        "instruction": "Click the Expedited onboarding checkbox",
+        "screen_states": [
+          "partially_completed"
+        ],
+        "target_id": [
+          "expedited_onboarding"
+        ],
+        "task_seed_count": 10
+      },
+      {
+        "distinct_target_boxes": [
+          [
+            536,
+            391,
+            604,
+            410
+          ]
+        ],
+        "distinct_target_mark_ids": [
+          6
+        ],
+        "example_count": 10,
+        "instruction": "Click the Net 15 payment terms option",
+        "screen_states": [
+          "initial"
+        ],
+        "target_id": [
+          "payment_terms_net_15"
+        ],
+        "task_seed_count": 10
+      },
+      {
+        "distinct_target_boxes": [
+          [
+            615,
+            391,
+            684,
+            410
+          ]
+        ],
+        "distinct_target_mark_ids": [
+          7
+        ],
+        "example_count": 10,
+        "instruction": "Click the Net 30 payment terms option",
+        "screen_states": [
+          "text_field_focused"
+        ],
+        "target_id": [
+          "payment_terms_net_30"
+        ],
+        "task_seed_count": 10
+      },
+      {
+        "distinct_target_boxes": [
+          [
+            695,
+            391,
+            764,
+            410
+          ]
+        ],
+        "distinct_target_mark_ids": [
+          8
+        ],
+        "example_count": 10,
+        "instruction": "Click the Net 45 payment terms option",
+        "screen_states": [
+          "validation_error"
+        ],
+        "target_id": [
+          "payment_terms_net_45"
+        ],
+        "task_seed_count": 10
+      },
+      {
+        "distinct_target_boxes": [
+          [
+            536,
+            469,
+            620,
+            503
+          ]
+        ],
+        "distinct_target_mark_ids": [
+          10
+        ],
+        "example_count": 10,
+        "instruction": "Click the Submit button",
+        "screen_states": [
+          "completed_review"
+        ],
+        "target_id": [
+          "submit"
+        ],
+        "task_seed_count": 10
+      },
+      {
+        "distinct_target_boxes": [
+          [
+            536,
+            265,
+            1000,
+            295
+          ]
+        ],
+        "distinct_target_mark_ids": [
+          4
+        ],
+        "example_count": 10,
+        "instruction": "Click the Tax ID field",
+        "screen_states": [
+          "partially_completed"
+        ],
+        "target_id": [
+          "tax_id"
+        ],
+        "task_seed_count": 10
+      }
+    ],
+    "max_distinct_target_boxes_per_instruction": 1,
+    "max_distinct_target_mark_ids_per_instruction": 1,
+    "task_seed_count": 20
+  },
+  "inputs": [
+    "artifacts/grounding-dataset.jsonl",
+    "artifacts/grounding-overlays.jsonl",
+    "artifacts/grounding-results.json"
+  ],
+  "interpretation_note": "In this dataset each instruction has the same target box and the same mark ID on every task seed and screen state it appears on, so an answer memorized from other seeds is correct on a held-out seed without the screenshot. The model run was a different situation: the protocol (`artifacts/grounding-protocol.md`) made each request ephemeral with exactly one image, so the model had no other example to look an answer up in, and its stored scores are unchanged. The baseline shows a limit of the dataset. A score on it cannot separate a policy that reads the screen from one fitted to these instructions. This was computed after the model run, on the same examples.",
+  "leave_one_task_seed_out": {
+    "marks": {
+      "abstained_count": 0,
+      "accuracy": 1.0,
+      "conflicting_memory_count": 0,
+      "correct_count": 100,
+      "example_count": 100
+    },
+    "raw": {
+      "abstained_count": 0,
+      "accuracy": 1.0,
+      "conflicting_memory_count": 0,
+      "correct_count": 100,
+      "example_count": 100
+    }
+  },
+  "model_run_for_reference": {
+    "example_count": 100,
+    "marks_correct_count": 100,
+    "raw_correct_count": 56,
+    "source": "artifacts/grounding-results.json"
+  },
+  "parser_version": "pixelgym-grounding-parser-v1",
+  "per_example": [
+    {
+      "example_id": "vendor-form-0001-company-name",
+      "instruction": "Click the Company name field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":1}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":94}"
+      },
+      "screen_state": "initial",
+      "task_seed": 0
+    },
+    {
+      "example_id": "vendor-form-0002-contact-email",
+      "instruction": "Click the Contact email field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":2}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":156}"
+      },
+      "screen_state": "text_field_focused",
+      "task_seed": 0
+    },
+    {
+      "example_id": "vendor-form-0003-contact-phone",
+      "instruction": "Click the Contact phone field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":3}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":218}"
+      },
+      "screen_state": "validation_error",
+      "task_seed": 0
+    },
+    {
+      "example_id": "vendor-form-0004-tax-id",
+      "instruction": "Click the Tax ID field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":4}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":280}"
+      },
+      "screen_state": "partially_completed",
+      "task_seed": 0
+    },
+    {
+      "example_id": "vendor-form-0005-country",
+      "instruction": "Click the Country dropdown",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":5}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":343}"
+      },
+      "screen_state": "completed_review",
+      "task_seed": 0
+    },
+    {
+      "example_id": "vendor-form-0006-payment-terms-net-15",
+      "instruction": "Click the Net 15 payment terms option",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":6}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":570,\"y\":400}"
+      },
+      "screen_state": "initial",
+      "task_seed": 1
+    },
+    {
+      "example_id": "vendor-form-0007-payment-terms-net-30",
+      "instruction": "Click the Net 30 payment terms option",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":7}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":649,\"y\":400}"
+      },
+      "screen_state": "text_field_focused",
+      "task_seed": 1
+    },
+    {
+      "example_id": "vendor-form-0008-payment-terms-net-45",
+      "instruction": "Click the Net 45 payment terms option",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":8}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":729,\"y\":400}"
+      },
+      "screen_state": "validation_error",
+      "task_seed": 1
+    },
+    {
+      "example_id": "vendor-form-0009-expedited-onboarding",
+      "instruction": "Click the Expedited onboarding checkbox",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":9}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":625,\"y\":435}"
+      },
+      "screen_state": "partially_completed",
+      "task_seed": 1
+    },
+    {
+      "example_id": "vendor-form-0010-submit",
+      "instruction": "Click the Submit button",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":10}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":578,\"y\":486}"
+      },
+      "screen_state": "completed_review",
+      "task_seed": 1
+    },
+    {
+      "example_id": "vendor-form-0011-company-name",
+      "instruction": "Click the Company name field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":1}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":94}"
+      },
+      "screen_state": "initial",
+      "task_seed": 2
+    },
+    {
+      "example_id": "vendor-form-0012-contact-email",
+      "instruction": "Click the Contact email field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":2}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":156}"
+      },
+      "screen_state": "text_field_focused",
+      "task_seed": 2
+    },
+    {
+      "example_id": "vendor-form-0013-contact-phone",
+      "instruction": "Click the Contact phone field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":3}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":218}"
+      },
+      "screen_state": "validation_error",
+      "task_seed": 2
+    },
+    {
+      "example_id": "vendor-form-0014-tax-id",
+      "instruction": "Click the Tax ID field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":4}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":280}"
+      },
+      "screen_state": "partially_completed",
+      "task_seed": 2
+    },
+    {
+      "example_id": "vendor-form-0015-country",
+      "instruction": "Click the Country dropdown",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":5}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":343}"
+      },
+      "screen_state": "completed_review",
+      "task_seed": 2
+    },
+    {
+      "example_id": "vendor-form-0016-payment-terms-net-15",
+      "instruction": "Click the Net 15 payment terms option",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":6}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":570,\"y\":400}"
+      },
+      "screen_state": "initial",
+      "task_seed": 3
+    },
+    {
+      "example_id": "vendor-form-0017-payment-terms-net-30",
+      "instruction": "Click the Net 30 payment terms option",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":7}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":649,\"y\":400}"
+      },
+      "screen_state": "text_field_focused",
+      "task_seed": 3
+    },
+    {
+      "example_id": "vendor-form-0018-payment-terms-net-45",
+      "instruction": "Click the Net 45 payment terms option",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":8}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":729,\"y\":400}"
+      },
+      "screen_state": "validation_error",
+      "task_seed": 3
+    },
+    {
+      "example_id": "vendor-form-0019-expedited-onboarding",
+      "instruction": "Click the Expedited onboarding checkbox",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":9}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":625,\"y\":435}"
+      },
+      "screen_state": "partially_completed",
+      "task_seed": 3
+    },
+    {
+      "example_id": "vendor-form-0020-submit",
+      "instruction": "Click the Submit button",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":10}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":578,\"y\":486}"
+      },
+      "screen_state": "completed_review",
+      "task_seed": 3
+    },
+    {
+      "example_id": "vendor-form-0021-company-name",
+      "instruction": "Click the Company name field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":1}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":94}"
+      },
+      "screen_state": "initial",
+      "task_seed": 4
+    },
+    {
+      "example_id": "vendor-form-0022-contact-email",
+      "instruction": "Click the Contact email field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":2}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":156}"
+      },
+      "screen_state": "text_field_focused",
+      "task_seed": 4
+    },
+    {
+      "example_id": "vendor-form-0023-contact-phone",
+      "instruction": "Click the Contact phone field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":3}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":218}"
+      },
+      "screen_state": "validation_error",
+      "task_seed": 4
+    },
+    {
+      "example_id": "vendor-form-0024-tax-id",
+      "instruction": "Click the Tax ID field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":4}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":280}"
+      },
+      "screen_state": "partially_completed",
+      "task_seed": 4
+    },
+    {
+      "example_id": "vendor-form-0025-country",
+      "instruction": "Click the Country dropdown",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":5}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":343}"
+      },
+      "screen_state": "completed_review",
+      "task_seed": 4
+    },
+    {
+      "example_id": "vendor-form-0026-payment-terms-net-15",
+      "instruction": "Click the Net 15 payment terms option",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":6}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":570,\"y\":400}"
+      },
+      "screen_state": "initial",
+      "task_seed": 5
+    },
+    {
+      "example_id": "vendor-form-0027-payment-terms-net-30",
+      "instruction": "Click the Net 30 payment terms option",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":7}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":649,\"y\":400}"
+      },
+      "screen_state": "text_field_focused",
+      "task_seed": 5
+    },
+    {
+      "example_id": "vendor-form-0028-payment-terms-net-45",
+      "instruction": "Click the Net 45 payment terms option",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":8}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":729,\"y\":400}"
+      },
+      "screen_state": "validation_error",
+      "task_seed": 5
+    },
+    {
+      "example_id": "vendor-form-0029-expedited-onboarding",
+      "instruction": "Click the Expedited onboarding checkbox",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":9}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":625,\"y\":435}"
+      },
+      "screen_state": "partially_completed",
+      "task_seed": 5
+    },
+    {
+      "example_id": "vendor-form-0030-submit",
+      "instruction": "Click the Submit button",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":10}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":578,\"y\":486}"
+      },
+      "screen_state": "completed_review",
+      "task_seed": 5
+    },
+    {
+      "example_id": "vendor-form-0031-company-name",
+      "instruction": "Click the Company name field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":1}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":94}"
+      },
+      "screen_state": "initial",
+      "task_seed": 6
+    },
+    {
+      "example_id": "vendor-form-0032-contact-email",
+      "instruction": "Click the Contact email field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":2}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":156}"
+      },
+      "screen_state": "text_field_focused",
+      "task_seed": 6
+    },
+    {
+      "example_id": "vendor-form-0033-contact-phone",
+      "instruction": "Click the Contact phone field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":3}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":218}"
+      },
+      "screen_state": "validation_error",
+      "task_seed": 6
+    },
+    {
+      "example_id": "vendor-form-0034-tax-id",
+      "instruction": "Click the Tax ID field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":4}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":280}"
+      },
+      "screen_state": "partially_completed",
+      "task_seed": 6
+    },
+    {
+      "example_id": "vendor-form-0035-country",
+      "instruction": "Click the Country dropdown",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":5}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":343}"
+      },
+      "screen_state": "completed_review",
+      "task_seed": 6
+    },
+    {
+      "example_id": "vendor-form-0036-payment-terms-net-15",
+      "instruction": "Click the Net 15 payment terms option",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":6}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":570,\"y\":400}"
+      },
+      "screen_state": "initial",
+      "task_seed": 7
+    },
+    {
+      "example_id": "vendor-form-0037-payment-terms-net-30",
+      "instruction": "Click the Net 30 payment terms option",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":7}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":649,\"y\":400}"
+      },
+      "screen_state": "text_field_focused",
+      "task_seed": 7
+    },
+    {
+      "example_id": "vendor-form-0038-payment-terms-net-45",
+      "instruction": "Click the Net 45 payment terms option",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":8}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":729,\"y\":400}"
+      },
+      "screen_state": "validation_error",
+      "task_seed": 7
+    },
+    {
+      "example_id": "vendor-form-0039-expedited-onboarding",
+      "instruction": "Click the Expedited onboarding checkbox",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":9}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":625,\"y\":435}"
+      },
+      "screen_state": "partially_completed",
+      "task_seed": 7
+    },
+    {
+      "example_id": "vendor-form-0040-submit",
+      "instruction": "Click the Submit button",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":10}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":578,\"y\":486}"
+      },
+      "screen_state": "completed_review",
+      "task_seed": 7
+    },
+    {
+      "example_id": "vendor-form-0041-company-name",
+      "instruction": "Click the Company name field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":1}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":94}"
+      },
+      "screen_state": "initial",
+      "task_seed": 8
+    },
+    {
+      "example_id": "vendor-form-0042-contact-email",
+      "instruction": "Click the Contact email field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":2}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":156}"
+      },
+      "screen_state": "text_field_focused",
+      "task_seed": 8
+    },
+    {
+      "example_id": "vendor-form-0043-contact-phone",
+      "instruction": "Click the Contact phone field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":3}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":218}"
+      },
+      "screen_state": "validation_error",
+      "task_seed": 8
+    },
+    {
+      "example_id": "vendor-form-0044-tax-id",
+      "instruction": "Click the Tax ID field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":4}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":280}"
+      },
+      "screen_state": "partially_completed",
+      "task_seed": 8
+    },
+    {
+      "example_id": "vendor-form-0045-country",
+      "instruction": "Click the Country dropdown",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":5}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":343}"
+      },
+      "screen_state": "completed_review",
+      "task_seed": 8
+    },
+    {
+      "example_id": "vendor-form-0046-payment-terms-net-15",
+      "instruction": "Click the Net 15 payment terms option",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":6}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":570,\"y\":400}"
+      },
+      "screen_state": "initial",
+      "task_seed": 9
+    },
+    {
+      "example_id": "vendor-form-0047-payment-terms-net-30",
+      "instruction": "Click the Net 30 payment terms option",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":7}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":649,\"y\":400}"
+      },
+      "screen_state": "text_field_focused",
+      "task_seed": 9
+    },
+    {
+      "example_id": "vendor-form-0048-payment-terms-net-45",
+      "instruction": "Click the Net 45 payment terms option",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":8}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":729,\"y\":400}"
+      },
+      "screen_state": "validation_error",
+      "task_seed": 9
+    },
+    {
+      "example_id": "vendor-form-0049-expedited-onboarding",
+      "instruction": "Click the Expedited onboarding checkbox",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":9}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":625,\"y\":435}"
+      },
+      "screen_state": "partially_completed",
+      "task_seed": 9
+    },
+    {
+      "example_id": "vendor-form-0050-submit",
+      "instruction": "Click the Submit button",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":10}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":578,\"y\":486}"
+      },
+      "screen_state": "completed_review",
+      "task_seed": 9
+    },
+    {
+      "example_id": "vendor-form-0051-company-name",
+      "instruction": "Click the Company name field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":1}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":94}"
+      },
+      "screen_state": "initial",
+      "task_seed": 10
+    },
+    {
+      "example_id": "vendor-form-0052-contact-email",
+      "instruction": "Click the Contact email field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":2}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":156}"
+      },
+      "screen_state": "text_field_focused",
+      "task_seed": 10
+    },
+    {
+      "example_id": "vendor-form-0053-contact-phone",
+      "instruction": "Click the Contact phone field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":3}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":218}"
+      },
+      "screen_state": "validation_error",
+      "task_seed": 10
+    },
+    {
+      "example_id": "vendor-form-0054-tax-id",
+      "instruction": "Click the Tax ID field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":4}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":280}"
+      },
+      "screen_state": "partially_completed",
+      "task_seed": 10
+    },
+    {
+      "example_id": "vendor-form-0055-country",
+      "instruction": "Click the Country dropdown",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":5}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":343}"
+      },
+      "screen_state": "completed_review",
+      "task_seed": 10
+    },
+    {
+      "example_id": "vendor-form-0056-payment-terms-net-15",
+      "instruction": "Click the Net 15 payment terms option",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":6}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":570,\"y\":400}"
+      },
+      "screen_state": "initial",
+      "task_seed": 11
+    },
+    {
+      "example_id": "vendor-form-0057-payment-terms-net-30",
+      "instruction": "Click the Net 30 payment terms option",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":7}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":649,\"y\":400}"
+      },
+      "screen_state": "text_field_focused",
+      "task_seed": 11
+    },
+    {
+      "example_id": "vendor-form-0058-payment-terms-net-45",
+      "instruction": "Click the Net 45 payment terms option",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":8}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":729,\"y\":400}"
+      },
+      "screen_state": "validation_error",
+      "task_seed": 11
+    },
+    {
+      "example_id": "vendor-form-0059-expedited-onboarding",
+      "instruction": "Click the Expedited onboarding checkbox",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":9}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":625,\"y\":435}"
+      },
+      "screen_state": "partially_completed",
+      "task_seed": 11
+    },
+    {
+      "example_id": "vendor-form-0060-submit",
+      "instruction": "Click the Submit button",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":10}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":578,\"y\":486}"
+      },
+      "screen_state": "completed_review",
+      "task_seed": 11
+    },
+    {
+      "example_id": "vendor-form-0061-company-name",
+      "instruction": "Click the Company name field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":1}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":94}"
+      },
+      "screen_state": "initial",
+      "task_seed": 12
+    },
+    {
+      "example_id": "vendor-form-0062-contact-email",
+      "instruction": "Click the Contact email field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":2}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":156}"
+      },
+      "screen_state": "text_field_focused",
+      "task_seed": 12
+    },
+    {
+      "example_id": "vendor-form-0063-contact-phone",
+      "instruction": "Click the Contact phone field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":3}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":218}"
+      },
+      "screen_state": "validation_error",
+      "task_seed": 12
+    },
+    {
+      "example_id": "vendor-form-0064-tax-id",
+      "instruction": "Click the Tax ID field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":4}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":280}"
+      },
+      "screen_state": "partially_completed",
+      "task_seed": 12
+    },
+    {
+      "example_id": "vendor-form-0065-country",
+      "instruction": "Click the Country dropdown",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":5}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":343}"
+      },
+      "screen_state": "completed_review",
+      "task_seed": 12
+    },
+    {
+      "example_id": "vendor-form-0066-payment-terms-net-15",
+      "instruction": "Click the Net 15 payment terms option",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":6}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":570,\"y\":400}"
+      },
+      "screen_state": "initial",
+      "task_seed": 13
+    },
+    {
+      "example_id": "vendor-form-0067-payment-terms-net-30",
+      "instruction": "Click the Net 30 payment terms option",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":7}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":649,\"y\":400}"
+      },
+      "screen_state": "text_field_focused",
+      "task_seed": 13
+    },
+    {
+      "example_id": "vendor-form-0068-payment-terms-net-45",
+      "instruction": "Click the Net 45 payment terms option",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":8}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":729,\"y\":400}"
+      },
+      "screen_state": "validation_error",
+      "task_seed": 13
+    },
+    {
+      "example_id": "vendor-form-0069-expedited-onboarding",
+      "instruction": "Click the Expedited onboarding checkbox",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":9}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":625,\"y\":435}"
+      },
+      "screen_state": "partially_completed",
+      "task_seed": 13
+    },
+    {
+      "example_id": "vendor-form-0070-submit",
+      "instruction": "Click the Submit button",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":10}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":578,\"y\":486}"
+      },
+      "screen_state": "completed_review",
+      "task_seed": 13
+    },
+    {
+      "example_id": "vendor-form-0071-company-name",
+      "instruction": "Click the Company name field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":1}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":94}"
+      },
+      "screen_state": "initial",
+      "task_seed": 14
+    },
+    {
+      "example_id": "vendor-form-0072-contact-email",
+      "instruction": "Click the Contact email field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":2}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":156}"
+      },
+      "screen_state": "text_field_focused",
+      "task_seed": 14
+    },
+    {
+      "example_id": "vendor-form-0073-contact-phone",
+      "instruction": "Click the Contact phone field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":3}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":218}"
+      },
+      "screen_state": "validation_error",
+      "task_seed": 14
+    },
+    {
+      "example_id": "vendor-form-0074-tax-id",
+      "instruction": "Click the Tax ID field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":4}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":280}"
+      },
+      "screen_state": "partially_completed",
+      "task_seed": 14
+    },
+    {
+      "example_id": "vendor-form-0075-country",
+      "instruction": "Click the Country dropdown",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":5}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":343}"
+      },
+      "screen_state": "completed_review",
+      "task_seed": 14
+    },
+    {
+      "example_id": "vendor-form-0076-payment-terms-net-15",
+      "instruction": "Click the Net 15 payment terms option",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":6}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":570,\"y\":400}"
+      },
+      "screen_state": "initial",
+      "task_seed": 15
+    },
+    {
+      "example_id": "vendor-form-0077-payment-terms-net-30",
+      "instruction": "Click the Net 30 payment terms option",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":7}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":649,\"y\":400}"
+      },
+      "screen_state": "text_field_focused",
+      "task_seed": 15
+    },
+    {
+      "example_id": "vendor-form-0078-payment-terms-net-45",
+      "instruction": "Click the Net 45 payment terms option",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":8}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":729,\"y\":400}"
+      },
+      "screen_state": "validation_error",
+      "task_seed": 15
+    },
+    {
+      "example_id": "vendor-form-0079-expedited-onboarding",
+      "instruction": "Click the Expedited onboarding checkbox",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":9}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":625,\"y\":435}"
+      },
+      "screen_state": "partially_completed",
+      "task_seed": 15
+    },
+    {
+      "example_id": "vendor-form-0080-submit",
+      "instruction": "Click the Submit button",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":10}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":578,\"y\":486}"
+      },
+      "screen_state": "completed_review",
+      "task_seed": 15
+    },
+    {
+      "example_id": "vendor-form-0081-company-name",
+      "instruction": "Click the Company name field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":1}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":94}"
+      },
+      "screen_state": "initial",
+      "task_seed": 16
+    },
+    {
+      "example_id": "vendor-form-0082-contact-email",
+      "instruction": "Click the Contact email field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":2}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":156}"
+      },
+      "screen_state": "text_field_focused",
+      "task_seed": 16
+    },
+    {
+      "example_id": "vendor-form-0083-contact-phone",
+      "instruction": "Click the Contact phone field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":3}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":218}"
+      },
+      "screen_state": "validation_error",
+      "task_seed": 16
+    },
+    {
+      "example_id": "vendor-form-0084-tax-id",
+      "instruction": "Click the Tax ID field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":4}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":280}"
+      },
+      "screen_state": "partially_completed",
+      "task_seed": 16
+    },
+    {
+      "example_id": "vendor-form-0085-country",
+      "instruction": "Click the Country dropdown",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":5}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":343}"
+      },
+      "screen_state": "completed_review",
+      "task_seed": 16
+    },
+    {
+      "example_id": "vendor-form-0086-payment-terms-net-15",
+      "instruction": "Click the Net 15 payment terms option",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":6}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":570,\"y\":400}"
+      },
+      "screen_state": "initial",
+      "task_seed": 17
+    },
+    {
+      "example_id": "vendor-form-0087-payment-terms-net-30",
+      "instruction": "Click the Net 30 payment terms option",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":7}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":649,\"y\":400}"
+      },
+      "screen_state": "text_field_focused",
+      "task_seed": 17
+    },
+    {
+      "example_id": "vendor-form-0088-payment-terms-net-45",
+      "instruction": "Click the Net 45 payment terms option",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":8}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":729,\"y\":400}"
+      },
+      "screen_state": "validation_error",
+      "task_seed": 17
+    },
+    {
+      "example_id": "vendor-form-0089-expedited-onboarding",
+      "instruction": "Click the Expedited onboarding checkbox",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":9}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":625,\"y\":435}"
+      },
+      "screen_state": "partially_completed",
+      "task_seed": 17
+    },
+    {
+      "example_id": "vendor-form-0090-submit",
+      "instruction": "Click the Submit button",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":10}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":578,\"y\":486}"
+      },
+      "screen_state": "completed_review",
+      "task_seed": 17
+    },
+    {
+      "example_id": "vendor-form-0091-company-name",
+      "instruction": "Click the Company name field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":1}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":94}"
+      },
+      "screen_state": "initial",
+      "task_seed": 18
+    },
+    {
+      "example_id": "vendor-form-0092-contact-email",
+      "instruction": "Click the Contact email field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":2}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":156}"
+      },
+      "screen_state": "text_field_focused",
+      "task_seed": 18
+    },
+    {
+      "example_id": "vendor-form-0093-contact-phone",
+      "instruction": "Click the Contact phone field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":3}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":218}"
+      },
+      "screen_state": "validation_error",
+      "task_seed": 18
+    },
+    {
+      "example_id": "vendor-form-0094-tax-id",
+      "instruction": "Click the Tax ID field",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":4}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":280}"
+      },
+      "screen_state": "partially_completed",
+      "task_seed": 18
+    },
+    {
+      "example_id": "vendor-form-0095-country",
+      "instruction": "Click the Country dropdown",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":5}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":768,\"y\":343}"
+      },
+      "screen_state": "completed_review",
+      "task_seed": 18
+    },
+    {
+      "example_id": "vendor-form-0096-payment-terms-net-15",
+      "instruction": "Click the Net 15 payment terms option",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":6}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":570,\"y\":400}"
+      },
+      "screen_state": "initial",
+      "task_seed": 19
+    },
+    {
+      "example_id": "vendor-form-0097-payment-terms-net-30",
+      "instruction": "Click the Net 30 payment terms option",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":7}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":649,\"y\":400}"
+      },
+      "screen_state": "text_field_focused",
+      "task_seed": 19
+    },
+    {
+      "example_id": "vendor-form-0098-payment-terms-net-45",
+      "instruction": "Click the Net 45 payment terms option",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":8}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":729,\"y\":400}"
+      },
+      "screen_state": "validation_error",
+      "task_seed": 19
+    },
+    {
+      "example_id": "vendor-form-0099-expedited-onboarding",
+      "instruction": "Click the Expedited onboarding checkbox",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":9}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":625,\"y\":435}"
+      },
+      "screen_state": "partially_completed",
+      "task_seed": 19
+    },
+    {
+      "example_id": "vendor-form-0100-submit",
+      "instruction": "Click the Submit button",
+      "marks": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"mark_id\":10}"
+      },
+      "raw": {
+        "correct": true,
+        "parse_status": "parsed",
+        "response": "{\"x\":578,\"y\":486}"
+      },
+      "screen_state": "completed_review",
+      "task_seed": 19
+    }
+  ],
+  "policy": {
+    "held_out_unit": "task seed",
+    "marks_answer": "memorized target mark ID",
+    "memory": "for each held-out task seed, the correct answer for each instruction text on every other task seed",
+    "no_memorized_answer": "abstains; scored as an invalid output, incorrect, kept in the denominator",
+    "raw_answer": "integer centre of the memorized target box",
+    "sees": "the instruction text only; no screenshot, marked or unmarked",
+    "several_memorized_answers": "gives the most frequent one; equally frequent answers are broken by taking the smallest"
+  },
+  "schema_version": "pixelgym-grounding-lookup-baseline-v1"
+}

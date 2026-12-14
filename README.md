@@ -122,7 +122,14 @@ and [integration test commands](deploy/README.md#test-suite-boundaries) for plat
 
 The local control plane serves an exact policy version after approval.
 The control plane has no caller authentication. Keep it and the MLflow UI on loopback and off
-any shared network. The stateful serving rehearsal is still open.
+any shared network.
+
+The owner recorded [S8 PASS](artifacts/s8-serving-gate/human-gate.json) on 2026-12-14 against
+`ebaa22d5` for the scripted stateful serving rehearsal. The service recovered an interrupted
+action without sending it twice. In a separate test, it kept the current deployment active
+when the rollback target had reached its attempt limit. These runs tested local serving
+controls. They establish neither model quality nor production readiness. Stateful serving
+remains disabled by default.
 [Platform design](docs/platform-design.md) · [Rehearsal status](docs/s8-rehearsal.md)
 
 The tasks hid two references needed on later screens.

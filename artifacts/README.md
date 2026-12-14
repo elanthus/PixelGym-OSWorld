@@ -40,6 +40,7 @@ capture, a calibration campaign, or a release record, retained on purpose. Use t
 | Owner gate records | [day-2-rev-2026-09-06-issues-95-101/raw/human-gate.json](day-2-rev-2026-09-06-issues-95-101/raw/human-gate.json) | Owner-recorded D2.11 decision |
 | Owner gate records | [day-3/raw/human-gate.json](day-3/raw/human-gate.json) | Owner-recorded D3.11 decision |
 | Owner gate records | [platform/human-gate.json](platform/human-gate.json) | Owner-recorded D4.12 decision |
+| Owner gate records | [s8-serving-gate/human-gate.json](s8-serving-gate/human-gate.json) | Owner recorded S8 PASS on 2026-12-14 at `ebaa22d5` for the scripted serving rehearsal and rollback supplement |
 | Demo media | [day-3/review/real-osworld-episode.gif](day-3/review/real-osworld-episode.gif) | Real OSWorld episode |
 | Demo media | [grounding/figures/raw-vs-marks-accuracy.png](grounding/figures/raw-vs-marks-accuracy.png) | Raw-coordinate versus set-of-marks accuracy |
 

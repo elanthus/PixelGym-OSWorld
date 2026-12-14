@@ -5,7 +5,8 @@ The supplemental scenario `rollback-exhaustion-supplement-v1` was executed once 
 made for it at the same revision. This folder records the digests, counts, commands, and exit
 statuses of both runs, their Backblaze copies, a restore drill of both on 2026-12-05 (local
 time; 2026-12-06 UTC), and a rerun of that drill's Backblaze half on 2026-12-12 (UTC) in an
-emptied environment. It declares no verdict: the owner grades S8.
+emptied environment. The owner recorded [S8 PASS](../s8-serving-gate/human-gate.json) on
+2026-12-14 against `ebaa22d5` for the scripted rehearsal and this supplement.
 
 [`record.json`](record.json) is the structured record.
 [`scripts/build_s8_supplement_record.py`](../../scripts/build_s8_supplement_record.py) generates
@@ -128,7 +129,8 @@ before any sandboxed step. The sandbox profile is allow-default with a deny list
 Backblaze drill's profile did not deny the local drill's restored copies. The output was written
 under the operator's state directory, not in a git-ignored folder in the repository, because the
 drill denies the whole working checkout.
-The owner grades whether this meets the recovery check.
+The owner's decision cites this drill for the local archive and the
+[December 12 rerun](#clean-environment-rerun-2026-12-12) for Backblaze.
 
 ## Clean-environment rerun, 2026-12-12
 
@@ -191,7 +193,8 @@ Limits of the rerun:
 - The local-archive drill was not repeated.
 - The output was written under the operator's state directory, as on 2026-12-05.
 
-The owner grades whether this meets the recovery check.
+The [S8 decision](../s8-serving-gate/human-gate.json) uses this rerun as the authoritative
+Backblaze recovery evidence for the supplement.
 
 ## Limits
 

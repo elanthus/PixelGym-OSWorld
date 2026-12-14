@@ -2,8 +2,13 @@
 
 The S8 scripted serving rehearsal was executed once on 2026-11-20 (UTC) from revision
 `578202a798459368eaf17c16cd6c1b1a0f756af5`. This folder records the digests, counts, commands,
-and exit statuses of that run and of the S7 qualification it consumed. It declares no verdict:
-the owner grades S8.
+and exit statuses of that run and of the S7 qualification it consumed. The owner recorded
+[S8 PASS](../s8-serving-gate/human-gate.json) on 2026-12-14 against `ebaa22d5` for this
+rehearsal and the rollback supplement.
+
+Use the [record at the graded revision](https://github.com/elanthus/PixelGym-OSWorld/blob/ebaa22d5847d8137cf7328ec84f7f6b1365130a6/artifacts/evidence-s8-rehearsal-20261119/record.json)
+to check the SHA-256 in the decision. The later fix for finding 6 changed the operator note
+and its digest in the current record. The derived observations are unchanged.
 
 [`record.json`](record.json) is the structured record.
 [`scripts/build_s8_evidence_record.py`](../../scripts/build_s8_evidence_record.py) generates it.
@@ -73,7 +78,8 @@ code and the stored evidence. The sealed rehearsal state is unchanged.
    and each re-rendered report has the same SHA-256 as the original. Three limits apply: the
    verifier ran from the working checkout, not in an isolated interpreter against the bundled
    source; each restored S8 state still reads the original qualification directory; and the
-   restores ran on the same host. The owner grades whether the amended check is met.
+   restores ran on the same host. The [November 22 drill](#recovery-drill-2026-11-22) supplies
+   the recovery evidence for this rehearsal.
 2. **The `rollback_to_exhausted_B` observation does not show exhaustion.** It was refused with
    `TransitionError: there is no eligible known-good deployment to roll back to` and
    `candidate_id: null`. That is the rollback lineage rule, which would refuse the same way if B
@@ -81,8 +87,8 @@ code and the stored evidence. The sealed rehearsal state is unchanged.
    smoke sends 5 to 6). On 2026-11-22 the owner chose to close this with a narrow supplemental
    scenario: exhaust B, explicitly deploy A so that B stays an eligible rollback target, then
    request rollback. That scenario was executed once on 2026-11-23 (UTC) from revision `15e5da7c`
-   and is recorded in the [supplement record](../evidence-s8-supplement-20261123/README.md). This
-   run's evidence is unchanged, and the owner grades whether the supplement closes the finding.
+   and is recorded in the [supplement record](../evidence-s8-supplement-20261123/README.md). The
+   owner cited the supplement as evidence of refusal due to exhaustion.
 3. **No live episode from an old deployment was refused.** Both `409 deployment_changed` probes
    used episodes that had already ended. The live case rests on unit tests only. On 2026-11-22
    the owner accepted those regressions as coverage. This is an explicit exception to integrated
@@ -145,11 +151,9 @@ In `b2-steps.jsonl`, the drill script's bucket-name redaction also replaced part
 path in the `control-working-checkout-blocked` command; the command that ran is the one recorded
 for the same control in `local-steps.jsonl`. Both files are byte copies of the private logs and
 are left as written.
-The owner grades whether this meets the recovery check.
 
 ## Limits
 
-- The owner has not graded S8.
 - `record.json` is generated, not typed. With the private inputs present,
   `python -m scripts.build_s8_evidence_record --check` rebuilds it and exits nonzero when it
   differs from the checked-in file. A reviewer without the private inputs cannot recompute the

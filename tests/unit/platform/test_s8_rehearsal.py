@@ -274,6 +274,60 @@ def test_bind_approval_refuses_changed_package_terms(qualified_fixture: Path, fi
     assert bind_approval(qualified_fixture, approval_document(qualified_fixture))["actor"]
 
 
+@pytest.mark.parametrize(("role", "cap"), [("A", 5), ("B", 23), ("B", 24.0)])
+def test_run_rejects_changed_plan_cap_before_resuming_ledger(
+    qualified_fixture: Path,  # noqa: F811
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    role: str,
+    cap: float,
+) -> None:
+    synthetic_host(monkeypatch)
+    state = prepared_state(qualified_fixture, tmp_path)
+    plan_path = state / "plan.json"
+    plan = read_json(plan_path)
+    plan["packages"][role]["deployment_attempt_cap"] = cap
+    plan_path.unlink()
+    write_json(plan_path, plan)
+    launcher = LocalWorkerLauncher()
+    rehearsal = Rehearsal(
+        qualified_fixture.parent / "checkout",
+        state,
+        preparer_factory=unit_preparer(launcher),
+        require_os_sandbox=False,
+    )
+    before = s8_rehearsal.ledger_state(state / "send-budget.sqlite")
+    with cli.no_inet_sockets(), pytest.raises(RehearsalStopped, match=f"package {role} cap"):
+        rehearsal.run()
+    assert s8_rehearsal.ledger_state(state / "send-budget.sqlite") == before
+    assert not (state / "control.sqlite").exists()
+    assert not launcher.processes
+
+
+def test_run_rechecks_approval_when_plan_and_approval_caps_change_together(
+    qualified_fixture: Path,  # noqa: F811
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    synthetic_host(monkeypatch)
+    state = prepared_state(qualified_fixture, tmp_path)
+    approval = read_json(state / "approval.json")
+    plan = read_json(state / "plan.json")
+    approval["packages"]["B"]["deployment_attempt_cap"] = 23
+    plan["packages"]["B"]["deployment_attempt_cap"] = 23
+    plan["approval_sha256"] = content_digest(approval)
+    for name, document in (("approval.json", approval), ("plan.json", plan)):
+        (state / name).unlink()
+        write_json(state / name, document)
+
+    rehearsal = Rehearsal(qualified_fixture.parent / "checkout", state)
+    before = s8_rehearsal.ledger_state(state / "send-budget.sqlite")
+    with cli.no_inet_sockets(), pytest.raises(ValueError, match="approval for package B differs"):
+        rehearsal.run()
+    assert s8_rehearsal.ledger_state(state / "send-budget.sqlite") == before
+    assert not (state / "control.sqlite").exists()
+
+
 def test_prepare_refuses_unsealed_or_stopped_qualification(
     qualified_fixture: Path,  # noqa: F811
     tmp_path: Path,

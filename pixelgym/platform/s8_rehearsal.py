@@ -1350,16 +1350,23 @@ class Rehearsal:
         )
         s7_source.verify_host_source(self.root)
         verify_seal(self.qualification)
+        approval = read_json(self.state / "approval.json")
         self.expect(
             content_digest(read_json(self.qualification / "seal.json"))
             == self.plan["qualification_seal_sha256"]
-            and content_digest(read_json(self.state / "approval.json"))
-            == self.plan["approval_sha256"]
+            and content_digest(approval) == self.plan["approval_sha256"]
             and self.plan["gate_policy_sha256"] == POLICY_SHA256
             and self.plan["activation_approved"] is True
             and self.plan["publication_approved"] is False,
             "S8 plan bindings or approval boundary changed",
         )
+        bind_approval(self.qualification, approval, scenario=self.plan.get("scenario"))
+        for role in ("A", "B"):
+            cap = self.plan["packages"][role].get("deployment_attempt_cap")
+            self.expect(
+                type(cap) is int and cap == approval["packages"][role]["deployment_attempt_cap"],
+                f"S8 package {role} cap differs from approval",
+            )
         verify_runtime(read_json(self.qualification / "runtime-lock.json"))
         self.budget.resume_after_owner_review(self.plan["approval_sha256"])
         started = time.monotonic()

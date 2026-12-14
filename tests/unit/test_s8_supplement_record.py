@@ -124,6 +124,192 @@ def _write_s8_outputs(inputs: Inputs, lifecycle: dict[str, Any], sends: dict[str
     _write(logs / "verify-command.log", f"command: tool verify\n{json.dumps(output)}\nexit=0\n")
 
 
+DRILL_STEPS = {
+    "local": [
+        ("control-original-s8-blocked", "nonzero", 1),
+        ("restore-s8", "zero", 0),
+        ("s8-recovery-verify", "zero", 0),
+        ("negative-absent-qualification", "nonzero", 1),
+    ],
+    "b2": [
+        ("download-s8", "zero", 0),
+        ("control-local-archives-blocked", "nonzero", 1),
+        ("restore-s8", "zero", 0),
+        ("s8-recovery-verify", "zero", 0),
+        ("negative-absent-qualification", "nonzero", 1),
+    ],
+}
+
+
+def _write_drill(inputs: Inputs, public: Path) -> None:
+    """A drill whose restored digests match the current fixture state, plus its public copies."""
+    q, state = inputs.s7_run / "qualification", inputs.s8_run / "state"
+    s7_output = {
+        "verification_sha256": content_digest(json.loads((q / "verification.json").read_text())),
+        "seal_sha256": content_digest(json.loads((q / "seal.json").read_text())),
+    }
+    s8_output = {
+        "verification_sha256": content_digest(
+            json.loads((state / "verification.json").read_text())
+        ),
+        "lifecycle_sha256": content_digest(json.loads((state / "lifecycle.json").read_text())),
+    }
+    drill = inputs.drill
+    for side, steps in DRILL_STEPS.items():
+        root, logs = drill / f"drill-{side}", drill / f"drill-{side}/logs"
+        rows = [
+            {"name": n, "expected_exit": e, "exit_status": x, "sandboxed": not n.startswith("d")}
+            for n, e, x in steps
+        ]
+        _write(logs / "steps.jsonl", "".join(json.dumps(r) + "\n" for r in rows))
+        _write(logs / "s7-bundle-verify.stdout", s7_output)
+        _write(logs / "s8-recovery-verify.stdout", s8_output)
+        _write(logs / "s8-report.stdout", b"# S8 report\n")
+        _write(root / "s8/run/review/REPORT.md", b"# S8 report\n")
+        _write(root / "s8/run/review/command-logs/verify.stdout.json", s8_output)
+        _write(root / "sandbox-profile.sb", "(version 1)\n")
+        _write(logs / "checkout-revision.txt", REVISION + "\n")
+        for name in (
+            "negative-absent-qualification",
+            "negative-different-qualification",
+            "observe-plain-verify-without-qualification",
+        ):
+            _write(logs / f"{name}.stderr", f"Traceback\nValueError: {name}\n")
+    for key in ("s7", "s8"):
+        for i in range(4):
+            _write(drill / f"drill-b2/download/{key}/files/f{i}", b"x" * 25)
+        _write(drill / f"drill-b2/download/{key}/manifest.json", b'{"files": []}')
+    for tool in ("verify_s7_bundle.py", "drill.sh", "setup.sh"):
+        _write(drill / "tools" / tool, f"# {tool}\n")
+    _write(drill / "upload/tools/backup.sh", "# backup.sh as run\n")
+    _write(drill / "upload/PLAN.md", "# plan\n")
+    _write(drill / "upload-2/b2-logs/copy.log", "exit=0\n")
+    _write(drill / "upload-2/backup.post-run-redaction-fix.sh", "# fixed\n")
+    uploaded = [f for f in sorted((drill / "upload").rglob("*")) if f.is_file()]
+    b2 = drill / "b2-logs"
+    _write(b2 / "copy.log", "started_utc: t1\ncommand: rclone copy u bb:<bucket>/p\nexit=0\n")
+    _write(b2 / "check.log", "started_utc: t2\ncommand: rclone check\nexit=0\n")
+    _write(b2 / "check.stderr", f"0 differences found\n{len(uploaded)} matching files\n")
+    _write(
+        b2 / "object-lock.stdout",
+        {
+            "bucket": "a-private-bucket-name",
+            "bucket_type": "allPrivate",
+            "object_lock_enabled": True,
+            "default_retention": {"mode": None, "period": None},
+            "file_count": len(uploaded),
+            "bytes": sum(f.stat().st_size for f in uploaded),
+            "files": [
+                {"name": f"p/{f.name}", "size": f.stat().st_size, "retention_mode": None}
+                for f in uploaded
+            ],
+            "model_calls": 0,
+            "mutations": 0,
+        },
+    )
+    _write(b2 / "bucket-size.stdout", {"count": 23, "bytes": 2_999_999_999_000})
+    _write(
+        drill / "upload-2.console.log",
+        "copy exit=0\n0 differences found\n2 matching files\ncheck exit=0\n"
+        "bucket total 25 3000000000000 est USD/month at 6.95/TB: 20.85\n",
+    )
+    copies = {
+        "local-steps.jsonl": drill / "drill-local/logs/steps.jsonl",
+        "b2-steps.jsonl": drill / "drill-b2/logs/steps.jsonl",
+        "verify_s7_bundle.py.txt": drill / "tools/verify_s7_bundle.py",
+    }
+    for name, source in copies.items():
+        _write(public / generator.DRILL / name, source.read_bytes())
+    _write_rerun(inputs, public, s7_output, s8_output)
+
+
+ENV = "/usr/bin/env -i PATH=/usr/bin:/bin LANG=C.UTF-8 "
+RERUN_STEPS = [
+    ("download-s8", "zero", 0, "download.sh s8"),
+    ("control-environment-seen-by-steps", "zero", 0, ENV + "/usr/bin/env"),
+    ("control-network-blocked", "nonzero", 1, ENV + "python -c connect"),
+    ("control-20261205-b2-restore-blocked", "nonzero", 1, ENV + "/bin/ls earlier"),
+    ("restore-s8", "zero", 0, ENV + "python -c restore"),
+    ("s8-recovery-verify", "zero", 0, ENV + "python -m scripts.s8_rehearsal verify"),
+]
+RERUN_PROFILE = (
+    "(version 1)\n(allow default)\n(deny network*)\n"
+    '(deny file-read* file-write* (subpath "/state/recovery/20261205"))\n'
+)
+
+
+def _write_rerun(
+    inputs: Inputs, public: Path, s7_output: dict[str, Any], s8_output: dict[str, Any]
+) -> None:
+    """The 2026-12-12 rerun: one Backblaze side with the same outputs as the earlier drill."""
+    rerun = inputs.rerun
+    root, logs = rerun / "drill-b2", rerun / "drill-b2/logs"
+    rows = [
+        {
+            "name": n,
+            "expected_exit": e,
+            "exit_status": x,
+            "sandboxed": c.startswith(ENV),
+            "command": c,
+        }
+        for n, e, x, c in RERUN_STEPS
+    ]
+    _write(logs / "steps.jsonl", "".join(json.dumps(r) + "\n" for r in rows))
+    _write(logs / "s7-bundle-verify.stdout", s7_output)
+    _write(logs / "s8-recovery-verify.stdout", s8_output)
+    _write(logs / "s8-report.stdout", b"# S8 report\n")
+    _write(root / "s8/run/review/REPORT.md", b"# S8 report\n")
+    _write(root / "s8/run/review/command-logs/verify.stdout.json", s8_output)
+    _write(root / "sandbox-profile.sb", RERUN_PROFILE)
+    _write(logs / "checkout-revision.txt", REVISION + "\n")
+    _write(logs / "control-environment-seen-by-steps.stdout", "PATH=/usr/bin:/bin\nLANG=C.UTF-8\n")
+    _write(logs / "control-network-blocked.stderr", "Traceback\nPermissionError: not permitted\n")
+    for name in (
+        "negative-absent-qualification",
+        "negative-different-qualification",
+        "observe-plain-verify-without-qualification",
+    ):
+        _write(logs / f"{name}.stderr", f"Traceback\nValueError: {name}\n")
+    for key in ("s7", "s8"):
+        for i in range(4):
+            _write(root / f"download/{key}/files/f{i}", b"x" * 25)
+        _write(root / f"download/{key}/manifest.json", b'{"files": []}')
+    _write(rerun / "tools/verify_s7_bundle.py", "# verify_s7_bundle.py\n")
+    for tool in ("drill.sh", "setup.sh", "b2-download.sh"):
+        _write(rerun / "tools" / tool, f"# rerun {tool}\n")
+    _write(rerun / "upload/tools/backup.sh", "# rerun backup.sh as run\n")
+    _write(rerun / "upload-2/b2-logs/copy.log", "exit=0\n")
+    uploaded = [f for f in sorted((rerun / "upload").rglob("*")) if f.is_file()]
+    b2 = rerun / "b2-logs"
+    _write(b2 / "copy.log", "started_utc: t1\ncommand: rclone copy u bb:<bucket>/p\nexit=0\n")
+    _write(b2 / "check.log", "started_utc: t2\ncommand: rclone check\nexit=0\n")
+    _write(b2 / "check.stderr", f"0 differences found\n{len(uploaded)} matching files\n")
+    _write(
+        b2 / "object-lock.stdout",
+        {
+            "bucket": "<bucket>",
+            "bucket_type": "allPrivate",
+            "object_lock_enabled": True,
+            "default_retention": {"mode": None, "period": None},
+            "file_count": len(uploaded),
+            "bytes": sum(f.stat().st_size for f in uploaded),
+            "files": [
+                {"name": f"p/{f.name}", "size": f.stat().st_size, "retention_mode": None}
+                for f in uploaded
+            ],
+            "model_calls": 0,
+            "mutations": 0,
+        },
+    )
+    _write(b2 / "bucket-size.stdout", {"count": 26, "bytes": 3_999_999_999_000})
+    _write(
+        rerun / "upload-2.console.log",
+        "copy exit=0\n0 differences found\n1 matching files\ncheck exit=0\n"
+        '{"count":27,"bytes":4000000000000,"sizeless":0,"fs":"bb:<bucket>"}\n',
+    )
+    _write(public / generator.RERUN / "b2-steps.jsonl", (logs / "steps.jsonl").read_bytes())
+
+
 def build_tree(root: Path) -> tuple[Inputs, Path]:
     """A small synthetic copy of every private input the generator reads, plus a public folder."""
     inputs = Inputs(
@@ -132,6 +318,8 @@ def build_tree(root: Path) -> tuple[Inputs, Path]:
         receipts=root / "receipts",
         archives=root / "archives",
         b2_logs=root / "runs/s8/review/b2-logs",
+        drill=root / "recovery",
+        rerun=root / "rerun",
     )
     public = root / "public"
     q, s7_logs = inputs.s7_run / "qualification", inputs.s7_run / "review/command-logs"
@@ -260,9 +448,14 @@ def build_tree(root: Path) -> tuple[Inputs, Path]:
         {
             "schema_version": generator.STATEMENTS_SCHEMA,
             "owner_decisions": [{"id": 1, "decision": "x", "recorded_as": "chat"}],
-            "operator_observations": {"backblaze_storage": {"storage_rate_usd_per_tb_month": 6.95}},
+            "operator_observations": {
+                "backblaze_storage": {"storage_rate_usd_per_tb_month": 6.95},
+                "backblaze_storage_20261205": {"storage_rate_usd_per_tb_month": 6.95},
+                "backblaze_storage_20261212": {"storage_rate_usd_per_tb_month": 6.95},
+            },
         },
     )
+    _write_drill(inputs, public)
     return inputs, public
 
 
@@ -312,6 +505,7 @@ def test_a_refusal_with_another_cause_is_recorded_not_refused(tmp_path: Path) ->
     other = {**_refusal("worker failed to start"), "selected_candidate_is_b": False}
     _write_s8_outputs(inputs, _lifecycle(state, other, S8_SENDS), S8_SENDS)
     seal_state(state)
+    _write_drill(inputs, public)
 
     supplement = _build(inputs, public)["derived"]["supplement"]
 
@@ -329,6 +523,7 @@ def test_send_counts_that_differ_from_the_plan_are_recorded_not_refused(tmp_path
     _ledger(state / "send-budget.sqlite", sends)
     _write_s8_outputs(inputs, _lifecycle(state, _refusal(), sends), sends)
     seal_state(state)
+    _write_drill(inputs, public)
 
     supplement = _build(inputs, public)["derived"]["supplement"]
 
@@ -386,6 +581,220 @@ def test_an_archive_manifest_that_differs_from_its_receipt_is_refused(tmp_path: 
         _build(inputs, public)
 
 
+def test_the_restore_drill_and_its_copies_are_derived(tmp_path: Path) -> None:
+    inputs, public = build_tree(tmp_path)
+
+    derived = _build(inputs, public)["derived"]
+    drill = derived["recovery_drill_20261205"]
+
+    assert drill["code_revision"] == REVISION and drill["code_revision_equals_run_revision"]
+    assert drill["local"]["step_count"] == 4 and drill["b2"]["step_count"] == 5
+    assert drill["b2"]["expected_zero_all_zero"] and drill["b2"]["expected_nonzero_all_nonzero"]
+    assert drill["verifier_outputs_identical_across_drills"] is True
+    assert drill["local"]["s8_verifier_output_equals_archived_verify_stdout"] is True
+    assert drill["b2"]["downloaded"] == {
+        S7_RUN: {"files": 5, "bytes": 113},
+        S8_RUN: {"files": 5, "bytes": 113},
+    }
+    assert drill["b2"]["downloaded_equals_observed_on_upload"] is True
+    copy = drill["backblaze_copy_of_drill_logs"]
+    first, followup = copy["first_upload"], copy["followup_upload_of_backblaze_logs"]
+    assert first["check"] == {"check_exit_status": 0, "differences": 0, "matching_files": 2}
+    assert first["observed_equals_local"] is True
+    assert first["bucket_total_bytes_with_versions_after"] == 2_999_999_999_000
+    assert followup["matching_files"] == 2 and followup["matching_equals_local"] is True
+    assert followup["object_lock_observed"] is False
+    assert copy["bucket_total_objects_with_versions"] == 25
+    assert copy["bucket_total_bytes_with_versions"] == 3_000_000_000_000
+    assert copy["estimated_monthly_charge_usd"] == 20.85
+    assert set(derived["checked_in_copies"]) == {
+        f"{generator.DRILL}/local-steps.jsonl",
+        f"{generator.DRILL}/b2-steps.jsonl",
+        f"{generator.DRILL}/verify_s7_bundle.py.txt",
+        f"{generator.RERUN}/b2-steps.jsonl",
+    }
+
+
+def test_the_clean_environment_rerun_is_derived(tmp_path: Path) -> None:
+    inputs, public = build_tree(tmp_path)
+
+    rerun = _build(inputs, public)["derived"]["recovery_rerun_20261212"]
+
+    assert rerun["code_revision"] == REVISION and rerun["code_revision_equals_run_revision"]
+    assert rerun["s7_verifier_equals_20261205_verifier"] is True
+    b2, isolation = rerun["b2"], rerun["isolation"]
+    assert b2["step_count"] == 6 and b2["sandboxed_steps"] == 5
+    assert b2["expected_zero_all_zero"] and b2["expected_nonzero_all_nonzero"]
+    assert b2["s8_verifier_output_equals_archived_verify_stdout"] is True
+    assert b2["downloaded_equals_observed_on_upload"] is True
+    assert isolation == {
+        "environment_control_lines_equal_to_passed_assignments": [
+            "LANG=C.UTF-8",
+            "PATH=/usr/bin:/bin",
+        ],
+        "environment_control_other_lines_withheld": 0,
+        "sandboxed_step_commands_starting_with_env_i": 5,
+        "sandboxed_steps": 5,
+        "unsandboxed_steps": ["download-s8"],
+        "profile_is_allow_default": True,
+        "profile_denies_network": True,
+        "profile_denies_20261205_drill_folder": True,
+        "network_control_stderr_last_line": "PermissionError: not permitted",
+    }
+    assert set(rerun["outputs_equal_20261205_b2_drill"].values()) == {True}
+    copy = rerun["backblaze_copy_of_drill_logs"]
+    assert copy["prefix"] == generator.RERUN_PREFIX
+    assert copy["first_upload"]["observed_equals_local"] is True
+    assert copy["first_upload"]["bucket_total_bytes_with_versions_after"] == 3_999_999_999_000
+    assert copy["followup_upload_of_backblaze_logs"]["matching_equals_local"] is True
+    assert copy["bucket_total_objects_with_versions"] == 27
+    assert copy["estimated_monthly_charge_usd"] == 27.8
+
+
+def test_a_rerun_that_leaked_environment_or_allowed_network_is_recorded_not_refused(
+    tmp_path: Path,
+) -> None:
+    inputs, public = build_tree(tmp_path)
+    side = inputs.rerun / "drill-b2"
+    _write(
+        side / "logs/control-environment-seen-by-steps.stdout",
+        "A_KEY=credential-value\nsecond-line-of-value\nthird-line=tail\n"
+        "LANG=fourth-line\nPATH=secret-token\nLANG=C.UTF-8\n",
+    )
+    _write(side / "logs/control-network-blocked.stderr", "")
+    _write(side / "sandbox-profile.sb", "(version 1)\n(allow default)\n")
+    steps = side / "logs/steps.jsonl"
+    rows = [json.loads(line) for line in steps.read_text().splitlines()]
+    rows[2]["exit_status"] = 0  # control-network-blocked connected
+    rows[4]["command"] = "python -c restore"  # a sandboxed step without env -i
+    steps.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    _write(public / generator.RERUN / "b2-steps.jsonl", steps.read_bytes())
+
+    record = _build(inputs, public)
+    rerun = record["derived"]["recovery_rerun_20261212"]
+
+    assert rerun["isolation"]["environment_control_lines_equal_to_passed_assignments"] == [
+        "LANG=C.UTF-8"
+    ]
+    assert rerun["isolation"]["environment_control_other_lines_withheld"] == 5
+    rendered = generator.encode(record)
+    for leaked in (
+        "A_KEY",
+        "credential-value",
+        "second-line",
+        "third-line",
+        "tail",
+        "fourth",
+        "secret-token",
+    ):
+        assert leaked not in rendered
+    assert rerun["isolation"]["network_control_stderr_last_line"] is None
+    assert rerun["isolation"]["profile_denies_network"] is False
+    assert rerun["isolation"]["profile_denies_20261205_drill_folder"] is False
+    assert rerun["isolation"]["sandboxed_step_commands_starting_with_env_i"] == 4
+    assert rerun["b2"]["expected_nonzero_all_nonzero"] is False
+
+
+def test_a_rerun_output_that_differs_from_the_earlier_drill_is_recorded(tmp_path: Path) -> None:
+    inputs, public = build_tree(tmp_path)
+    _write(inputs.rerun / "drill-b2/logs/s8-report.stdout", b"# another report\n")
+
+    equal = _build(inputs, public)["derived"]["recovery_rerun_20261212"][
+        "outputs_equal_20261205_b2_drill"
+    ]
+
+    assert equal["s8-report_sha256_equal"] is False
+    assert equal["s8-recovery-verify_sha256_equal"] is True
+
+
+def test_a_rerun_whose_restored_digest_differs_is_refused(tmp_path: Path) -> None:
+    inputs, public = build_tree(tmp_path)
+    path = inputs.rerun / "drill-b2/logs/s8-recovery-verify.stdout"
+    _write(path, {**json.loads(path.read_text()), "lifecycle_sha256": "sha256:" + "0" * 64})
+
+    with pytest.raises(ValueError, match="drill S8 lifecycle digest"):
+        _build(inputs, public)
+
+
+def test_a_checked_in_rerun_copy_that_differs_from_its_source_is_refused(tmp_path: Path) -> None:
+    inputs, public = build_tree(tmp_path)
+    copy = public / generator.RERUN / "b2-steps.jsonl"
+    copy.write_text(copy.read_text() + "\n")
+
+    with pytest.raises(ValueError, match=f"{generator.RERUN}/b2-steps.jsonl differs"):
+        _build(inputs, public)
+
+
+def test_a_drill_step_with_an_unexpected_exit_is_recorded_not_refused(tmp_path: Path) -> None:
+    inputs, public = build_tree(tmp_path)
+    steps = inputs.drill / "drill-b2/logs/steps.jsonl"
+    rows = [json.loads(line) for line in steps.read_text().splitlines()]
+    rows[1]["exit_status"] = 0  # control-local-archives-blocked was readable
+    steps.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    _write(public / generator.DRILL / "b2-steps.jsonl", steps.read_bytes())
+
+    b2 = _build(inputs, public)["derived"]["recovery_drill_20261205"]["b2"]
+
+    assert b2["expected_nonzero_all_nonzero"] is False
+    assert b2["exit_statuses"]["control-local-archives-blocked"] == 0
+
+
+@pytest.mark.parametrize(
+    ("output", "key", "message"),
+    [
+        ("s8-recovery-verify.stdout", "verification_sha256", "drill S8 verification digest"),
+        ("s8-recovery-verify.stdout", "lifecycle_sha256", "drill S8 lifecycle digest"),
+        ("s7-bundle-verify.stdout", "verification_sha256", "drill S7 verification digest"),
+        ("s7-bundle-verify.stdout", "seal_sha256", "drill S7 seal differs"),
+    ],
+)
+def test_a_drill_whose_restored_digest_differs_is_refused(
+    tmp_path: Path, output: str, key: str, message: str
+) -> None:
+    inputs, public = build_tree(tmp_path)
+    path = inputs.drill / "drill-b2/logs" / output
+    _write(path, {**json.loads(path.read_text()), key: "sha256:" + "0" * 64})
+
+    with pytest.raises(ValueError, match=message):
+        _build(inputs, public)
+
+
+def test_a_download_that_differs_from_the_upload_observation_is_recorded(tmp_path: Path) -> None:
+    inputs, public = build_tree(tmp_path)
+    (inputs.drill / "drill-b2/download/s8/files/f0").unlink()
+
+    b2 = _build(inputs, public)["derived"]["recovery_drill_20261205"]["b2"]
+
+    assert b2["downloaded"][S8_RUN] == {"files": 4, "bytes": 88}
+    assert b2["downloaded_equals_observed_on_upload"] is False
+
+
+def test_a_missing_drill_input_raises_before_a_drill_disagreement(tmp_path: Path) -> None:
+    inputs, public = build_tree(tmp_path)
+    _write(inputs.drill / "drill-b2/logs/checkout-revision.txt", "7" * 40 + "\n")
+    (inputs.drill / "tools/setup.sh").unlink()
+
+    with pytest.raises(MissingInput, match="setup.sh"):
+        _build(inputs, public)
+
+
+def test_drills_from_different_revisions_are_refused(tmp_path: Path) -> None:
+    inputs, public = build_tree(tmp_path)
+    _write(inputs.drill / "drill-b2/logs/checkout-revision.txt", "7" * 40 + "\n")
+
+    with pytest.raises(ValueError, match="different code revisions"):
+        _build(inputs, public)
+
+
+def test_a_checked_in_drill_copy_that_differs_from_its_source_is_refused(tmp_path: Path) -> None:
+    inputs, public = build_tree(tmp_path)
+    copy = public / generator.DRILL / "b2-steps.jsonl"
+    copy.write_text(copy.read_text() + "\n")
+
+    with pytest.raises(ValueError, match="b2-steps.jsonl differs from its private source"):
+        _build(inputs, public)
+
+
 def test_a_plan_for_another_scenario_is_refused(tmp_path: Path) -> None:
     inputs, public = build_tree(tmp_path)
     plan_path = inputs.s8_run / "state/plan.json"
@@ -414,6 +823,15 @@ def test_a_lifecycle_digest_that_differs_from_the_run_output_is_refused(tmp_path
         f"runs/s8/review/b2-logs/{S7_RUN}-check.exit",
         f"receipts/{S8_RUN}-local.json",
         "runs/s7/review/command-logs/qualify.stdout.json",
+        "recovery/drill-b2/logs/s8-recovery-verify.stdout",
+        "recovery/b2-logs/check.stderr",
+        "recovery/upload-2.console.log",
+        "recovery/upload/tools/backup.sh",
+        f"public/{generator.DRILL}/local-steps.jsonl",
+        "rerun/drill-b2/logs/control-environment-seen-by-steps.stdout",
+        "rerun/tools/b2-download.sh",
+        "rerun/upload-2.console.log",
+        f"public/{generator.RERUN}/b2-steps.jsonl",
     ],
 )
 def test_a_missing_private_input_fails_instead_of_emitting_a_placeholder(
@@ -463,5 +881,7 @@ def test_checked_in_record_and_statements_have_the_expected_shape() -> None:
 
 
 def test_checked_in_files_hold_no_local_user_path_or_name() -> None:
-    for path in sorted(PUBLIC.iterdir()):
+    files = sorted(path for path in PUBLIC.rglob("*") if path.is_file())
+    assert any(path.parent.name == generator.DRILL for path in files)
+    for path in files:
         assert not generator.exposes_local_user(path.read_text(encoding="utf-8")), path.name

@@ -1,0 +1,3667 @@
+{
+  "examples": 300,
+  "held_out": {
+    "compact": {
+      "by_instruction": {
+        "Click the Company name field": {
+          "marks": {
+            "best_fixed_correct": 2,
+            "correct": 1,
+            "invalid": 0,
+            "response": "{\"mark_id\":8}"
+          },
+          "raw": {
+            "best_fixed_correct": 4,
+            "correct": 2,
+            "invalid": 0,
+            "response": "{\"x\":768,\"y\":132}"
+          }
+        },
+        "Click the Contact email field": {
+          "marks": {
+            "best_fixed_correct": 2,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"mark_id\":6}"
+          },
+          "raw": {
+            "best_fixed_correct": 2,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"x\":768,\"y\":180}"
+          }
+        },
+        "Click the Contact phone field": {
+          "marks": {
+            "best_fixed_correct": 4,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"mark_id\":4}"
+          },
+          "raw": {
+            "best_fixed_correct": 6,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"x\":768,\"y\":94}"
+          }
+        },
+        "Click the Country dropdown": {
+          "marks": {
+            "best_fixed_correct": 5,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"mark_id\":6}"
+          },
+          "raw": {
+            "best_fixed_correct": 6,
+            "correct": 2,
+            "invalid": 0,
+            "response": "{\"x\":768,\"y\":133}"
+          }
+        },
+        "Click the Expedited onboarding checkbox": {
+          "marks": {
+            "best_fixed_correct": 2,
+            "correct": 2,
+            "invalid": 0,
+            "response": "{\"mark_id\":1}"
+          },
+          "raw": {
+            "best_fixed_correct": 6,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"x\":639,\"y\":545}"
+          }
+        },
+        "Click the Net 15 payment terms option": {
+          "marks": {
+            "best_fixed_correct": 3,
+            "correct": 3,
+            "invalid": 0,
+            "response": "{\"mark_id\":7}"
+          },
+          "raw": {
+            "best_fixed_correct": 4,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"x\":910,\"y\":498}"
+          }
+        },
+        "Click the Net 30 payment terms option": {
+          "marks": {
+            "best_fixed_correct": 4,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"mark_id\":3}"
+          },
+          "raw": {
+            "best_fixed_correct": 4,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"x\":758,\"y\":520}"
+          }
+        },
+        "Click the Net 45 payment terms option": {
+          "marks": {
+            "best_fixed_correct": 3,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"mark_id\":8}"
+          },
+          "raw": {
+            "best_fixed_correct": 2,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"x\":606,\"y\":498}"
+          }
+        },
+        "Click the Submit button": {
+          "marks": {
+            "best_fixed_correct": 3,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"mark_id\":1}"
+          },
+          "raw": {
+            "best_fixed_correct": 6,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"x\":578,\"y\":608}"
+          }
+        },
+        "Click the Tax ID field": {
+          "marks": {
+            "best_fixed_correct": 3,
+            "correct": 1,
+            "invalid": 0,
+            "response": "{\"mark_id\":1}"
+          },
+          "raw": {
+            "best_fixed_correct": 8,
+            "correct": 8,
+            "invalid": 0,
+            "response": "{\"x\":768,\"y\":206}"
+          }
+        }
+      },
+      "screens": 10
+    },
+    "regular": {
+      "by_instruction": {
+        "Click the Company name field": {
+          "marks": {
+            "best_fixed_correct": 3,
+            "correct": 2,
+            "invalid": 0,
+            "response": "{\"mark_id\":8}"
+          },
+          "raw": {
+            "best_fixed_correct": 4,
+            "correct": 2,
+            "invalid": 0,
+            "response": "{\"x\":768,\"y\":94}"
+          }
+        },
+        "Click the Contact email field": {
+          "marks": {
+            "best_fixed_correct": 3,
+            "correct": 1,
+            "invalid": 0,
+            "response": "{\"mark_id\":2}"
+          },
+          "raw": {
+            "best_fixed_correct": 2,
+            "correct": 2,
+            "invalid": 0,
+            "response": "{\"x\":768,\"y\":180}"
+          }
+        },
+        "Click the Contact phone field": {
+          "marks": {
+            "best_fixed_correct": 4,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"mark_id\":2}"
+          },
+          "raw": {
+            "best_fixed_correct": 2,
+            "correct": 2,
+            "invalid": 0,
+            "response": "{\"x\":768,\"y\":280}"
+          }
+        },
+        "Click the Country dropdown": {
+          "marks": {
+            "best_fixed_correct": 4,
+            "correct": 1,
+            "invalid": 0,
+            "response": "{\"mark_id\":3}"
+          },
+          "raw": {
+            "best_fixed_correct": 4,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"x\":768,\"y\":133}"
+          }
+        },
+        "Click the Expedited onboarding checkbox": {
+          "marks": {
+            "best_fixed_correct": 2,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"mark_id\":5}"
+          },
+          "raw": {
+            "best_fixed_correct": 6,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"x\":639,\"y\":435}"
+          }
+        },
+        "Click the Net 15 payment terms option": {
+          "marks": {
+            "best_fixed_correct": 2,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"mark_id\":7}"
+          },
+          "raw": {
+            "best_fixed_correct": 6,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"x\":606,\"y\":400}"
+          }
+        },
+        "Click the Net 30 payment terms option": {
+          "marks": {
+            "best_fixed_correct": 2,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"mark_id\":10}"
+          },
+          "raw": {
+            "best_fixed_correct": 4,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"x\":758,\"y\":520}"
+          }
+        },
+        "Click the Net 45 payment terms option": {
+          "marks": {
+            "best_fixed_correct": 4,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"mark_id\":4}"
+          },
+          "raw": {
+            "best_fixed_correct": 4,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"x\":606,\"y\":520}"
+          }
+        },
+        "Click the Submit button": {
+          "marks": {
+            "best_fixed_correct": 3,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"mark_id\":8}"
+          },
+          "raw": {
+            "best_fixed_correct": 6,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"x\":578,\"y\":486}"
+          }
+        },
+        "Click the Tax ID field": {
+          "marks": {
+            "best_fixed_correct": 3,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"mark_id\":1}"
+          },
+          "raw": {
+            "best_fixed_correct": 4,
+            "correct": 4,
+            "invalid": 0,
+            "response": "{\"x\":768,\"y\":218}"
+          }
+        }
+      },
+      "screens": 10
+    },
+    "spacious": {
+      "by_instruction": {
+        "Click the Company name field": {
+          "marks": {
+            "best_fixed_correct": 3,
+            "correct": 1,
+            "invalid": 0,
+            "response": "{\"mark_id\":5}"
+          },
+          "raw": {
+            "best_fixed_correct": 4,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"x\":768,\"y\":94}"
+          }
+        },
+        "Click the Contact email field": {
+          "marks": {
+            "best_fixed_correct": 4,
+            "correct": 3,
+            "invalid": 0,
+            "response": "{\"mark_id\":2}"
+          },
+          "raw": {
+            "best_fixed_correct": 4,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"x\":768,\"y\":94}"
+          }
+        },
+        "Click the Contact phone field": {
+          "marks": {
+            "best_fixed_correct": 3,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"mark_id\":2}"
+          },
+          "raw": {
+            "best_fixed_correct": 2,
+            "correct": 2,
+            "invalid": 0,
+            "response": "{\"x\":768,\"y\":280}"
+          }
+        },
+        "Click the Country dropdown": {
+          "marks": {
+            "best_fixed_correct": 3,
+            "correct": 1,
+            "invalid": 0,
+            "response": "{\"mark_id\":3}"
+          },
+          "raw": {
+            "best_fixed_correct": 4,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"x\":768,\"y\":157}"
+          }
+        },
+        "Click the Expedited onboarding checkbox": {
+          "marks": {
+            "best_fixed_correct": 3,
+            "correct": 1,
+            "invalid": 0,
+            "response": "{\"mark_id\":1}"
+          },
+          "raw": {
+            "best_fixed_correct": 6,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"x\":639,\"y\":435}"
+          }
+        },
+        "Click the Net 15 payment terms option": {
+          "marks": {
+            "best_fixed_correct": 5,
+            "correct": 1,
+            "invalid": 0,
+            "response": "{\"mark_id\":2}"
+          },
+          "raw": {
+            "best_fixed_correct": 4,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"x\":910,\"y\":498}"
+          }
+        },
+        "Click the Net 30 payment terms option": {
+          "marks": {
+            "best_fixed_correct": 4,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"mark_id\":6}"
+          },
+          "raw": {
+            "best_fixed_correct": 6,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"x\":758,\"y\":400}"
+          }
+        },
+        "Click the Net 45 payment terms option": {
+          "marks": {
+            "best_fixed_correct": 3,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"mark_id\":1}"
+          },
+          "raw": {
+            "best_fixed_correct": 4,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"x\":606,\"y\":498}"
+          }
+        },
+        "Click the Submit button": {
+          "marks": {
+            "best_fixed_correct": 5,
+            "correct": 1,
+            "invalid": 0,
+            "response": "{\"mark_id\":7}"
+          },
+          "raw": {
+            "best_fixed_correct": 6,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"x\":578,\"y\":486}"
+          }
+        },
+        "Click the Tax ID field": {
+          "marks": {
+            "best_fixed_correct": 3,
+            "correct": 0,
+            "invalid": 0,
+            "response": "{\"mark_id\":9}"
+          },
+          "raw": {
+            "best_fixed_correct": 4,
+            "correct": 2,
+            "invalid": 0,
+            "response": "{\"x\":768,\"y\":218}"
+          }
+        }
+      },
+      "screens": 10
+    }
+  },
+  "parser": "pixelgym-grounding-parser-v1",
+  "proposal_covered": 300,
+  "screens": [
+    {
+      "family": "compact",
+      "marks": [
+        {
+          "bbox": [
+            536,
+            203,
+            1000,
+            233
+          ],
+          "mark_id": 1,
+          "semantic_id": "tax_id"
+        },
+        {
+          "bbox": [
+            536,
+            327,
+            1000,
+            357
+          ],
+          "mark_id": 2,
+          "semantic_id": "contact_phone"
+        },
+        {
+          "bbox": [
+            840,
+            391,
+            980,
+            410
+          ],
+          "mark_id": 3,
+          "semantic_id": "payment_terms_net_45"
+        },
+        {
+          "bbox": [
+            688,
+            391,
+            828,
+            410
+          ],
+          "mark_id": 4,
+          "semantic_id": "payment_terms_net_30"
+        },
+        {
+          "bbox": [
+            536,
+            265,
+            1000,
+            297
+          ],
+          "mark_id": 5,
+          "semantic_id": "country"
+        },
+        {
+          "bbox": [
+            536,
+            391,
+            676,
+            410
+          ],
+          "mark_id": 6,
+          "semantic_id": "payment_terms_net_15"
+        },
+        {
+          "bbox": [
+            536,
+            469,
+            620,
+            503
+          ],
+          "mark_id": 7,
+          "semantic_id": "submit"
+        },
+        {
+          "bbox": [
+            536,
+            141,
+            1000,
+            171
+          ],
+          "mark_id": 8,
+          "semantic_id": "contact_email"
+        },
+        {
+          "bbox": [
+            536,
+            426,
+            742,
+            445
+          ],
+          "mark_id": 9,
+          "semantic_id": "expedited_onboarding"
+        },
+        {
+          "bbox": [
+            536,
+            79,
+            1000,
+            109
+          ],
+          "mark_id": 10,
+          "semantic_id": "company_name"
+        }
+      ],
+      "seed": 100,
+      "state": "initial"
+    },
+    {
+      "family": "compact",
+      "marks": [
+        {
+          "bbox": [
+            840,
+            391,
+            980,
+            410
+          ],
+          "mark_id": 1,
+          "semantic_id": "payment_terms_net_45"
+        },
+        {
+          "bbox": [
+            536,
+            327,
+            1000,
+            357
+          ],
+          "mark_id": 2,
+          "semantic_id": "contact_phone"
+        },
+        {
+          "bbox": [
+            536,
+            203,
+            1000,
+            233
+          ],
+          "mark_id": 3,
+          "semantic_id": "tax_id"
+        },
+        {
+          "bbox": [
+            536,
+            469,
+            620,
+            503
+          ],
+          "mark_id": 4,
+          "semantic_id": "submit"
+        },
+        {
+          "bbox": [
+            536,
+            141,
+            1000,
+            171
+          ],
+          "mark_id": 5,
+          "semantic_id": "contact_email"
+        },
+        {
+          "bbox": [
+            536,
+            426,
+            742,
+            445
+          ],
+          "mark_id": 6,
+          "semantic_id": "expedited_onboarding"
+        },
+        {
+          "bbox": [
+            536,
+            391,
+            676,
+            410
+          ],
+          "mark_id": 7,
+          "semantic_id": "payment_terms_net_15"
+        },
+        {
+          "bbox": [
+            536,
+            265,
+            1000,
+            297
+          ],
+          "mark_id": 8,
+          "semantic_id": "country"
+        },
+        {
+          "bbox": [
+            536,
+            79,
+            1000,
+            109
+          ],
+          "mark_id": 9,
+          "semantic_id": "company_name"
+        },
+        {
+          "bbox": [
+            688,
+            391,
+            828,
+            410
+          ],
+          "mark_id": 10,
+          "semantic_id": "payment_terms_net_30"
+        }
+      ],
+      "seed": 100,
+      "state": "partially_completed"
+    },
+    {
+      "family": "compact",
+      "marks": [
+        {
+          "bbox": [
+            536,
+            464,
+            742,
+            483
+          ],
+          "mark_id": 1,
+          "semantic_id": "expedited_onboarding"
+        },
+        {
+          "bbox": [
+            536,
+            365,
+            1000,
+            395
+          ],
+          "mark_id": 2,
+          "semantic_id": "contact_phone"
+        },
+        {
+          "bbox": [
+            536,
+            303,
+            1000,
+            335
+          ],
+          "mark_id": 3,
+          "semantic_id": "country"
+        },
+        {
+          "bbox": [
+            536,
+            241,
+            1000,
+            271
+          ],
+          "mark_id": 4,
+          "semantic_id": "contact_email"
+        },
+        {
+          "bbox": [
+            536,
+            117,
+            1000,
+            147
+          ],
+          "mark_id": 5,
+          "semantic_id": "company_name"
+        },
+        {
+          "bbox": [
+            840,
+            429,
+            980,
+            448
+          ],
+          "mark_id": 6,
+          "semantic_id": "payment_terms_net_45"
+        },
+        {
+          "bbox": [
+            536,
+            507,
+            620,
+            541
+          ],
+          "mark_id": 7,
+          "semantic_id": "submit"
+        },
+        {
+          "bbox": [
+            536,
+            429,
+            676,
+            448
+          ],
+          "mark_id": 8,
+          "semantic_id": "payment_terms_net_15"
+        },
+        {
+          "bbox": [
+            536,
+            179,
+            1000,
+            209
+          ],
+          "mark_id": 9,
+          "semantic_id": "tax_id"
+        },
+        {
+          "bbox": [
+            688,
+            429,
+            828,
+            448
+          ],
+          "mark_id": 10,
+          "semantic_id": "payment_terms_net_30"
+        }
+      ],
+      "seed": 101,
+      "state": "initial"
+    },
+    {
+      "family": "compact",
+      "marks": [
+        {
+          "bbox": [
+            536,
+            241,
+            1000,
+            271
+          ],
+          "mark_id": 1,
+          "semantic_id": "contact_email"
+        },
+        {
+          "bbox": [
+            536,
+            429,
+            676,
+            448
+          ],
+          "mark_id": 2,
+          "semantic_id": "payment_terms_net_15"
+        },
+        {
+          "bbox": [
+            536,
+            303,
+            1000,
+            335
+          ],
+          "mark_id": 3,
+          "semantic_id": "country"
+        },
+        {
+          "bbox": [
+            536,
+            179,
+            1000,
+            209
+          ],
+          "mark_id": 4,
+          "semantic_id": "tax_id"
+        },
+        {
+          "bbox": [
+            840,
+            429,
+            980,
+            448
+          ],
+          "mark_id": 5,
+          "semantic_id": "payment_terms_net_45"
+        },
+        {
+          "bbox": [
+            688,
+            429,
+            828,
+            448
+          ],
+          "mark_id": 6,
+          "semantic_id": "payment_terms_net_30"
+        },
+        {
+          "bbox": [
+            536,
+            464,
+            742,
+            483
+          ],
+          "mark_id": 7,
+          "semantic_id": "expedited_onboarding"
+        },
+        {
+          "bbox": [
+            536,
+            117,
+            1000,
+            147
+          ],
+          "mark_id": 8,
+          "semantic_id": "company_name"
+        },
+        {
+          "bbox": [
+            536,
+            507,
+            620,
+            541
+          ],
+          "mark_id": 9,
+          "semantic_id": "submit"
+        },
+        {
+          "bbox": [
+            536,
+            365,
+            1000,
+            395
+          ],
+          "mark_id": 10,
+          "semantic_id": "contact_phone"
+        }
+      ],
+      "seed": 101,
+      "state": "partially_completed"
+    },
+    {
+      "family": "compact",
+      "marks": [
+        {
+          "bbox": [
+            840,
+            391,
+            980,
+            410
+          ],
+          "mark_id": 1,
+          "semantic_id": "payment_terms_net_15"
+        },
+        {
+          "bbox": [
+            688,
+            391,
+            828,
+            410
+          ],
+          "mark_id": 2,
+          "semantic_id": "payment_terms_net_30"
+        },
+        {
+          "bbox": [
+            536,
+            141,
+            1000,
+            173
+          ],
+          "mark_id": 3,
+          "semantic_id": "country"
+        },
+        {
+          "bbox": [
+            536,
+            469,
+            620,
+            503
+          ],
+          "mark_id": 4,
+          "semantic_id": "submit"
+        },
+        {
+          "bbox": [
+            536,
+            391,
+            676,
+            410
+          ],
+          "mark_id": 5,
+          "semantic_id": "payment_terms_net_45"
+        },
+        {
+          "bbox": [
+            536,
+            265,
+            1000,
+            295
+          ],
+          "mark_id": 6,
+          "semantic_id": "contact_phone"
+        },
+        {
+          "bbox": [
+            536,
+            79,
+            1000,
+            109
+          ],
+          "mark_id": 7,
+          "semantic_id": "contact_email"
+        },
+        {
+          "bbox": [
+            536,
+            203,
+            1000,
+            233
+          ],
+          "mark_id": 8,
+          "semantic_id": "tax_id"
+        },
+        {
+          "bbox": [
+            536,
+            327,
+            1000,
+            357
+          ],
+          "mark_id": 9,
+          "semantic_id": "company_name"
+        },
+        {
+          "bbox": [
+            536,
+            426,
+            742,
+            445
+          ],
+          "mark_id": 10,
+          "semantic_id": "expedited_onboarding"
+        }
+      ],
+      "seed": 102,
+      "state": "initial"
+    },
+    {
+      "family": "compact",
+      "marks": [
+        {
+          "bbox": [
+            536,
+            391,
+            676,
+            410
+          ],
+          "mark_id": 1,
+          "semantic_id": "payment_terms_net_45"
+        },
+        {
+          "bbox": [
+            536,
+            327,
+            1000,
+            357
+          ],
+          "mark_id": 2,
+          "semantic_id": "company_name"
+        },
+        {
+          "bbox": [
+            536,
+            79,
+            1000,
+            109
+          ],
+          "mark_id": 3,
+          "semantic_id": "contact_email"
+        },
+        {
+          "bbox": [
+            536,
+            426,
+            742,
+            445
+          ],
+          "mark_id": 4,
+          "semantic_id": "expedited_onboarding"
+        },
+        {
+          "bbox": [
+            536,
+            265,
+            1000,
+            295
+          ],
+          "mark_id": 5,
+          "semantic_id": "contact_phone"
+        },
+        {
+          "bbox": [
+            536,
+            469,
+            620,
+            503
+          ],
+          "mark_id": 6,
+          "semantic_id": "submit"
+        },
+        {
+          "bbox": [
+            840,
+            391,
+            980,
+            410
+          ],
+          "mark_id": 7,
+          "semantic_id": "payment_terms_net_15"
+        },
+        {
+          "bbox": [
+            688,
+            391,
+            828,
+            410
+          ],
+          "mark_id": 8,
+          "semantic_id": "payment_terms_net_30"
+        },
+        {
+          "bbox": [
+            536,
+            203,
+            1000,
+            233
+          ],
+          "mark_id": 9,
+          "semantic_id": "tax_id"
+        },
+        {
+          "bbox": [
+            536,
+            141,
+            1000,
+            173
+          ],
+          "mark_id": 10,
+          "semantic_id": "country"
+        }
+      ],
+      "seed": 102,
+      "state": "partially_completed"
+    },
+    {
+      "family": "compact",
+      "marks": [
+        {
+          "bbox": [
+            536,
+            464,
+            742,
+            483
+          ],
+          "mark_id": 1,
+          "semantic_id": "expedited_onboarding"
+        },
+        {
+          "bbox": [
+            536,
+            365,
+            1000,
+            395
+          ],
+          "mark_id": 2,
+          "semantic_id": "contact_email"
+        },
+        {
+          "bbox": [
+            536,
+            117,
+            1000,
+            149
+          ],
+          "mark_id": 3,
+          "semantic_id": "country"
+        },
+        {
+          "bbox": [
+            536,
+            179,
+            1000,
+            209
+          ],
+          "mark_id": 4,
+          "semantic_id": "company_name"
+        },
+        {
+          "bbox": [
+            536,
+            303,
+            1000,
+            333
+          ],
+          "mark_id": 5,
+          "semantic_id": "tax_id"
+        },
+        {
+          "bbox": [
+            536,
+            429,
+            676,
+            448
+          ],
+          "mark_id": 6,
+          "semantic_id": "payment_terms_net_45"
+        },
+        {
+          "bbox": [
+            536,
+            507,
+            620,
+            541
+          ],
+          "mark_id": 7,
+          "semantic_id": "submit"
+        },
+        {
+          "bbox": [
+            536,
+            241,
+            1000,
+            271
+          ],
+          "mark_id": 8,
+          "semantic_id": "contact_phone"
+        },
+        {
+          "bbox": [
+            688,
+            429,
+            828,
+            448
+          ],
+          "mark_id": 9,
+          "semantic_id": "payment_terms_net_15"
+        },
+        {
+          "bbox": [
+            840,
+            429,
+            980,
+            448
+          ],
+          "mark_id": 10,
+          "semantic_id": "payment_terms_net_30"
+        }
+      ],
+      "seed": 103,
+      "state": "initial"
+    },
+    {
+      "family": "compact",
+      "marks": [
+        {
+          "bbox": [
+            840,
+            429,
+            980,
+            448
+          ],
+          "mark_id": 1,
+          "semantic_id": "payment_terms_net_30"
+        },
+        {
+          "bbox": [
+            536,
+            241,
+            1000,
+            271
+          ],
+          "mark_id": 2,
+          "semantic_id": "contact_phone"
+        },
+        {
+          "bbox": [
+            536,
+            507,
+            620,
+            541
+          ],
+          "mark_id": 3,
+          "semantic_id": "submit"
+        },
+        {
+          "bbox": [
+            536,
+            303,
+            1000,
+            333
+          ],
+          "mark_id": 4,
+          "semantic_id": "tax_id"
+        },
+        {
+          "bbox": [
+            536,
+            365,
+            1000,
+            395
+          ],
+          "mark_id": 5,
+          "semantic_id": "contact_email"
+        },
+        {
+          "bbox": [
+            536,
+            429,
+            676,
+            448
+          ],
+          "mark_id": 6,
+          "semantic_id": "payment_terms_net_45"
+        },
+        {
+          "bbox": [
+            688,
+            429,
+            828,
+            448
+          ],
+          "mark_id": 7,
+          "semantic_id": "payment_terms_net_15"
+        },
+        {
+          "bbox": [
+            536,
+            464,
+            742,
+            483
+          ],
+          "mark_id": 8,
+          "semantic_id": "expedited_onboarding"
+        },
+        {
+          "bbox": [
+            536,
+            117,
+            1000,
+            149
+          ],
+          "mark_id": 9,
+          "semantic_id": "country"
+        },
+        {
+          "bbox": [
+            536,
+            179,
+            1000,
+            209
+          ],
+          "mark_id": 10,
+          "semantic_id": "company_name"
+        }
+      ],
+      "seed": 103,
+      "state": "partially_completed"
+    },
+    {
+      "family": "compact",
+      "marks": [
+        {
+          "bbox": [
+            536,
+            265,
+            1000,
+            295
+          ],
+          "mark_id": 1,
+          "semantic_id": "contact_phone"
+        },
+        {
+          "bbox": [
+            536,
+            327,
+            1000,
+            357
+          ],
+          "mark_id": 2,
+          "semantic_id": "contact_email"
+        },
+        {
+          "bbox": [
+            536,
+            469,
+            620,
+            503
+          ],
+          "mark_id": 3,
+          "semantic_id": "submit"
+        },
+        {
+          "bbox": [
+            688,
+            391,
+            828,
+            410
+          ],
+          "mark_id": 4,
+          "semantic_id": "payment_terms_net_45"
+        },
+        {
+          "bbox": [
+            536,
+            426,
+            742,
+            445
+          ],
+          "mark_id": 5,
+          "semantic_id": "expedited_onboarding"
+        },
+        {
+          "bbox": [
+            536,
+            79,
+            1000,
+            109
+          ],
+          "mark_id": 6,
+          "semantic_id": "company_name"
+        },
+        {
+          "bbox": [
+            536,
+            203,
+            1000,
+            233
+          ],
+          "mark_id": 7,
+          "semantic_id": "tax_id"
+        },
+        {
+          "bbox": [
+            536,
+            391,
+            676,
+            410
+          ],
+          "mark_id": 8,
+          "semantic_id": "payment_terms_net_15"
+        },
+        {
+          "bbox": [
+            536,
+            141,
+            1000,
+            173
+          ],
+          "mark_id": 9,
+          "semantic_id": "country"
+        },
+        {
+          "bbox": [
+            840,
+            391,
+            980,
+            410
+          ],
+          "mark_id": 10,
+          "semantic_id": "payment_terms_net_30"
+        }
+      ],
+      "seed": 104,
+      "state": "initial"
+    },
+    {
+      "family": "compact",
+      "marks": [
+        {
+          "bbox": [
+            536,
+            327,
+            1000,
+            357
+          ],
+          "mark_id": 1,
+          "semantic_id": "contact_email"
+        },
+        {
+          "bbox": [
+            536,
+            391,
+            676,
+            410
+          ],
+          "mark_id": 2,
+          "semantic_id": "payment_terms_net_15"
+        },
+        {
+          "bbox": [
+            536,
+            141,
+            1000,
+            173
+          ],
+          "mark_id": 3,
+          "semantic_id": "country"
+        },
+        {
+          "bbox": [
+            688,
+            391,
+            828,
+            410
+          ],
+          "mark_id": 4,
+          "semantic_id": "payment_terms_net_45"
+        },
+        {
+          "bbox": [
+            536,
+            265,
+            1000,
+            295
+          ],
+          "mark_id": 5,
+          "semantic_id": "contact_phone"
+        },
+        {
+          "bbox": [
+            840,
+            391,
+            980,
+            410
+          ],
+          "mark_id": 6,
+          "semantic_id": "payment_terms_net_30"
+        },
+        {
+          "bbox": [
+            536,
+            79,
+            1000,
+            109
+          ],
+          "mark_id": 7,
+          "semantic_id": "company_name"
+        },
+        {
+          "bbox": [
+            536,
+            469,
+            620,
+            503
+          ],
+          "mark_id": 8,
+          "semantic_id": "submit"
+        },
+        {
+          "bbox": [
+            536,
+            203,
+            1000,
+            233
+          ],
+          "mark_id": 9,
+          "semantic_id": "tax_id"
+        },
+        {
+          "bbox": [
+            536,
+            426,
+            742,
+            445
+          ],
+          "mark_id": 10,
+          "semantic_id": "expedited_onboarding"
+        }
+      ],
+      "seed": 104,
+      "state": "partially_completed"
+    },
+    {
+      "family": "regular",
+      "marks": [
+        {
+          "bbox": [
+            536,
+            536,
+            742,
+            555
+          ],
+          "mark_id": 1,
+          "semantic_id": "expedited_onboarding"
+        },
+        {
+          "bbox": [
+            840,
+            489,
+            980,
+            508
+          ],
+          "mark_id": 2,
+          "semantic_id": "payment_terms_net_15"
+        },
+        {
+          "bbox": [
+            536,
+            117,
+            1000,
+            147
+          ],
+          "mark_id": 3,
+          "semantic_id": "contact_email"
+        },
+        {
+          "bbox": [
+            536,
+            265,
+            1000,
+            297
+          ],
+          "mark_id": 4,
+          "semantic_id": "country"
+        },
+        {
+          "bbox": [
+            536,
+            413,
+            1000,
+            443
+          ],
+          "mark_id": 5,
+          "semantic_id": "contact_phone"
+        },
+        {
+          "bbox": [
+            536,
+            591,
+            620,
+            625
+          ],
+          "mark_id": 6,
+          "semantic_id": "submit"
+        },
+        {
+          "bbox": [
+            536,
+            489,
+            676,
+            508
+          ],
+          "mark_id": 7,
+          "semantic_id": "payment_terms_net_30"
+        },
+        {
+          "bbox": [
+            688,
+            489,
+            828,
+            508
+          ],
+          "mark_id": 8,
+          "semantic_id": "payment_terms_net_45"
+        },
+        {
+          "bbox": [
+            536,
+            339,
+            1000,
+            369
+          ],
+          "mark_id": 9,
+          "semantic_id": "company_name"
+        },
+        {
+          "bbox": [
+            536,
+            191,
+            1000,
+            221
+          ],
+          "mark_id": 10,
+          "semantic_id": "tax_id"
+        }
+      ],
+      "seed": 105,
+      "state": "initial"
+    },
+    {
+      "family": "regular",
+      "marks": [
+        {
+          "bbox": [
+            536,
+            536,
+            742,
+            555
+          ],
+          "mark_id": 1,
+          "semantic_id": "expedited_onboarding"
+        },
+        {
+          "bbox": [
+            536,
+            489,
+            676,
+            508
+          ],
+          "mark_id": 2,
+          "semantic_id": "payment_terms_net_30"
+        },
+        {
+          "bbox": [
+            536,
+            265,
+            1000,
+            297
+          ],
+          "mark_id": 3,
+          "semantic_id": "country"
+        },
+        {
+          "bbox": [
+            536,
+            413,
+            1000,
+            443
+          ],
+          "mark_id": 4,
+          "semantic_id": "contact_phone"
+        },
+        {
+          "bbox": [
+            536,
+            591,
+            620,
+            625
+          ],
+          "mark_id": 5,
+          "semantic_id": "submit"
+        },
+        {
+          "bbox": [
+            536,
+            117,
+            1000,
+            147
+          ],
+          "mark_id": 6,
+          "semantic_id": "contact_email"
+        },
+        {
+          "bbox": [
+            536,
+            191,
+            1000,
+            221
+          ],
+          "mark_id": 7,
+          "semantic_id": "tax_id"
+        },
+        {
+          "bbox": [
+            536,
+            339,
+            1000,
+            369
+          ],
+          "mark_id": 8,
+          "semantic_id": "company_name"
+        },
+        {
+          "bbox": [
+            840,
+            489,
+            980,
+            508
+          ],
+          "mark_id": 9,
+          "semantic_id": "payment_terms_net_15"
+        },
+        {
+          "bbox": [
+            688,
+            489,
+            828,
+            508
+          ],
+          "mark_id": 10,
+          "semantic_id": "payment_terms_net_45"
+        }
+      ],
+      "seed": 105,
+      "state": "partially_completed"
+    },
+    {
+      "family": "regular",
+      "marks": [
+        {
+          "bbox": [
+            536,
+            553,
+            620,
+            587
+          ],
+          "mark_id": 1,
+          "semantic_id": "submit"
+        },
+        {
+          "bbox": [
+            536,
+            498,
+            742,
+            517
+          ],
+          "mark_id": 2,
+          "semantic_id": "expedited_onboarding"
+        },
+        {
+          "bbox": [
+            536,
+            375,
+            1000,
+            405
+          ],
+          "mark_id": 3,
+          "semantic_id": "company_name"
+        },
+        {
+          "bbox": [
+            688,
+            451,
+            828,
+            470
+          ],
+          "mark_id": 4,
+          "semantic_id": "payment_terms_net_15"
+        },
+        {
+          "bbox": [
+            536,
+            451,
+            676,
+            470
+          ],
+          "mark_id": 5,
+          "semantic_id": "payment_terms_net_30"
+        },
+        {
+          "bbox": [
+            536,
+            227,
+            1000,
+            259
+          ],
+          "mark_id": 6,
+          "semantic_id": "country"
+        },
+        {
+          "bbox": [
+            536,
+            301,
+            1000,
+            331
+          ],
+          "mark_id": 7,
+          "semantic_id": "tax_id"
+        },
+        {
+          "bbox": [
+            536,
+            79,
+            1000,
+            109
+          ],
+          "mark_id": 8,
+          "semantic_id": "contact_phone"
+        },
+        {
+          "bbox": [
+            536,
+            153,
+            1000,
+            183
+          ],
+          "mark_id": 9,
+          "semantic_id": "contact_email"
+        },
+        {
+          "bbox": [
+            840,
+            451,
+            980,
+            470
+          ],
+          "mark_id": 10,
+          "semantic_id": "payment_terms_net_45"
+        }
+      ],
+      "seed": 106,
+      "state": "initial"
+    },
+    {
+      "family": "regular",
+      "marks": [
+        {
+          "bbox": [
+            840,
+            451,
+            980,
+            470
+          ],
+          "mark_id": 1,
+          "semantic_id": "payment_terms_net_45"
+        },
+        {
+          "bbox": [
+            688,
+            451,
+            828,
+            470
+          ],
+          "mark_id": 2,
+          "semantic_id": "payment_terms_net_15"
+        },
+        {
+          "bbox": [
+            536,
+            375,
+            1000,
+            405
+          ],
+          "mark_id": 3,
+          "semantic_id": "company_name"
+        },
+        {
+          "bbox": [
+            536,
+            153,
+            1000,
+            183
+          ],
+          "mark_id": 4,
+          "semantic_id": "contact_email"
+        },
+        {
+          "bbox": [
+            536,
+            553,
+            620,
+            587
+          ],
+          "mark_id": 5,
+          "semantic_id": "submit"
+        },
+        {
+          "bbox": [
+            536,
+            498,
+            742,
+            517
+          ],
+          "mark_id": 6,
+          "semantic_id": "expedited_onboarding"
+        },
+        {
+          "bbox": [
+            536,
+            451,
+            676,
+            470
+          ],
+          "mark_id": 7,
+          "semantic_id": "payment_terms_net_30"
+        },
+        {
+          "bbox": [
+            536,
+            79,
+            1000,
+            109
+          ],
+          "mark_id": 8,
+          "semantic_id": "contact_phone"
+        },
+        {
+          "bbox": [
+            536,
+            227,
+            1000,
+            259
+          ],
+          "mark_id": 9,
+          "semantic_id": "country"
+        },
+        {
+          "bbox": [
+            536,
+            301,
+            1000,
+            331
+          ],
+          "mark_id": 10,
+          "semantic_id": "tax_id"
+        }
+      ],
+      "seed": 106,
+      "state": "partially_completed"
+    },
+    {
+      "family": "regular",
+      "marks": [
+        {
+          "bbox": [
+            536,
+            591,
+            620,
+            625
+          ],
+          "mark_id": 1,
+          "semantic_id": "submit"
+        },
+        {
+          "bbox": [
+            688,
+            489,
+            828,
+            508
+          ],
+          "mark_id": 2,
+          "semantic_id": "payment_terms_net_30"
+        },
+        {
+          "bbox": [
+            536,
+            489,
+            676,
+            508
+          ],
+          "mark_id": 3,
+          "semantic_id": "payment_terms_net_45"
+        },
+        {
+          "bbox": [
+            536,
+            536,
+            742,
+            555
+          ],
+          "mark_id": 4,
+          "semantic_id": "expedited_onboarding"
+        },
+        {
+          "bbox": [
+            536,
+            265,
+            1000,
+            295
+          ],
+          "mark_id": 5,
+          "semantic_id": "tax_id"
+        },
+        {
+          "bbox": [
+            840,
+            489,
+            980,
+            508
+          ],
+          "mark_id": 6,
+          "semantic_id": "payment_terms_net_15"
+        },
+        {
+          "bbox": [
+            536,
+            413,
+            1000,
+            445
+          ],
+          "mark_id": 7,
+          "semantic_id": "country"
+        },
+        {
+          "bbox": [
+            536,
+            117,
+            1000,
+            147
+          ],
+          "mark_id": 8,
+          "semantic_id": "company_name"
+        },
+        {
+          "bbox": [
+            536,
+            191,
+            1000,
+            221
+          ],
+          "mark_id": 9,
+          "semantic_id": "contact_email"
+        },
+        {
+          "bbox": [
+            536,
+            339,
+            1000,
+            369
+          ],
+          "mark_id": 10,
+          "semantic_id": "contact_phone"
+        }
+      ],
+      "seed": 107,
+      "state": "initial"
+    },
+    {
+      "family": "regular",
+      "marks": [
+        {
+          "bbox": [
+            536,
+            489,
+            676,
+            508
+          ],
+          "mark_id": 1,
+          "semantic_id": "payment_terms_net_45"
+        },
+        {
+          "bbox": [
+            536,
+            117,
+            1000,
+            147
+          ],
+          "mark_id": 2,
+          "semantic_id": "company_name"
+        },
+        {
+          "bbox": [
+            688,
+            489,
+            828,
+            508
+          ],
+          "mark_id": 3,
+          "semantic_id": "payment_terms_net_30"
+        },
+        {
+          "bbox": [
+            536,
+            339,
+            1000,
+            369
+          ],
+          "mark_id": 4,
+          "semantic_id": "contact_phone"
+        },
+        {
+          "bbox": [
+            840,
+            489,
+            980,
+            508
+          ],
+          "mark_id": 5,
+          "semantic_id": "payment_terms_net_15"
+        },
+        {
+          "bbox": [
+            536,
+            413,
+            1000,
+            445
+          ],
+          "mark_id": 6,
+          "semantic_id": "country"
+        },
+        {
+          "bbox": [
+            536,
+            191,
+            1000,
+            221
+          ],
+          "mark_id": 7,
+          "semantic_id": "contact_email"
+        },
+        {
+          "bbox": [
+            536,
+            536,
+            742,
+            555
+          ],
+          "mark_id": 8,
+          "semantic_id": "expedited_onboarding"
+        },
+        {
+          "bbox": [
+            536,
+            591,
+            620,
+            625
+          ],
+          "mark_id": 9,
+          "semantic_id": "submit"
+        },
+        {
+          "bbox": [
+            536,
+            265,
+            1000,
+            295
+          ],
+          "mark_id": 10,
+          "semantic_id": "tax_id"
+        }
+      ],
+      "seed": 107,
+      "state": "partially_completed"
+    },
+    {
+      "family": "regular",
+      "marks": [
+        {
+          "bbox": [
+            688,
+            451,
+            828,
+            470
+          ],
+          "mark_id": 1,
+          "semantic_id": "payment_terms_net_30"
+        },
+        {
+          "bbox": [
+            840,
+            451,
+            980,
+            470
+          ],
+          "mark_id": 2,
+          "semantic_id": "payment_terms_net_45"
+        },
+        {
+          "bbox": [
+            536,
+            553,
+            620,
+            587
+          ],
+          "mark_id": 3,
+          "semantic_id": "submit"
+        },
+        {
+          "bbox": [
+            536,
+            375,
+            1000,
+            405
+          ],
+          "mark_id": 4,
+          "semantic_id": "contact_phone"
+        },
+        {
+          "bbox": [
+            536,
+            79,
+            1000,
+            109
+          ],
+          "mark_id": 5,
+          "semantic_id": "company_name"
+        },
+        {
+          "bbox": [
+            536,
+            227,
+            1000,
+            259
+          ],
+          "mark_id": 6,
+          "semantic_id": "country"
+        },
+        {
+          "bbox": [
+            536,
+            301,
+            1000,
+            331
+          ],
+          "mark_id": 7,
+          "semantic_id": "contact_email"
+        },
+        {
+          "bbox": [
+            536,
+            498,
+            742,
+            517
+          ],
+          "mark_id": 8,
+          "semantic_id": "expedited_onboarding"
+        },
+        {
+          "bbox": [
+            536,
+            153,
+            1000,
+            183
+          ],
+          "mark_id": 9,
+          "semantic_id": "tax_id"
+        },
+        {
+          "bbox": [
+            536,
+            451,
+            676,
+            470
+          ],
+          "mark_id": 10,
+          "semantic_id": "payment_terms_net_15"
+        }
+      ],
+      "seed": 108,
+      "state": "initial"
+    },
+    {
+      "family": "regular",
+      "marks": [
+        {
+          "bbox": [
+            536,
+            227,
+            1000,
+            259
+          ],
+          "mark_id": 1,
+          "semantic_id": "country"
+        },
+        {
+          "bbox": [
+            536,
+            301,
+            1000,
+            331
+          ],
+          "mark_id": 2,
+          "semantic_id": "contact_email"
+        },
+        {
+          "bbox": [
+            536,
+            153,
+            1000,
+            183
+          ],
+          "mark_id": 3,
+          "semantic_id": "tax_id"
+        },
+        {
+          "bbox": [
+            536,
+            375,
+            1000,
+            405
+          ],
+          "mark_id": 4,
+          "semantic_id": "contact_phone"
+        },
+        {
+          "bbox": [
+            536,
+            79,
+            1000,
+            109
+          ],
+          "mark_id": 5,
+          "semantic_id": "company_name"
+        },
+        {
+          "bbox": [
+            688,
+            451,
+            828,
+            470
+          ],
+          "mark_id": 6,
+          "semantic_id": "payment_terms_net_30"
+        },
+        {
+          "bbox": [
+            536,
+            553,
+            620,
+            587
+          ],
+          "mark_id": 7,
+          "semantic_id": "submit"
+        },
+        {
+          "bbox": [
+            840,
+            451,
+            980,
+            470
+          ],
+          "mark_id": 8,
+          "semantic_id": "payment_terms_net_45"
+        },
+        {
+          "bbox": [
+            536,
+            498,
+            742,
+            517
+          ],
+          "mark_id": 9,
+          "semantic_id": "expedited_onboarding"
+        },
+        {
+          "bbox": [
+            536,
+            451,
+            676,
+            470
+          ],
+          "mark_id": 10,
+          "semantic_id": "payment_terms_net_15"
+        }
+      ],
+      "seed": 108,
+      "state": "partially_completed"
+    },
+    {
+      "family": "regular",
+      "marks": [
+        {
+          "bbox": [
+            536,
+            591,
+            620,
+            625
+          ],
+          "mark_id": 1,
+          "semantic_id": "submit"
+        },
+        {
+          "bbox": [
+            536,
+            117,
+            1000,
+            147
+          ],
+          "mark_id": 2,
+          "semantic_id": "company_name"
+        },
+        {
+          "bbox": [
+            840,
+            489,
+            980,
+            508
+          ],
+          "mark_id": 3,
+          "semantic_id": "payment_terms_net_15"
+        },
+        {
+          "bbox": [
+            536,
+            339,
+            1000,
+            369
+          ],
+          "mark_id": 4,
+          "semantic_id": "contact_email"
+        },
+        {
+          "bbox": [
+            536,
+            191,
+            1000,
+            221
+          ],
+          "mark_id": 5,
+          "semantic_id": "tax_id"
+        },
+        {
+          "bbox": [
+            688,
+            489,
+            828,
+            508
+          ],
+          "mark_id": 6,
+          "semantic_id": "payment_terms_net_30"
+        },
+        {
+          "bbox": [
+            536,
+            413,
+            1000,
+            445
+          ],
+          "mark_id": 7,
+          "semantic_id": "country"
+        },
+        {
+          "bbox": [
+            536,
+            489,
+            676,
+            508
+          ],
+          "mark_id": 8,
+          "semantic_id": "payment_terms_net_45"
+        },
+        {
+          "bbox": [
+            536,
+            265,
+            1000,
+            295
+          ],
+          "mark_id": 9,
+          "semantic_id": "contact_phone"
+        },
+        {
+          "bbox": [
+            536,
+            536,
+            742,
+            555
+          ],
+          "mark_id": 10,
+          "semantic_id": "expedited_onboarding"
+        }
+      ],
+      "seed": 109,
+      "state": "initial"
+    },
+    {
+      "family": "regular",
+      "marks": [
+        {
+          "bbox": [
+            840,
+            489,
+            980,
+            508
+          ],
+          "mark_id": 1,
+          "semantic_id": "payment_terms_net_15"
+        },
+        {
+          "bbox": [
+            536,
+            191,
+            1000,
+            221
+          ],
+          "mark_id": 2,
+          "semantic_id": "tax_id"
+        },
+        {
+          "bbox": [
+            688,
+            489,
+            828,
+            508
+          ],
+          "mark_id": 3,
+          "semantic_id": "payment_terms_net_30"
+        },
+        {
+          "bbox": [
+            536,
+            591,
+            620,
+            625
+          ],
+          "mark_id": 4,
+          "semantic_id": "submit"
+        },
+        {
+          "bbox": [
+            536,
+            117,
+            1000,
+            147
+          ],
+          "mark_id": 5,
+          "semantic_id": "company_name"
+        },
+        {
+          "bbox": [
+            536,
+            413,
+            1000,
+            445
+          ],
+          "mark_id": 6,
+          "semantic_id": "country"
+        },
+        {
+          "bbox": [
+            536,
+            265,
+            1000,
+            295
+          ],
+          "mark_id": 7,
+          "semantic_id": "contact_phone"
+        },
+        {
+          "bbox": [
+            536,
+            489,
+            676,
+            508
+          ],
+          "mark_id": 8,
+          "semantic_id": "payment_terms_net_45"
+        },
+        {
+          "bbox": [
+            536,
+            339,
+            1000,
+            369
+          ],
+          "mark_id": 9,
+          "semantic_id": "contact_email"
+        },
+        {
+          "bbox": [
+            536,
+            536,
+            742,
+            555
+          ],
+          "mark_id": 10,
+          "semantic_id": "expedited_onboarding"
+        }
+      ],
+      "seed": 109,
+      "state": "partially_completed"
+    },
+    {
+      "family": "spacious",
+      "marks": [
+        {
+          "bbox": [
+            536,
+            165,
+            1000,
+            195
+          ],
+          "mark_id": 1,
+          "semantic_id": "contact_email"
+        },
+        {
+          "bbox": [
+            536,
+            337,
+            1000,
+            367
+          ],
+          "mark_id": 2,
+          "semantic_id": "company_name"
+        },
+        {
+          "bbox": [
+            536,
+            251,
+            1000,
+            281
+          ],
+          "mark_id": 3,
+          "semantic_id": "contact_phone"
+        },
+        {
+          "bbox": [
+            536,
+            79,
+            1000,
+            109
+          ],
+          "mark_id": 4,
+          "semantic_id": "tax_id"
+        },
+        {
+          "bbox": [
+            688,
+            511,
+            828,
+            530
+          ],
+          "mark_id": 5,
+          "semantic_id": "payment_terms_net_30"
+        },
+        {
+          "bbox": [
+            536,
+            570,
+            742,
+            589
+          ],
+          "mark_id": 6,
+          "semantic_id": "expedited_onboarding"
+        },
+        {
+          "bbox": [
+            536,
+            511,
+            676,
+            530
+          ],
+          "mark_id": 7,
+          "semantic_id": "payment_terms_net_45"
+        },
+        {
+          "bbox": [
+            536,
+            637,
+            620,
+            671
+          ],
+          "mark_id": 8,
+          "semantic_id": "submit"
+        },
+        {
+          "bbox": [
+            840,
+            511,
+            980,
+            530
+          ],
+          "mark_id": 9,
+          "semantic_id": "payment_terms_net_15"
+        },
+        {
+          "bbox": [
+            536,
+            423,
+            1000,
+            455
+          ],
+          "mark_id": 10,
+          "semantic_id": "country"
+        }
+      ],
+      "seed": 110,
+      "state": "initial"
+    },
+    {
+      "family": "spacious",
+      "marks": [
+        {
+          "bbox": [
+            536,
+            79,
+            1000,
+            109
+          ],
+          "mark_id": 1,
+          "semantic_id": "tax_id"
+        },
+        {
+          "bbox": [
+            536,
+            637,
+            620,
+            671
+          ],
+          "mark_id": 2,
+          "semantic_id": "submit"
+        },
+        {
+          "bbox": [
+            536,
+            423,
+            1000,
+            455
+          ],
+          "mark_id": 3,
+          "semantic_id": "country"
+        },
+        {
+          "bbox": [
+            536,
+            511,
+            676,
+            530
+          ],
+          "mark_id": 4,
+          "semantic_id": "payment_terms_net_45"
+        },
+        {
+          "bbox": [
+            536,
+            570,
+            742,
+            589
+          ],
+          "mark_id": 5,
+          "semantic_id": "expedited_onboarding"
+        },
+        {
+          "bbox": [
+            536,
+            165,
+            1000,
+            195
+          ],
+          "mark_id": 6,
+          "semantic_id": "contact_email"
+        },
+        {
+          "bbox": [
+            840,
+            511,
+            980,
+            530
+          ],
+          "mark_id": 7,
+          "semantic_id": "payment_terms_net_15"
+        },
+        {
+          "bbox": [
+            536,
+            337,
+            1000,
+            367
+          ],
+          "mark_id": 8,
+          "semantic_id": "company_name"
+        },
+        {
+          "bbox": [
+            536,
+            251,
+            1000,
+            281
+          ],
+          "mark_id": 9,
+          "semantic_id": "contact_phone"
+        },
+        {
+          "bbox": [
+            688,
+            511,
+            828,
+            530
+          ],
+          "mark_id": 10,
+          "semantic_id": "payment_terms_net_30"
+        }
+      ],
+      "seed": 110,
+      "state": "partially_completed"
+    },
+    {
+      "family": "spacious",
+      "marks": [
+        {
+          "bbox": [
+            536,
+            117,
+            1000,
+            149
+          ],
+          "mark_id": 1,
+          "semantic_id": "country"
+        },
+        {
+          "bbox": [
+            536,
+            289,
+            1000,
+            319
+          ],
+          "mark_id": 2,
+          "semantic_id": "contact_email"
+        },
+        {
+          "bbox": [
+            840,
+            549,
+            980,
+            568
+          ],
+          "mark_id": 3,
+          "semantic_id": "payment_terms_net_30"
+        },
+        {
+          "bbox": [
+            536,
+            675,
+            620,
+            709
+          ],
+          "mark_id": 4,
+          "semantic_id": "submit"
+        },
+        {
+          "bbox": [
+            536,
+            608,
+            742,
+            627
+          ],
+          "mark_id": 5,
+          "semantic_id": "expedited_onboarding"
+        },
+        {
+          "bbox": [
+            536,
+            375,
+            1000,
+            405
+          ],
+          "mark_id": 6,
+          "semantic_id": "company_name"
+        },
+        {
+          "bbox": [
+            688,
+            549,
+            828,
+            568
+          ],
+          "mark_id": 7,
+          "semantic_id": "payment_terms_net_15"
+        },
+        {
+          "bbox": [
+            536,
+            203,
+            1000,
+            233
+          ],
+          "mark_id": 8,
+          "semantic_id": "tax_id"
+        },
+        {
+          "bbox": [
+            536,
+            461,
+            1000,
+            491
+          ],
+          "mark_id": 9,
+          "semantic_id": "contact_phone"
+        },
+        {
+          "bbox": [
+            536,
+            549,
+            676,
+            568
+          ],
+          "mark_id": 10,
+          "semantic_id": "payment_terms_net_45"
+        }
+      ],
+      "seed": 111,
+      "state": "initial"
+    },
+    {
+      "family": "spacious",
+      "marks": [
+        {
+          "bbox": [
+            536,
+            203,
+            1000,
+            233
+          ],
+          "mark_id": 1,
+          "semantic_id": "tax_id"
+        },
+        {
+          "bbox": [
+            536,
+            289,
+            1000,
+            319
+          ],
+          "mark_id": 2,
+          "semantic_id": "contact_email"
+        },
+        {
+          "bbox": [
+            536,
+            375,
+            1000,
+            405
+          ],
+          "mark_id": 3,
+          "semantic_id": "company_name"
+        },
+        {
+          "bbox": [
+            536,
+            549,
+            676,
+            568
+          ],
+          "mark_id": 4,
+          "semantic_id": "payment_terms_net_45"
+        },
+        {
+          "bbox": [
+            688,
+            549,
+            828,
+            568
+          ],
+          "mark_id": 5,
+          "semantic_id": "payment_terms_net_15"
+        },
+        {
+          "bbox": [
+            536,
+            117,
+            1000,
+            149
+          ],
+          "mark_id": 6,
+          "semantic_id": "country"
+        },
+        {
+          "bbox": [
+            536,
+            608,
+            742,
+            627
+          ],
+          "mark_id": 7,
+          "semantic_id": "expedited_onboarding"
+        },
+        {
+          "bbox": [
+            536,
+            675,
+            620,
+            709
+          ],
+          "mark_id": 8,
+          "semantic_id": "submit"
+        },
+        {
+          "bbox": [
+            536,
+            461,
+            1000,
+            491
+          ],
+          "mark_id": 9,
+          "semantic_id": "contact_phone"
+        },
+        {
+          "bbox": [
+            840,
+            549,
+            980,
+            568
+          ],
+          "mark_id": 10,
+          "semantic_id": "payment_terms_net_30"
+        }
+      ],
+      "seed": 111,
+      "state": "partially_completed"
+    },
+    {
+      "family": "spacious",
+      "marks": [
+        {
+          "bbox": [
+            536,
+            423,
+            1000,
+            453
+          ],
+          "mark_id": 1,
+          "semantic_id": "tax_id"
+        },
+        {
+          "bbox": [
+            536,
+            570,
+            742,
+            589
+          ],
+          "mark_id": 2,
+          "semantic_id": "expedited_onboarding"
+        },
+        {
+          "bbox": [
+            536,
+            251,
+            1000,
+            281
+          ],
+          "mark_id": 3,
+          "semantic_id": "company_name"
+        },
+        {
+          "bbox": [
+            536,
+            79,
+            1000,
+            109
+          ],
+          "mark_id": 4,
+          "semantic_id": "contact_phone"
+        },
+        {
+          "bbox": [
+            536,
+            337,
+            1000,
+            369
+          ],
+          "mark_id": 5,
+          "semantic_id": "country"
+        },
+        {
+          "bbox": [
+            536,
+            165,
+            1000,
+            195
+          ],
+          "mark_id": 6,
+          "semantic_id": "contact_email"
+        },
+        {
+          "bbox": [
+            840,
+            511,
+            980,
+            530
+          ],
+          "mark_id": 7,
+          "semantic_id": "payment_terms_net_15"
+        },
+        {
+          "bbox": [
+            536,
+            637,
+            620,
+            671
+          ],
+          "mark_id": 8,
+          "semantic_id": "submit"
+        },
+        {
+          "bbox": [
+            536,
+            511,
+            676,
+            530
+          ],
+          "mark_id": 9,
+          "semantic_id": "payment_terms_net_45"
+        },
+        {
+          "bbox": [
+            688,
+            511,
+            828,
+            530
+          ],
+          "mark_id": 10,
+          "semantic_id": "payment_terms_net_30"
+        }
+      ],
+      "seed": 112,
+      "state": "initial"
+    },
+    {
+      "family": "spacious",
+      "marks": [
+        {
+          "bbox": [
+            536,
+            637,
+            620,
+            671
+          ],
+          "mark_id": 1,
+          "semantic_id": "submit"
+        },
+        {
+          "bbox": [
+            536,
+            165,
+            1000,
+            195
+          ],
+          "mark_id": 2,
+          "semantic_id": "contact_email"
+        },
+        {
+          "bbox": [
+            536,
+            570,
+            742,
+            589
+          ],
+          "mark_id": 3,
+          "semantic_id": "expedited_onboarding"
+        },
+        {
+          "bbox": [
+            536,
+            511,
+            676,
+            530
+          ],
+          "mark_id": 4,
+          "semantic_id": "payment_terms_net_45"
+        },
+        {
+          "bbox": [
+            536,
+            79,
+            1000,
+            109
+          ],
+          "mark_id": 5,
+          "semantic_id": "contact_phone"
+        },
+        {
+          "bbox": [
+            536,
+            423,
+            1000,
+            453
+          ],
+          "mark_id": 6,
+          "semantic_id": "tax_id"
+        },
+        {
+          "bbox": [
+            840,
+            511,
+            980,
+            530
+          ],
+          "mark_id": 7,
+          "semantic_id": "payment_terms_net_15"
+        },
+        {
+          "bbox": [
+            536,
+            251,
+            1000,
+            281
+          ],
+          "mark_id": 8,
+          "semantic_id": "company_name"
+        },
+        {
+          "bbox": [
+            536,
+            337,
+            1000,
+            369
+          ],
+          "mark_id": 9,
+          "semantic_id": "country"
+        },
+        {
+          "bbox": [
+            688,
+            511,
+            828,
+            530
+          ],
+          "mark_id": 10,
+          "semantic_id": "payment_terms_net_30"
+        }
+      ],
+      "seed": 112,
+      "state": "partially_completed"
+    },
+    {
+      "family": "spacious",
+      "marks": [
+        {
+          "bbox": [
+            536,
+            608,
+            742,
+            627
+          ],
+          "mark_id": 1,
+          "semantic_id": "expedited_onboarding"
+        },
+        {
+          "bbox": [
+            536,
+            549,
+            676,
+            568
+          ],
+          "mark_id": 2,
+          "semantic_id": "payment_terms_net_45"
+        },
+        {
+          "bbox": [
+            536,
+            289,
+            1000,
+            319
+          ],
+          "mark_id": 3,
+          "semantic_id": "tax_id"
+        },
+        {
+          "bbox": [
+            688,
+            549,
+            828,
+            568
+          ],
+          "mark_id": 4,
+          "semantic_id": "payment_terms_net_15"
+        },
+        {
+          "bbox": [
+            536,
+            461,
+            1000,
+            491
+          ],
+          "mark_id": 5,
+          "semantic_id": "company_name"
+        },
+        {
+          "bbox": [
+            536,
+            117,
+            1000,
+            149
+          ],
+          "mark_id": 6,
+          "semantic_id": "country"
+        },
+        {
+          "bbox": [
+            536,
+            203,
+            1000,
+            233
+          ],
+          "mark_id": 7,
+          "semantic_id": "contact_email"
+        },
+        {
+          "bbox": [
+            536,
+            675,
+            620,
+            709
+          ],
+          "mark_id": 8,
+          "semantic_id": "submit"
+        },
+        {
+          "bbox": [
+            840,
+            549,
+            980,
+            568
+          ],
+          "mark_id": 9,
+          "semantic_id": "payment_terms_net_30"
+        },
+        {
+          "bbox": [
+            536,
+            375,
+            1000,
+            405
+          ],
+          "mark_id": 10,
+          "semantic_id": "contact_phone"
+        }
+      ],
+      "seed": 113,
+      "state": "initial"
+    },
+    {
+      "family": "spacious",
+      "marks": [
+        {
+          "bbox": [
+            536,
+            117,
+            1000,
+            149
+          ],
+          "mark_id": 1,
+          "semantic_id": "country"
+        },
+        {
+          "bbox": [
+            840,
+            549,
+            980,
+            568
+          ],
+          "mark_id": 2,
+          "semantic_id": "payment_terms_net_30"
+        },
+        {
+          "bbox": [
+            536,
+            289,
+            1000,
+            319
+          ],
+          "mark_id": 3,
+          "semantic_id": "tax_id"
+        },
+        {
+          "bbox": [
+            536,
+            375,
+            1000,
+            405
+          ],
+          "mark_id": 4,
+          "semantic_id": "contact_phone"
+        },
+        {
+          "bbox": [
+            536,
+            549,
+            676,
+            568
+          ],
+          "mark_id": 5,
+          "semantic_id": "payment_terms_net_45"
+        },
+        {
+          "bbox": [
+            536,
+            203,
+            1000,
+            233
+          ],
+          "mark_id": 6,
+          "semantic_id": "contact_email"
+        },
+        {
+          "bbox": [
+            536,
+            608,
+            742,
+            627
+          ],
+          "mark_id": 7,
+          "semantic_id": "expedited_onboarding"
+        },
+        {
+          "bbox": [
+            536,
+            675,
+            620,
+            709
+          ],
+          "mark_id": 8,
+          "semantic_id": "submit"
+        },
+        {
+          "bbox": [
+            688,
+            549,
+            828,
+            568
+          ],
+          "mark_id": 9,
+          "semantic_id": "payment_terms_net_15"
+        },
+        {
+          "bbox": [
+            536,
+            461,
+            1000,
+            491
+          ],
+          "mark_id": 10,
+          "semantic_id": "company_name"
+        }
+      ],
+      "seed": 113,
+      "state": "partially_completed"
+    },
+    {
+      "family": "spacious",
+      "marks": [
+        {
+          "bbox": [
+            536,
+            251,
+            1000,
+            281
+          ],
+          "mark_id": 1,
+          "semantic_id": "contact_email"
+        },
+        {
+          "bbox": [
+            536,
+            511,
+            676,
+            530
+          ],
+          "mark_id": 2,
+          "semantic_id": "payment_terms_net_15"
+        },
+        {
+          "bbox": [
+            536,
+            570,
+            742,
+            589
+          ],
+          "mark_id": 3,
+          "semantic_id": "expedited_onboarding"
+        },
+        {
+          "bbox": [
+            536,
+            337,
+            1000,
+            367
+          ],
+          "mark_id": 4,
+          "semantic_id": "company_name"
+        },
+        {
+          "bbox": [
+            536,
+            423,
+            1000,
+            453
+          ],
+          "mark_id": 5,
+          "semantic_id": "tax_id"
+        },
+        {
+          "bbox": [
+            840,
+            511,
+            980,
+            530
+          ],
+          "mark_id": 6,
+          "semantic_id": "payment_terms_net_45"
+        },
+        {
+          "bbox": [
+            536,
+            637,
+            620,
+            671
+          ],
+          "mark_id": 7,
+          "semantic_id": "submit"
+        },
+        {
+          "bbox": [
+            536,
+            165,
+            1000,
+            195
+          ],
+          "mark_id": 8,
+          "semantic_id": "contact_phone"
+        },
+        {
+          "bbox": [
+            688,
+            511,
+            828,
+            530
+          ],
+          "mark_id": 9,
+          "semantic_id": "payment_terms_net_30"
+        },
+        {
+          "bbox": [
+            536,
+            79,
+            1000,
+            111
+          ],
+          "mark_id": 10,
+          "semantic_id": "country"
+        }
+      ],
+      "seed": 114,
+      "state": "initial"
+    },
+    {
+      "family": "spacious",
+      "marks": [
+        {
+          "bbox": [
+            536,
+            637,
+            620,
+            671
+          ],
+          "mark_id": 1,
+          "semantic_id": "submit"
+        },
+        {
+          "bbox": [
+            536,
+            423,
+            1000,
+            453
+          ],
+          "mark_id": 2,
+          "semantic_id": "tax_id"
+        },
+        {
+          "bbox": [
+            688,
+            511,
+            828,
+            530
+          ],
+          "mark_id": 3,
+          "semantic_id": "payment_terms_net_30"
+        },
+        {
+          "bbox": [
+            536,
+            165,
+            1000,
+            195
+          ],
+          "mark_id": 4,
+          "semantic_id": "contact_phone"
+        },
+        {
+          "bbox": [
+            536,
+            570,
+            742,
+            589
+          ],
+          "mark_id": 5,
+          "semantic_id": "expedited_onboarding"
+        },
+        {
+          "bbox": [
+            536,
+            251,
+            1000,
+            281
+          ],
+          "mark_id": 6,
+          "semantic_id": "contact_email"
+        },
+        {
+          "bbox": [
+            536,
+            511,
+            676,
+            530
+          ],
+          "mark_id": 7,
+          "semantic_id": "payment_terms_net_15"
+        },
+        {
+          "bbox": [
+            536,
+            337,
+            1000,
+            367
+          ],
+          "mark_id": 8,
+          "semantic_id": "company_name"
+        },
+        {
+          "bbox": [
+            840,
+            511,
+            980,
+            530
+          ],
+          "mark_id": 9,
+          "semantic_id": "payment_terms_net_45"
+        },
+        {
+          "bbox": [
+            536,
+            79,
+            1000,
+            111
+          ],
+          "mark_id": 10,
+          "semantic_id": "country"
+        }
+      ],
+      "seed": 114,
+      "state": "partially_completed"
+    }
+  ],
+  "summary": {
+    "marks": {
+      "best_fixed_correct": 97,
+      "correct": 19,
+      "invalid": 0
+    },
+    "raw": {
+      "best_fixed_correct": 134,
+      "correct": 26,
+      "invalid": 0
+    }
+  },
+  "version": "pixelgym-grounding-layout-control-v1"
+}

@@ -28,6 +28,7 @@ capture, a calibration campaign, or a release record, retained on purpose. Use t
 | Grounding v1 experiment | [grounding-clustered-analysis-v2.md](grounding-clustered-analysis-v2.md) | Target-clustered supplement, v2: v1's numbers with the allocation stated in full ([v1](grounding-clustered-analysis-v1.md) unchanged) |
 | Grounding v1 experiment | [grounding-ambiguity-split-v1.md](grounding-ambiguity-split-v1.md) | Post-hoc split of raw misses that land on the request card |
 | Grounding v1 experiment | [grounding-lookup-baseline-v1.md](grounding-lookup-baseline-v1.md) | Post-hoc no-image baseline: a lookup by instruction text, leaving one task seed out |
+| Layout control | [grounding-layout-control-v1.json](grounding-layout-control-v1.json) | [Offline design](../docs/grounding-layout-control.md), per-screen controls and lookup scores on held-out layout families |
 | Agent rollouts (v5) | [grounding-v5-stateless-chance-ceiling-v1.md](grounding-v5-stateless-chance-ceiling-v1.md) | Chance level of the stateless arm against the three campaigns |
 | Environment validation | [osworld-guest-check-2026-11-12/README.md](osworld-guest-check-2026-11-12/README.md) | OSWorld guest check on merged `main` (`d4e711e`), three attempts kept: golden reward timing and seven fake-versus-guest sequences |
 | Environment validation | [osworld-guest-check-2026-11-11/README.md](osworld-guest-check-2026-11-11/README.md) | Earlier guest check at `627e09b`, before the guest page changed: golden reward timing and seven fake-versus-guest sequences |

@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import random
 from pathlib import Path
 from typing import Any
 
@@ -107,13 +108,30 @@ def render_overlay(
     Deliberately no target argument exists: callers cannot target-condition proposal
     selection, mark order, styling, or placement.
     """
+    width, height = raw_image.size
+    validate_candidate_set(candidates, width=width, height=height)
+    return _draw_marks(raw_image, ordered_candidates(candidates))
+
+
+def render_shuffled_overlay(
+    raw_image: Image.Image, candidates: list[dict[str, Any]], *, seed: int
+) -> tuple[Image.Image, list[dict[str, Any]]]:
+    """Assign numbers independently of spatial order for the layout experiment only."""
+    width, height = raw_image.size
+    validate_candidate_set(candidates, width=width, height=height)
+    ordered = sorted(candidates, key=lambda candidate: candidate["semantic_id"])
+    random.Random(seed).shuffle(ordered)
+    return _draw_marks(raw_image, ordered)
+
+
+def _draw_marks(
+    raw_image: Image.Image, ordered: list[dict[str, Any]]
+) -> tuple[Image.Image, list[dict[str, Any]]]:
     image = raw_image.convert("RGB").copy()
     width, height = image.size
-    validate_candidate_set(candidates, width=width, height=height)
     draw = ImageDraw.Draw(image)
     font = ImageFont.truetype(str(BOLD_FONT), 11)
     marks: list[dict[str, Any]] = []
-    ordered = ordered_candidates(candidates)
     element_bboxes = [list(candidate["bbox"]) for candidate in ordered]
     for mark_id, candidate in enumerate(ordered, start=1):
         bbox = list(candidate["bbox"])

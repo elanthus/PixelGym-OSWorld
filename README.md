@@ -7,6 +7,15 @@ scorer produced each result.
 
 [![CI](https://github.com/elanthus/PixelGym-OSWorld/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/elanthus/PixelGym-OSWorld/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE) ![Python](https://img.shields.io/badge/python-3.12-blue)
 
+**Related work.** [MiniWoB++](https://openreview.net/forum?id=ryTp3f-0-) provides controlled web
+tasks. [WebArena](https://proceedings.iclr.cc/paper_files/paper/2024/hash/4410c0711e9154a7a2d26f9b3816d1ef-Abstract-Conference.html)
+and [OSWorld](https://proceedings.neurips.cc/paper_files/paper/2024/hash/5d413e48f84dc61244b6be550f1cd8f5-Abstract-Datasets_and_Benchmarks_Track.html)
+evaluate agents on realistic websites and desktops.
+[BrowserGym](https://openreview.net/forum?id=5298fKGmv3) provides a common interface across web
+benchmarks. Like [ScreenSpot](https://aclanthology.org/2024.acl-long.505/), PixelGym tests whether
+an agent can locate a control from an instruction and a screenshot. Running the same form on
+two backends also lets us check what repeats after reset and when the agent receives reward.
+
 ## Results
 
 **Getting reward on the right step.** An input can reach the browser before its submission
@@ -33,11 +42,18 @@ inside the target on 56/100 screenshots. It selected the correct numbered mark o
 The paired difference was +44 points, with a target-clustered 95% interval of [+21, +67].
 The interval resamples 10 controls. Each appeared in only one screen state.
 The marks came from offline DOM geometry. Proposal coverage was 100/100 by the retention rule.
-Each instruction kept the same box and mark ID across seeds, so the layout permits a lookup
-by instruction alone. Of the 44 raw misses, 22 landed on the matching row of the read-only
+Of the 44 raw misses, 22 landed on the matching row of the read-only
 request card.
 
 ![The raw click lands on the read-only company name. The numbered mark selects the editable field.](artifacts/grounding/gallery/marks_win-vendor-form-0001-company-name.png)
+
+**Could a policy ignore the screenshot?** Each instruction kept the same box and mark ID across
+seeds. An [instruction-only lookup](artifacts/grounding-lookup-baseline-v1.md) learned the
+answers from the other seeds and scored 100/100 on coordinates and 100/100 on marks without
+seeing a screenshot. A perfect score here cannot establish that a policy used the image.
+The lookup does not show that the model memorized answers. A separate
+[offline control](docs/grounding-layout-control.md) varies the layout and shuffles mark IDs
+to test how well the same lookup works on unseen layouts.
 
 In a separate run, Claude Haiku 4.5 scored 100/100 with raw coordinates on the same screenshots.
 The recorded raw prompts matched across runs. The CLI harness and parser differed.
@@ -132,7 +148,9 @@ controls. They establish neither model quality nor production readiness. Statefu
 remains disabled by default.
 [Platform design](docs/platform-design.md) · [Rehearsal status](docs/s8-rehearsal.md)
 
-The tasks hid two references needed on later screens.
+The separate [v5 benchmark](docs/v5-benchmark-design.md#task-design) spans
+[six workflow families](artifacts/grounding-v5-manifests/development.json), including recovery from visible
+errors and revision after new information appears. The tasks hid two references needed on later screens.
 Claude Haiku succeeded more often with screenshot history in each campaign, with different
 effect sizes. The result is descriptive. The models saw frames from the in-process simulator,
 and the final campaign tested parser sensitivity on the same tasks.
@@ -142,8 +160,7 @@ discipline. [Owner decision](artifacts/grounding-v5-d510/human-gate.json) ·
 
 The [evidence index](docs/evidence-index.md) lists source records, available revisions,
 corrections, and limits on public replay. The [development record](docs/development-process.md)
-traces design decisions and defects that escaped automated review. The optional guest uses
-[OSWorld](https://proceedings.neurips.cc/paper_files/paper/2024/hash/5d413e48f84dc61244b6be550f1cd8f5-Abstract-Datasets_and_Benchmarks_Track.html).
+traces design decisions and defects that escaped automated review.
 The grounding experiment adapts [Set-of-Mark Prompting](https://arxiv.org/abs/2310.11441).
 
 ## License

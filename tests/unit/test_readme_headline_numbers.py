@@ -106,6 +106,17 @@ def _claims() -> Iterator[str]:
     )
     marks = results["set_of_marks"]
     yield f"Proposal coverage was {marks['proposal_covered_count']}/{marks['proposal_total_count']}"
+    lookup = _json("grounding-lookup-baseline-v1.json")
+    scores = lookup["leave_one_task_seed_out"]
+    for condition in ("raw", "marks"):
+        assert scores[condition]["example_count"] == len(lookup["per_example"]) == total
+        assert scores[condition]["correct_count"] == sum(
+            row[condition]["correct"] for row in lookup["per_example"]
+        )
+    yield (
+        f"scored {scores['raw']['correct_count']}/{total} on coordinates and "
+        f"{scores['marks']['correct_count']}/{total} on marks without seeing a screenshot"
+    )
     split = _json("grounding-ambiguity-split-v1.json")["counts"]
     yield (
         f"Of the {split['raw_misses']} raw misses, {split['request_card_same_row']} landed on the "
@@ -181,6 +192,12 @@ def test_repeated_numeric_claim_is_reported() -> None:
 def test_results_reject_a_different_request_card_row() -> None:
     changed = _results().replace("matching row", "unrelated row", 1)
     with pytest.raises(AssertionError, match="matching row"):
+        _unchecked_numbers(changed)
+
+
+def test_results_reject_a_different_lookup_score() -> None:
+    changed = _results().replace("scored 100/100 on coordinates", "scored 99/100 on coordinates")
+    with pytest.raises(AssertionError, match="on coordinates"):
         _unchecked_numbers(changed)
 
 

@@ -66,6 +66,7 @@ def report(exp: prep.Experiment, db: sqlite3.Connection, phase: str) -> dict[str
                 "correct": sum(scores[condition]),
                 "total": len(subset),
                 "invalid": sum(r["status"] == "invalid" for r in subset),
+                "single_fence": sum(r["envelope"] == "single_fence" for r in subset),
             }
         paired = {}
         for a, b in CONTRASTS:

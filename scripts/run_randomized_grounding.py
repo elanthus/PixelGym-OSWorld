@@ -83,7 +83,7 @@ def journal(connection: sqlite3.Connection) -> None:
         """CREATE TABLE IF NOT EXISTS attempts (
             id INTEGER PRIMARY KEY, plan TEXT NOT NULL, approval TEXT NOT NULL,
             idx INTEGER NOT NULL, started TEXT NOT NULL, status TEXT NOT NULL,
-            due TEXT, record TEXT
+            due TEXT, record TEXT, failure TEXT
         )"""
     )
 
@@ -158,7 +158,7 @@ def run_phase(
         count += 1
         with db:
             db.execute(
-                "INSERT INTO attempts VALUES(?,?,?,?,?,'pending',NULL,NULL)",
+                "INSERT INTO attempts VALUES(?,?,?,?,?,'pending',NULL,NULL,NULL)",
                 (count, identity, approval_hash, position, started.isoformat()),
             )
         due = None
@@ -171,7 +171,7 @@ def run_phase(
                 or reply.resolved_model
                 not in {req.model, routes.GPT + "-20260317" if reserve else req.model}
             ):
-                raise ValueError("unverified cost or model")
+                raise routes.Unverified("unverified_cost_or_model")
             scored = req.score(reply.text)
             record = canonical_json_bytes(
                 {
@@ -206,10 +206,16 @@ def run_phase(
             failures += 1
             if failures <= len(backoff):
                 due = now() + timedelta(seconds=backoff[failures - 1])
-        except Exception:  # noqa: BLE001 -- redact all unexpected transport diagnostics
-            # Leave the durable pending reservation in place. No exception text from a
-            # provider (potentially containing private data) belongs in terminal output.
-            raise RuntimeError(f"unconfirmed attempt {count}: reconcile before resuming") from None
+        except Exception as exc:  # noqa: BLE001 -- redact all unexpected transport diagnostics
+            # Leave the durable pending reservation in place. Keep only a fixed category: no
+            # exception text from a provider (potentially containing private data) belongs in
+            # the journal or terminal output.
+            category = routes.failure_category(exc)
+            with db:
+                db.execute("UPDATE attempts SET failure=? WHERE id=?", (category, count))
+            raise RuntimeError(
+                f"unconfirmed attempt {count} ({category}): reconcile before resuming"
+            ) from None
         with db:
             db.execute(
                 "UPDATE attempts SET status=?,due=?,record=? WHERE id=?",

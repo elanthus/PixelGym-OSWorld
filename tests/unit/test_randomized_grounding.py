@@ -1,10 +1,12 @@
 """Only local files, in-memory SQLite, fake clocks and explicit provider envelopes."""
 
 import base64
+import http.client
 import itertools
 import json
 import shutil
 import sqlite3
+import subprocess
 from collections import Counter
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -13,6 +15,7 @@ import pytest
 
 from pixelgym.grounding import randomized_routes as routes
 from pixelgym.grounding.schema import TARGET_SPECS
+from pixelgym.serialization import canonical_json_bytes
 from scripts import prepare_randomized_grounding as prep
 from scripts import run_randomized_grounding as run
 
@@ -82,23 +85,89 @@ def test_every_frozen_box_and_mark_uses_the_right_parser(exp):
         assert not r.score(json.dumps({"x": x1, "y": y1}))["correct"]
 
 
+def test_version_2_sends_the_version_1_requests_and_changes_only_handling(exp):
+    old = json.loads((prep.PRIOR / "plan.json").read_bytes())
+    new = exp.plan
+    assert prep.digest(canonical_json_bytes(old)) == new["supersedes"]["plan_sha256"]
+    changed = {
+        k for k in old.keys() | new.keys() if old.get(k) != json.loads(json.dumps(new.get(k)))
+    }
+    assert changed == {"version", "supersedes", "envelope", "source_sha256"}
+    sources = {
+        k for k in new["source_sha256"] if new["source_sha256"][k] != old["source_sha256"][k]
+    }
+    assert sources == {
+        "pixelgym/grounding/randomized_routes.py",
+        "scripts/prepare_randomized_grounding.py",
+        "scripts/report_randomized_grounding.py",
+        "scripts/run_randomized_grounding.py",
+    }
+
+
+def test_one_surrounding_fence_is_removed_for_both_models_and_every_condition(exp):
+    for r in exp.requests[:72]:
+        x, y, *_ = r.bbox
+        (mark,) = [m for m in r.screen["marks"] if m["bbox"] == r.bbox]
+        value = {"mark_id": mark["mark_id"]} if r.condition == "mark_id" else {"x": x, "y": y}
+        bare = r.score(json.dumps(value))
+        assert bare["correct"] and bare["envelope"] == "none"
+        for text in (
+            f"```json\n{json.dumps(value, indent=2)}\n```",
+            f"```\n{json.dumps(value)}\n```\n",
+            f"```json\r\n{json.dumps(value)}\r\n```",
+        ):
+            assert r.score(text) == dict(bare, envelope="single_fence")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Answer:\n```json\n{answer}\n```",
+        "```json\n{answer}\n```\nDone.",
+        "```json\n{answer}\n```\n```json\n{answer}\n```",
+        "```python\n{answer}\n```",
+        "```json\n{answer}",
+        "```json {answer} ```",
+        "````json\n{answer}\n````",
+        "```json\n{answer}\n{answer}\n```",
+        "```json\n[{answer}]\n```",
+        "```json\n\n```",
+        "`{answer}`",
+    ],
+)
+def test_other_wrappers_stay_invalid(exp, text):
+    (request, *_) = [r for r in exp.requests if r.condition == "raw_xy"]
+    x, y, *_ = request.bbox
+    answer = json.dumps({"x": x, "y": y})
+    assert request.score(answer)["correct"]
+    assert request.score(text.replace("{answer}", answer))["status"] == "invalid"
+
+
+def test_fence_does_not_relax_the_frozen_parser(exp):
+    (request, *_) = [r for r in exp.requests if r.condition == "raw_xy"]
+    for body in ('{"x": 1.5, "y": 2}', '{"x": 1, "y": 2, "z": 3}', '{"x": 99999, "y": 2}'):
+        result = request.score(f"```json\n{body}\n```")
+        assert (result["status"], result["envelope"]) == ("invalid", "single_fence")
+
+
 def test_freeze_rejects_swapped_png_and_wrong_plan(tmp_path, exp):
-    root = tmp_path / "inputs"
+    root, frames = tmp_path / "inputs", tmp_path / "frames"
     shutil.copytree(prep.DIRECTORY, root)
+    shutil.copytree(prep.FRAMES, frames)
     with pytest.raises(FileExistsError):
         prep.freeze(root)
-    a, b, *_ = sorted((root / "frames").glob("*.png"))
+    a, b, *_ = sorted(frames.glob("*.png"))
     one, two = a.read_bytes(), b.read_bytes()
     a.write_bytes(two)
     b.write_bytes(one)
     with pytest.raises(ValueError, match="plan drift"):
-        prep.verify(root)
+        prep.verify(root, frames)
     a.write_bytes(one)
     b.write_bytes(two)
     plan = root / "plan.json"
     plan.write_text(json.dumps(dict(exp.plan, total_usd_cap="11")))
     with pytest.raises(ValueError, match="plan drift"):
-        prep.verify(root)
+        prep.verify(root, frames)
 
 
 def test_offline_rehearsal_never_constructs_live_routes(exp, monkeypatch):
@@ -225,6 +294,47 @@ def test_unknown_dispatch_cannot_be_reissued(db, exp, fault):
         run.run_phase(exp, db, "pilot", approved(exp), lambda: pytest.fail("replay"))
 
 
+@pytest.mark.parametrize(
+    ("fault", "category"),
+    [
+        (routes.Unverified("openrouter_http_502"), "openrouter_http_502"),
+        (TimeoutError("secret"), "timeout_after_send"),
+        (subprocess.TimeoutExpired(["secret"], 180), "timeout_after_send"),
+        (ConnectionResetError("secret"), "connection_lost_after_send"),
+        (http.client.IncompleteRead(b"secret"), "connection_lost_after_send"),
+        (json.JSONDecodeError("secret", "secret", 0), "malformed_json"),
+        (KeyError("secret"), "missing_field"),
+        (RuntimeError("secret"), "unclassified_RuntimeError"),
+    ],
+)
+def test_failure_keeps_a_category_without_provider_text(db, exp, fault, category):
+    def fail(*args):
+        raise fault
+
+    with pytest.raises(RuntimeError, match=f"attempt 1 \\({category}\\)") as caught:
+        run.run_phase(exp, db, "pilot", approved(exp), lambda: fail)
+    assert "secret" not in str(caught.value)
+    ((status, record, failure),) = db.execute("SELECT status,record,failure FROM attempts")
+    assert (status, record, failure) == ("pending", None, category)
+    with pytest.raises(ValueError, match="reconciliation"):
+        run.run_phase(exp, db, "pilot", approved(exp), lambda: pytest.fail("replay"))
+
+
+@pytest.mark.parametrize(
+    ("body", "category"),
+    [
+        ({"error": {"code": 502, "message": "secret"}}, "openrouter_error_502"),
+        ({"error": {"code": "secret"}}, "openrouter_error_other"),
+        ({"error": "secret"}, "openrouter_error_other"),
+        ({"choices": [{"error": {"code": 429, "message": "secret"}}]}, "openrouter_error_429"),
+    ],
+)
+def test_error_inside_a_successful_http_response_is_categorized(body, category):
+    with pytest.raises(routes.Unverified) as caught:
+        routes.router_reply(body)
+    assert str(caught.value) == routes.failure_category(caught.value) == category
+
+
 def test_model_input_has_only_image_and_prompt(exp):
     for r in exp.requests[:6]:
         png = exp.images[r.image]
@@ -299,6 +409,8 @@ def test_cli_answer_is_not_a_quota_signal():
 def test_provider_cap_route_and_accounting():
     key = {"limit": 10, "limit_remaining": 10, "limit_reset": None}
     routes.check_key(key)
+    with pytest.raises(ValueError, match="no spending limit"):
+        routes.check_key({"limit": None, "limit_remaining": None, "limit_reset": None})
     for change in ({"limit": 11}, {"limit_remaining": 0}, {"limit_reset": "monthly"}):
         with pytest.raises(ValueError):
             routes.check_key(dict(key, **change))
@@ -329,6 +441,7 @@ def test_paired_report_is_from_complete_stored_rows_only(db, exp):
     report = reporting.report(exp, db, "pilot")
     assert "bad output" not in json.dumps(report)
     assert report["models"][routes.HAIKU]["scores"]["raw_xy"]["invalid"] == 12
+    assert report["models"][routes.HAIKU]["scores"]["raw_xy"]["single_fence"] == 0
     assert report["proposal_coverage"] == {"covered": 12, "total": 12}
     run.run_phase(
         exp, db, "full", approved(exp, "full", result["pilot_receipt_sha256"]), lambda: fixture

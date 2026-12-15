@@ -8,8 +8,10 @@ import io
 import itertools
 import json
 import random
+import re
 from collections import Counter
 from dataclasses import dataclass
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -22,8 +24,30 @@ from pixelgym.serialization import canonical_json_bytes
 from scripts import grounding_layout_control as control
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "grounding-randomized-v1"
+VERSION = "grounding-randomized-v2"
 DIRECTORY = ROOT / "artifacts" / VERSION
+# Version 2 sends the same requests in the same order as version 1. Only scoring and failure
+# logging changed, so the frames and the schedule seed still come from version 1.
+PRIOR_VERSION = "grounding-randomized-v1"
+PRIOR = ROOT / "artifacts" / PRIOR_VERSION
+FRAMES = PRIOR / "frames"
+# Counts from the private version 1 journal. Its responses never enter a version 2 result.
+SUPERSEDES: dict[str, Any] = {
+    "version": PRIOR_VERSION,
+    "plan_sha256": "f3af6077bc9dccdab22eba763f524240b08f39d7a7008001a6cfafa869f4d4d0",
+    "source_revision": "2df306bc5a7b72eb9f3490457bac57a4ac995a11",
+    "pilot_status": "stopped at an unresolved attempt",
+    "completed_calls": 65,
+    "unresolved_calls": 1,
+    "unsent_calls": 6,
+    "haiku_responses": {"total": 33, "single_fence": 33, "invalid": 33},
+    "charged_usd": "0.031803",
+    "unresolved_reserve_usd": "0.01",
+    "journal_sha256": "5c450bbdc593b5fa386996cbcaab945955db58e6b2eb09790951dd6688d534c9",
+    "private_backup_prefix": "grounding-randomized-v1/pilot-stopped-20261215",
+}
+ENVELOPE_VERSION = "pixelgym-grounding-single-fence-envelope-v1"
+FENCE = re.compile(r"```(?:json)?[ \t]*\r?\n(.*?)\r?\n```", re.DOTALL)
 SOURCES = (
     "scripts/prepare_randomized_grounding.py",
     "scripts/run_randomized_grounding.py",
@@ -51,6 +75,18 @@ def digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def unwrap(text: str) -> tuple[str, str]:
+    """Remove one code fence that surrounds the whole response. Anything else passes unchanged.
+
+    The frozen parsers still decide validity. Prose outside the fence, a second fence, or
+    another language tag is left in place, so those responses stay invalid.
+    """
+    match = FENCE.fullmatch(text.strip())
+    if match is None or text.count("```") != 2:
+        return "none", text
+    return "single_fence", match[1]
+
+
 @dataclass(frozen=True)
 class Request:
     model: str
@@ -63,8 +99,9 @@ class Request:
 
     def score(self, text: str) -> dict[str, Any]:
         kind, _, parser = CONDITIONS[self.condition]
+        envelope, answer = unwrap(text)
         parsed = ev.parse_prediction(
-            text,
+            answer,
             condition=kind,
             parser_version=parser,
             marks=self.screen["marks"],
@@ -74,6 +111,7 @@ class Request:
         correct, distance = ev.score_point(parsed.point, self.bbox, width=SIZE[0], height=SIZE[1])
         return {
             "status": parsed.status,
+            "envelope": envelope,
             "point": parsed.point,
             "mark_id": parsed.mark_id,
             "correct": correct,
@@ -100,24 +138,13 @@ def _inventory() -> list[dict[str, Any]]:
     return screens
 
 
-def _images(screens: list[dict[str, Any]], directory: Path, render: bool) -> dict[str, bytes]:
+def _images(screens: list[dict[str, Any]], frames: Path) -> dict[str, bytes]:
     images = {}
     for row in screens:
         seed, state = row["seed"], row["state"]
-        if render:
-            raw, marked, marks = control.screen(row["family"], seed, state)
-            if [{k: m[k] for k in ("mark_id", "semantic_id", "bbox")} for m in marks] != row[
-                "marks"
-            ]:
-                raise ValueError("rendered controls differ from the frozen control")
         for kind in ("raw", "marks"):
             name = f"{seed}-{state}-{kind}.png"
-            if render:
-                buf = io.BytesIO()
-                (raw if kind == "raw" else marked).save(buf, format="PNG")
-                images[name] = buf.getvalue()
-            else:
-                images[name] = (directory / "frames" / name).read_bytes()
+            images[name] = (frames / name).read_bytes()
             with Image.open(io.BytesIO(images[name])) as frame:
                 if frame.format != "PNG" or frame.mode != "RGB" or frame.size != SIZE:
                     raise ValueError("unexpected frame")
@@ -128,7 +155,7 @@ def _images(screens: list[dict[str, Any]], directory: Path, render: bool) -> dic
 
 
 def _schedule(screens: list[dict[str, Any]]) -> list[Request]:
-    rng = random.Random(VERSION)
+    rng = random.Random(PRIOR_VERSION)
     pilot: list[tuple[dict[str, Any], TargetSpec]] = []
     rest: list[tuple[dict[str, Any], TargetSpec]] = []
     # Two distinct seeds in each family × state cell, covering all ten targets.
@@ -169,17 +196,22 @@ def _schedule(screens: list[dict[str, Any]]) -> list[Request]:
     return requests
 
 
-def build(directory: Path = DIRECTORY, *, render: bool = False) -> Experiment:
+def build(frames: Path = FRAMES) -> Experiment:
     screens = _inventory()
-    images = _images(screens, directory, render)
+    images = _images(screens, frames)
     requests = _schedule(screens)
     schedule = [
         [r.case, r.model, r.condition, r.image, digest(r.prompt.encode())] for r in requests
     ]
     if len({(r.case, r.model, r.condition) for r in requests}) != TOTAL:
         raise ValueError("duplicate request")
+    maximum = routes.RESERVE * (TOTAL // 2)
+    prior = Decimal(SUPERSEDES["charged_usd"]) + Decimal(SUPERSEDES["unresolved_reserve_usd"])
+    if prior + maximum > routes.CAP:
+        raise ValueError("prior spending leaves too little of the cumulative cap")
     plan = {
         "version": VERSION,
+        "supersedes": SUPERSEDES,
         "status": "prepared_only",
         "approval": {"pilot": None, "full": None},
         "source_sha256": {name: digest((ROOT / name).read_bytes()) for name in SOURCES},
@@ -187,6 +219,7 @@ def build(directory: Path = DIRECTORY, *, render: bool = False) -> Experiment:
         "images_sha256": {k: digest(v) for k, v in images.items()},
         "request_order_sha256": digest(canonical_json_bytes(schedule)),
         "conditions": CONDITIONS,
+        "envelope": {"version": ENVELOPE_VERSION, "pattern": FENCE.pattern},
         "models": {
             routes.GPT: {
                 "route": "OpenRouter",
@@ -205,7 +238,7 @@ def build(directory: Path = DIRECTORY, *, render: bool = False) -> Experiment:
         },
         "total_usd_cap": str(routes.CAP),
         "openrouter_reserve_usd": str(routes.RESERVE),
-        "maximum_reserved_usd": str(routes.RESERVE * (TOTAL // 2)),
+        "maximum_reserved_usd": str(maximum),
         "quota_retry": "same unfinished Claude request at next 03:05 America/Los_Angeles",
         "pre_send_backoff_seconds": list(routes.BACKOFF),
         "pilot_cases": [r.case for r in requests[:PILOT:6]],
@@ -220,18 +253,15 @@ def build(directory: Path = DIRECTORY, *, render: bool = False) -> Experiment:
 
 
 def freeze(directory: Path = DIRECTORY) -> None:
-    experiment = build(directory, render=True)
+    experiment = build()
     directory.mkdir(parents=True, exist_ok=False)
-    (directory / "frames").mkdir()
-    for name, data in experiment.images.items():
-        (directory / "frames" / name).write_bytes(data)
     (directory / "plan.json").write_text(
         json.dumps(experiment.plan, sort_keys=True, indent=2) + "\n", encoding="utf-8"
     )
 
 
-def verify(directory: Path = DIRECTORY) -> Experiment:
-    experiment = build(directory)
+def verify(directory: Path = DIRECTORY, frames: Path = FRAMES) -> Experiment:
+    experiment = build(frames)
     stored = json.loads((directory / "plan.json").read_bytes())
     if canonical_json_bytes(stored) != canonical_json_bytes(experiment.plan):
         raise ValueError("plan drift: verify code, control, prompts, images and call allocation")

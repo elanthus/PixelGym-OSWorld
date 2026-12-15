@@ -1,8 +1,32 @@
 # Randomized grounding experiment
 
-**Prepared, awaiting approval.** The [plan](../artifacts/grounding-randomized-v1/plan.json)
-authorizes zero calls. The 60 [screenshots](../artifacts/grounding-randomized-v1/frames/)
-are frozen inputs. No provider results exist in this package.
+**Version 2 prepared, awaiting approval.** The
+[version 2 plan](../artifacts/grounding-randomized-v2/plan.json) authorizes zero calls. The 60
+[screenshots](../artifacts/grounding-randomized-v1/frames/) are frozen inputs shared with
+version 1. No provider results exist in this package.
+
+## Why there is a version 2
+
+The version 1 pilot stopped on 2026-12-15 with 65 of 72 calls complete. One GPT-5.4 mini call
+was left unresolved and six were never sent. All 33 Haiku 4.5 responses were invalid because
+each was wrapped in a Markdown code fence, which the frozen parsers reject. The runner did not
+record why the unresolved call failed. These counts are in the `supersedes` entry of the
+version 2 plan.
+
+Version 2 sends the same 1,800 requests in the same order. It changes two things:
+
+- **Code fences.** One fence that surrounds the whole response is removed before the frozen
+  parser runs. The fence may be unlabelled or labelled `json`. The rule is the same for both
+  models and all three conditions. Prose outside the fence, a second fence or another label
+  leaves the response invalid. Each record says whether a fence was removed, the report counts
+  them, and the raw response is stored unchanged.
+- **Failure categories.** An unresolved attempt now records a fixed label such as
+  `openrouter_http_502` or `timeout_after_send`. Provider error text is never stored.
+
+The fence rule was chosen after reading version 1 responses. Version 2 therefore needs its own
+pilot approval and a fresh 72-call pilot. Version 1 responses are excluded from its results.
+The [version 1 plan](../artifacts/grounding-randomized-v1/plan.json) stays as executed and can
+be verified only at revision `2df306bc5a7b72eb9f3490457bac57a4ac995a11`.
 
 ## Question and comparison
 
@@ -54,11 +78,12 @@ The digest on the ticket is SHA-256 of the canonical JSON plan. The freeze store
 original PNG bytes since fonts and Pillow builds can change rendering. The scorer uses
 the boxes and mark mappings from the [control record](../artifacts/grounding-layout-control-v1.json).
 Only one inline PNG and the question reach the model. The host keeps the answer, file
-paths and candidate map. The offline generator's `--freeze` option refuses an existing directory.
+paths and candidate map. The `--freeze` option writes a new plan and refuses an existing directory.
 
 ## Spending and provider identity
 
-The **$10 cumulative ceiling** covers incremental inference charges across both phases.
+The **$10 cumulative ceiling** covers incremental inference charges across both phases and the
+$0.031803 charged in version 1, plus one cent held for its unresolved call.
 There is no automatic provider substitution. The following checks precede live use.
 
 - **Haiku 4.5** uses Claude Code 2.1.311 with Max sign-in, no tools, one turn, no session
@@ -80,11 +105,13 @@ There is no automatic provider substitution. The following checks precede live u
   each send. Across all 900 GPT requests that allowance totals $9. A reported charge
   above one cent, unknown cost or unexpected route stops the run for reconciliation.
   The key limit is the provider-side backstop. No credits are purchased by these scripts.
+  The owner waived this limit for the version 1 pilot only. Version 2 requires it.
 
 ## Owner gates and recovery
 
-Keep one checkout and one private directory, `.cache/grounding-randomized-v1/`, throughout.
-Keep it out of Git. After explicit owner authorization only, save the completed ticket as
+Keep one checkout and one private directory, `.cache/grounding-randomized-v2/`, throughout.
+Keep it out of Git, and leave the version 1 directory and journal untouched. After explicit
+owner authorization only, save the completed ticket as
 `pilot-approval.json` there. Bind the owner's name, UTC timestamp, affirmative approval,
 overage confirmation, and the approved number of zero-usage quota retries to the printed
 allocation and digest. These receipts document a human decision. They are not digital
@@ -108,8 +135,8 @@ command resumes at the first unfinished request. It never repeats a terminal res
 - **Network.** A confirmed failure before dispatch can retry after 2 then 8 seconds.
   Log each attempt separately. An exhausted allowance stops the run. A post-send timeout,
   dropped connection, interrupted dispatch or unverified response leaves an unresolved
-  reservation. Preserve the journal and reconcile provider evidence before any further
-  action. Never assume a missing reply cost zero.
+  reservation with its failure category. Preserve the journal and reconcile provider evidence
+  before any further action. Never assume a missing reply cost zero.
 - **Model output.** Wrong, malformed and out-of-bounds answers are terminal misses.
   Zero-usage rejections and confirmed pre-send failures add attempts to the journal,
   never extra scored cases. No model receives a previous answer.

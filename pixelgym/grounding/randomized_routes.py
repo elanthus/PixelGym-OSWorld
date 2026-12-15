@@ -72,6 +72,29 @@ class QuotaRejected(Exception):
     """Claude rejected this request before generating a response."""
 
 
+class Unverified(ValueError):
+    """A response that cannot be accepted. The category is fixed text or an integer code."""
+
+    def __init__(self, category: str):
+        super().__init__(category)
+        self.category = category
+
+
+def failure_category(exc: Exception) -> str:
+    """Label a failed attempt for the journal. Exception text may quote a provider: omit it."""
+    if isinstance(exc, Unverified):
+        return exc.category
+    if isinstance(exc, (TimeoutError, subprocess.TimeoutExpired)):
+        return "timeout_after_send"
+    if isinstance(exc, (ConnectionError, http.client.HTTPException)):
+        return "connection_lost_after_send"
+    if isinstance(exc, json.JSONDecodeError):
+        return "malformed_json"
+    if isinstance(exc, KeyError):
+        return "missing_field"
+    return "unclassified_" + type(exc).__name__
+
+
 def payload(model: str, prompt: str, png: bytes) -> dict[str, Any]:
     """The entire model-facing boundary. No paths, example IDs, candidates or labels."""
     encoded = base64.b64encode(png).decode("ascii")
@@ -96,6 +119,8 @@ def payload(model: str, prompt: str, png: bytes) -> dict[str, Any]:
 
 def check_key(data: dict[str, Any]) -> None:
     """Require a provider-side, non-renewing hard limit in addition to the local ledger."""
+    if data["limit"] is None or data["limit_remaining"] is None:
+        raise ValueError("OpenRouter key has no spending limit")
     limit = Decimal(str(data["limit"]))
     remaining = Decimal(str(data["limit_remaining"]))
     if not (0 < limit <= CAP and RESERVE <= remaining <= limit and data["limit_reset"] is None):
@@ -116,7 +141,7 @@ def _router(key: str, body: bytes | None) -> dict[str, Any]:
             conn.request("POST", "/api/v1/chat/completions", body, headers)
         response = conn.getresponse()
         if response.status != 200:
-            raise RuntimeError(f"OpenRouter HTTP {response.status}")
+            raise Unverified(f"openrouter_http_{response.status}")
         result: dict[str, Any] = json.load(response)
         return result
     finally:
@@ -124,15 +149,20 @@ def _router(key: str, body: bytes | None) -> dict[str, Any]:
 
 
 def router_reply(body: dict[str, Any]) -> Reply:
+    # OpenRouter can report an upstream failure inside an HTTP 200 body or a choice.
+    for part in (body, *(body.get("choices") or [])):
+        if error := part.get("error"):
+            code = error.get("code") if isinstance(error, dict) else None
+            raise Unverified(f"openrouter_error_{code if type(code) is int else 'other'}")
     if body["provider"] != "OpenAI" or body["model"] not in (GPT, GPT + "-20260317"):
-        raise ValueError("unexpected model or provider")
+        raise Unverified("openrouter_unexpected_route")
     usage = body["usage"]
     cost = Decimal(str(usage["cost"]))
     if not cost.is_finite() or cost < 0 or cost > RESERVE:
-        raise ValueError("unverified or excessive charge")
+        raise Unverified("openrouter_unverified_charge")
     (choice,) = body["choices"]
     if choice.get("finish_reason") not in ("stop", "length", "content_filter"):
-        raise ValueError("unconfirmed OpenRouter completion")
+        raise Unverified("openrouter_unconfirmed_completion")
     text = choice["message"].get("content")
     return Reply(text if isinstance(text, str) else "", usage, cost, body["model"])
 
@@ -142,7 +172,7 @@ def cli_reply(stdout: str, code: int) -> Reply:
     (result,) = [e for e in events if e["type"] == "result"]
     limits = [e["rate_limit_info"] for e in events if e["type"] == "rate_limit_event"]
     if any(item.get("isUsingOverage") for item in limits):
-        raise ValueError("Claude overage active")
+        raise Unverified("claude_overage_active")
     assistants = [e for e in events if e["type"] == "assistant"]
     # Never classify a normal answer by looking for error-like prose in its text.
     if code in (0, 1) and result.get("is_error") is True and result.get("modelUsage") == {}:
@@ -175,7 +205,7 @@ def cli_reply(stdout: str, code: int) -> Reply:
         or parsed.usage is None
         or result.get("num_turns") != 1
     ):
-        raise ValueError("unverified Claude CLI stream")
+        raise Unverified("claude_unverified_stream")
     return Reply(parsed.content, parsed.usage, Decimal(0), HAIKU, parsed.informational_cost_usd)
 
 

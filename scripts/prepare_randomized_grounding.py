@@ -24,28 +24,49 @@ from pixelgym.serialization import canonical_json_bytes
 from scripts import grounding_layout_control as control
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "grounding-randomized-v2"
+VERSION = "grounding-randomized-v3"
 DIRECTORY = ROOT / "artifacts" / VERSION
-# Version 2 sends the same requests in the same order as version 1. Only scoring and failure
-# logging changed, so the frames and the schedule seed still come from version 1.
+# Every version sends the same requests in the same order. Version 2 changed scoring and failure
+# logging. Version 3 adds lost-call recovery. Frames and schedule seed come from version 1.
 PRIOR_VERSION = "grounding-randomized-v1"
 PRIOR = ROOT / "artifacts" / PRIOR_VERSION
 FRAMES = PRIOR / "frames"
-# Counts from the private version 1 journal. Its responses never enter a version 2 result.
-SUPERSEDES: dict[str, Any] = {
-    "version": PRIOR_VERSION,
-    "plan_sha256": "f3af6077bc9dccdab22eba763f524240b08f39d7a7008001a6cfafa869f4d4d0",
-    "source_revision": "2df306bc5a7b72eb9f3490457bac57a4ac995a11",
-    "pilot_status": "stopped at an unresolved attempt",
-    "completed_calls": 65,
-    "unresolved_calls": 1,
-    "unsent_calls": 6,
-    "haiku_responses": {"total": 33, "single_fence": 33, "invalid": 33},
-    "charged_usd": "0.031803",
-    "unresolved_reserve_usd": "0.01",
-    "journal_sha256": "5c450bbdc593b5fa386996cbcaab945955db58e6b2eb09790951dd6688d534c9",
-    "private_backup_prefix": "grounding-randomized-v1/pilot-stopped-20261215",
-}
+# Counts from the private journals of earlier pilots. Their responses never enter these results.
+SUPERSEDES: tuple[dict[str, Any], ...] = (
+    {
+        "version": PRIOR_VERSION,
+        "reason": "fenced Haiku responses were invalid and failures had no recorded category",
+        "plan_sha256": "f3af6077bc9dccdab22eba763f524240b08f39d7a7008001a6cfafa869f4d4d0",
+        "source_revision": "2df306bc5a7b72eb9f3490457bac57a4ac995a11",
+        "pilot_status": "stopped at an unresolved attempt",
+        "completed_calls": 65,
+        "unresolved_calls": 1,
+        "unsent_calls": 6,
+        "haiku_responses": {"total": 33, "single_fence": 33, "invalid": 33},
+        "charged_usd": "0.031803",
+        "unresolved_reserve_usd": "0.01",
+        "journal_sha256": "5c450bbdc593b5fa386996cbcaab945955db58e6b2eb09790951dd6688d534c9",
+        "private_backup_prefix": "grounding-randomized-v1/pilot-stopped-20261215",
+    },
+    {
+        "version": "grounding-randomized-v2",
+        "reason": "an unresolved call in the full run could not be recorded and passed",
+        "plan_sha256": "ef429744e70a06ff51b5c5554b04f1bd57333147e62c67971af05a327008ab5e",
+        "source_revision": "5d5d128f9a9758a1cb62c31f0b4aee779e47f038",
+        "pilot_status": "complete",
+        "completed_calls": 72,
+        "unresolved_calls": 0,
+        "unsent_calls": 0,
+        "charged_usd": "0.036207",
+        "unresolved_reserve_usd": "0",
+        "journal_sha256": "d2f14b12bdd27cf19ee0bcf678cf005dae92628409bfd48b1e73d8fb07be0890",
+        "private_backup_prefix": "grounding-randomized-v2/pilot-20261215",
+    },
+)
+# Rules for recording an unresolved call as lost. A lost call is never sent again.
+LOST_IN_A_ROW = 3
+LOST_WAIT_SECONDS = 30
+OWNER_WAIT_SECONDS = 300
 ENVELOPE_VERSION = "pixelgym-grounding-single-fence-envelope-v1"
 FENCE = re.compile(r"```(?:json)?[ \t]*\r?\n(.*?)\r?\n```", re.DOTALL)
 SOURCES = (
@@ -206,7 +227,10 @@ def build(frames: Path = FRAMES) -> Experiment:
     if len({(r.case, r.model, r.condition) for r in requests}) != TOTAL:
         raise ValueError("duplicate request")
     maximum = routes.RESERVE * (TOTAL // 2)
-    prior = Decimal(SUPERSEDES["charged_usd"]) + Decimal(SUPERSEDES["unresolved_reserve_usd"])
+    prior = sum(
+        (Decimal(p["charged_usd"]) + Decimal(p["unresolved_reserve_usd"]) for p in SUPERSEDES),
+        Decimal(0),
+    )
     if prior + maximum > routes.CAP:
         raise ValueError("prior spending leaves too little of the cumulative cap")
     plan = {
@@ -241,6 +265,14 @@ def build(frames: Path = FRAMES) -> Experiment:
         "maximum_reserved_usd": str(maximum),
         "quota_retry": "same unfinished Claude request at next 03:05 America/Los_Angeles",
         "pre_send_backoff_seconds": list(routes.BACKOFF),
+        "lost_calls": {
+            "allowance_categories": routes.LOSABLE.pattern,
+            "same_model_in_a_row_stops": LOST_IN_A_ROW,
+            "wait_after_seconds": LOST_WAIT_SECONDS,
+            "owner_decision_wait_seconds": OWNER_WAIT_SECONDS,
+            "score": "not correct, kept in the denominator, reported separately",
+            "budget": "reservation held for the rest of the run",
+        },
         "pilot_cases": [r.case for r in requests[:PILOT:6]],
         "phases": {
             name: {"calls": len(part), "by_model": dict(Counter(r.model for r in part))}

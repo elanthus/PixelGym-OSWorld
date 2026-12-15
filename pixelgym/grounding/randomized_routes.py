@@ -6,6 +6,7 @@ import base64
 import http.client
 import json
 import os
+import re
 import socket
 import subprocess
 import time
@@ -24,6 +25,10 @@ MODELS = (GPT, HAIKU)
 CAP = Decimal(10)
 RESERVE = Decimal("0.01")
 BACKOFF = (2, 8)
+# Ordinary transport failures with an unknown outcome. Every other category needs the owner.
+LOSABLE = re.compile(
+    r"timeout_after_send|connection_lost_after_send|openrouter_(?:http|error)_(?:408|429|5\d\d)"
+)
 ROUTING = {
     "only": ["openai"],
     "allow_fallbacks": False,
@@ -93,6 +98,10 @@ def failure_category(exc: Exception) -> str:
     if isinstance(exc, KeyError):
         return "missing_field"
     return "unclassified_" + type(exc).__name__
+
+
+def losable(category: str) -> bool:
+    return LOSABLE.fullmatch(category) is not None
 
 
 def payload(model: str, prompt: str, png: bytes) -> dict[str, Any]:

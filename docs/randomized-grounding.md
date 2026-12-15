@@ -1,32 +1,36 @@
 # Randomized grounding experiment
 
-**Version 2 prepared, awaiting approval.** The
-[version 2 plan](../artifacts/grounding-randomized-v2/plan.json) authorizes zero calls. The 60
-[screenshots](../artifacts/grounding-randomized-v1/frames/) are frozen inputs shared with
-version 1. No provider results exist in this package.
+**Version 3 prepared, awaiting approval.** The
+[version 3 plan](../artifacts/grounding-randomized-v3/plan.json) authorizes zero calls. The 60
+[screenshots](../artifacts/grounding-randomized-v1/frames/) are frozen inputs shared by every
+version. No provider results exist in this package.
 
-## Why there is a version 2
+## Versions
 
-The version 1 pilot stopped on 2026-12-15 with 65 of 72 calls complete. One GPT-5.4 mini call
-was left unresolved and six were never sent. All 33 Haiku 4.5 responses were invalid because
-each was wrapped in a Markdown code fence, which the frozen parsers reject. The runner did not
-record why the unresolved call failed. These counts are in the `supersedes` entry of the
-version 2 plan.
+Every version sends the same 1,800 requests in the same order. Each needs its own pilot and
+approvals. Responses from earlier pilots are excluded from later results. Their call counts,
+charges and source revisions are in the `supersedes` entry of the version 3 plan.
 
-Version 2 sends the same 1,800 requests in the same order. It changes two things:
+| Version | Change | Pilot |
+| --- | --- | --- |
+| [1](../artifacts/grounding-randomized-v1/plan.json) | First freeze | Stopped 2026-12-15 with 65 of 72 calls complete and one unresolved |
+| [2](../artifacts/grounding-randomized-v2/plan.json) | Code fences and failure categories | Completed 2026-12-15 with 72 of 72 calls |
+| [3](../artifacts/grounding-randomized-v3/plan.json) | Recovery from lost calls | Not approved |
 
-- **Code fences.** One fence that surrounds the whole response is removed before the frozen
-  parser runs. The fence may be unlabelled or labelled `json`. The rule is the same for both
-  models and all three conditions. Prose outside the fence, a second fence or another label
-  leaves the response invalid. Each record says whether a fence was removed, the report counts
-  them, and the raw response is stored unchanged.
-- **Failure categories.** An unresolved attempt now records a fixed label such as
+An earlier plan can be verified only at its own source revision.
+
+- **Code fences.** All 33 Haiku 4.5 responses in version 1 were invalid because each was wrapped
+  in a Markdown code fence, which the frozen parsers reject. One fence that surrounds the whole
+  response is now removed before the frozen parser runs. The fence may be unlabelled or labelled
+  `json`. The rule is the same for both models and all three conditions. Prose outside the fence,
+  a second fence or another label leaves the response invalid. Each record says whether a fence
+  was removed, the report counts them, and the raw response is stored unchanged. This rule was
+  chosen after reading version 1 responses.
+- **Failure categories.** An unresolved attempt records a fixed label such as
   `openrouter_http_502` or `timeout_after_send`. Provider error text is never stored.
-
-The fence rule was chosen after reading version 1 responses. Version 2 therefore needs its own
-pilot approval and a fresh 72-call pilot. Version 1 responses are excluded from its results.
-The [version 1 plan](../artifacts/grounding-randomized-v1/plan.json) stays as executed and can
-be verified only at revision `2df306bc5a7b72eb9f3490457bac57a4ac995a11`.
+- **Lost calls.** An unresolved call can be recorded as lost, within an approved limit or by an
+  individual owner decision, so the run can continue. It is never sent again. The
+  [recovery design](randomized-grounding-recovery.md) gives the rules and reasons.
 
 ## Question and comparison
 
@@ -74,25 +78,25 @@ that could be mistaken for model evidence. The ticket command prints an unsigned
 .venv/bin/python -m pytest -q tests/unit/test_randomized_grounding.py
 ```
 
-The digest on the ticket is SHA-256 of the canonical JSON plan. The freeze stores the
-original PNG bytes since fonts and Pillow builds can change rendering. The scorer uses
-the boxes and mark mappings from the [control record](../artifacts/grounding-layout-control-v1.json).
-Only one inline PNG and the question reach the model. The host keeps the answer, file
-paths and candidate map. The `--freeze` option writes a new plan and refuses an existing directory.
+The digest on the ticket is SHA-256 of the canonical JSON plan. The freeze stores the original PNG
+bytes since fonts and Pillow builds can change rendering. The scorer uses the boxes and mark
+mappings from the [control record](../artifacts/grounding-layout-control-v1.json). Only one inline
+PNG and the question reach the model. The host keeps the answer, file paths and candidate map. The
+`--freeze` option writes a new plan and refuses an existing directory.
 
 ## Spending and provider identity
 
 The **$10 cumulative ceiling** covers incremental inference charges across both phases and the
-$0.031803 charged in version 1, plus one cent held for its unresolved call.
+$0.06801 charged in the two earlier pilots, plus one cent held for the unresolved version 1 call.
 There is no automatic provider substitution. The following checks precede live use.
 
 - **Haiku 4.5** uses Claude Code 2.1.311 with Max sign-in, no tools, one turn, no session
-  persistence, a fresh inline screenshot and `claude-haiku-4-5-20251001`. Check that extra
-  usage is disabled in the account before confirming the ticket. Claude's
-  [subscription rules](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan)
-  apply. The CLI's dollar estimate is recorded separately from incremental charges.
-  An active overage signal stops the experiment. Account settings cannot be established
-  from the plan or the CLI version alone.
+  persistence, a fresh inline screenshot and `claude-haiku-4-5-20251001`. Check that extra usage
+  is disabled in the account before confirming the ticket. Claude's [subscription
+  rules](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan)
+  apply. The CLI's dollar estimate is recorded separately from incremental charges. An active
+  overage signal stops the experiment. Account settings cannot be established from the plan or the
+  CLI version alone.
 - **GPT-5.4 mini** uses [OpenRouter](https://openrouter.ai/openai/gpt-5.4-mini) because
   [ChatGPT sign-in for Codex retired this model](https://learn.chatgpt.com/docs/models).
   The request uses the routing alias `openai/gpt-5.4-mini`, OpenAI upstream only, low
@@ -105,21 +109,22 @@ There is no automatic provider substitution. The following checks precede live u
   each send. Across all 900 GPT requests that allowance totals $9. A reported charge
   above one cent, unknown cost or unexpected route stops the run for reconciliation.
   The key limit is the provider-side backstop. No credits are purchased by these scripts.
-  The owner waived this limit for the version 1 pilot only. Version 2 requires it.
+  The owner waived this limit for the version 1 pilot only. Version 3 requires it.
 
 ## Owner gates and recovery
 
-Keep one checkout and one private directory, `.cache/grounding-randomized-v2/`, throughout.
-Keep it out of Git, and leave the version 1 directory and journal untouched. After explicit
-owner authorization only, save the completed ticket as
-`pilot-approval.json` there. Bind the owner's name, UTC timestamp, affirmative approval,
-overage confirmation, and the approved number of zero-usage quota retries to the printed
-allocation and digest. These receipts document a human decision. They are not digital
-signatures. Never edit an active receipt, start a second copy or reset the journal.
+Keep one checkout and one private directory, `.cache/grounding-randomized-v3/`, throughout. Keep
+it out of Git, and leave the earlier directories and journals untouched. After explicit owner
+authorization only, save the completed ticket as `pilot-approval.json` there. Bind the owner's
+name, UTC timestamp, affirmative approval, overage confirmation, the approved number of zero-usage
+quota retries and the maximum number of lost calls to the printed allocation and digest. Zero lost
+calls is a valid limit. These receipts document a human decision. They are not digital signatures.
+Never edit an active receipt, start a second copy or reset the journal.
 
 The paid command is `.venv/bin/python -m scripts.run_randomized_grounding execute --phase pilot`.
-It stops after 72 terminal records. Inspect the private responses, route identities,
-charges, parsing, latency and retries before requesting permission for the remaining calls.
+It stops after 72 terminal records, counting lost calls. Inspect the private responses, route
+identities, charges, parsing, latency, retries and lost calls before requesting permission for
+the remaining calls.
 The `ticket --phase full` command requires a complete pilot and binds the receipt digest.
 Only a second approval in `full-approval.json` permits `execute --phase full`.
 
@@ -135,8 +140,14 @@ command resumes at the first unfinished request. It never repeats a terminal res
 - **Network.** A confirmed failure before dispatch can retry after 2 then 8 seconds.
   Log each attempt separately. An exhausted allowance stops the run. A post-send timeout,
   dropped connection, interrupted dispatch or unverified response leaves an unresolved
-  reservation with its failure category. Preserve the journal and reconcile provider evidence
-  before any further action. Never assume a missing reply cost zero.
+  reservation with its failure category. Never assume a missing reply cost zero.
+- **Lost calls.** A timeout, dropped connection, rate limit or server error after sending is
+  recorded as lost while the approved limit lasts. The runner waits 30 seconds and moves on.
+  Anything else stops the run, and so does the third loss in a row for one model. Wait five
+  minutes, then run `.venv/bin/python -m scripts.run_randomized_grounding resolve --phase pilot`
+  or `--phase full`. It prints an unsigned decision and the file name to use. After the owner
+  decides, fill in `owner`, `decided_utc` and `"outcome": "lost"`, save the file, and repeat the
+  approved command.
 - **Model output.** Wrong, malformed and out-of-bounds answers are terminal misses.
   Zero-usage rejections and confirmed pre-send failures add attempts to the journal,
   never extra scored cases. No model receives a previous answer.
@@ -149,11 +160,14 @@ records. Proposal coverage and conditional mark selection are separate. All ten 
 are proposed by construction, so this measures selection with complete proposals.
 
 The full report gives paired wins, losses and percentage-point differences with descriptive
-95% percentile intervals. Each of 10,000 bootstrap draws resamples five whole vendor seeds
-within each layout family, retaining both states and all ten targets together. The three
-families are fixed. The experiment says little about transfer to new applications. The
-pilot is an operational check with no interval or score-based continuation rule.
+95% percentile intervals. Each of 10,000 bootstrap draws resamples five whole vendor seeds within
+each layout family, retaining both states and all ten targets together. The three families are
+fixed. Lost calls count as not correct and are reported separately. Each paired difference also
+has a range over every possible outcome of the lost calls, and says whether its direction holds
+across that range. The experiment says little about transfer to new applications. The pilot is an
+operational check with no interval or score-based continuation rule.
 
-Keep the journal and raw responses private. Before committing any result manifest or
-reporting completion, follow the [evidence and backup rules](../AGENTS.md#7-evidence-and-reporting-standards)
-for all generated data outside Git. Publish only checked, redacted derivatives after approval.
+Keep the journal and raw responses private. Before committing any result manifest or reporting
+completion, follow the [evidence and backup
+rules](../AGENTS.md#7-evidence-and-reporting-standards) for all generated data outside Git.
+Publish only checked, redacted derivatives after approval.

@@ -51,7 +51,9 @@ request card.
 seeds. An [instruction-only lookup](artifacts/grounding-lookup-baseline-v1.md) learned the
 answers from the other seeds and scored 100/100 on coordinates and 100/100 on marks without
 seeing a screenshot. A perfect score here cannot establish that a policy used the image.
-The lookup tells us what the dataset permits. It does not tell us how the model answered.
+The lookup does not show that the model memorized answers. A separate
+[offline control](docs/grounding-layout-control.md) varies the layout and shuffles mark IDs
+to test how well the same lookup works on unseen layouts.
 
 In a separate run, Claude Haiku 4.5 scored 100/100 with raw coordinates on the same screenshots.
 The recorded raw prompts matched across runs. The CLI harness and parser differed.

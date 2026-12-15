@@ -94,9 +94,13 @@ approval.
    commit and regression result, and review is rerun on the new head. The PR #87 and PR #155 threads
    above show this loop. Reviewer labels come from the record; Claude, CodeRabbit, and orchestrator
    or independent review are not interchangeable.
-5. **Squash-style integration for current pull requests.** The base branch receives one change per
-   PR. The history evidence keeps both the older multi-parent merges and the newer single-parent
-   pattern rather than rewriting the past.
+5. **Use the PR title as the squash commit title.** Name the behavior that changed, the defect
+   fixed, or the question the evidence answers. For example, use “Verify that rollback keeps the
+   active deployment when the target exhausts its attempts”. Put sprint labels, drill dates and
+   revision identifiers in the body alongside the evidence links. Keep decision records and
+   reproducible evidence in the repository. Leave intermediate progress updates on the PR.
+   At merge time, choose **Squash and merge** and check the generated title. This is a review
+   convention. Repository settings still allow other merge methods. Preserve existing history.
 6. **Process numbers are generated at a frozen revision.** The generator resolves the end ref
    before either query, applies an inclusive time window, fails if the GitHub query hits its record
    limit, and stores the query strings. Its parser and aggregation are tested offline in

@@ -86,14 +86,16 @@ def test_every_frozen_box_and_mark_uses_the_right_parser(exp):
         assert not r.score(json.dumps({"x": x1, "y": y1}))["correct"]
 
 
-def test_version_3_sends_the_same_requests_as_both_earlier_plans(exp):
+def test_version_4_sends_the_same_requests_as_every_earlier_plan(exp):
     new = json.loads(json.dumps(exp.plan))
     assert [entry["version"] for entry in new["supersedes"]] == [
         "grounding-randomized-v1",
         "grounding-randomized-v2",
+        "grounding-randomized-v3",
     ]
-    expected = {"version", "supersedes", "source_sha256", "lost_calls"}
-    for entry, extra in zip(new["supersedes"], ({"envelope"}, set()), strict=True):
+    expected = {"version", "supersedes", "source_sha256", "cut_off_responses"}
+    added = ({"envelope", "lost_calls"}, {"lost_calls"}, set())
+    for entry, extra in zip(new["supersedes"], added, strict=True):
         path = prep.ROOT / "artifacts" / entry["version"] / "plan.json"
         old = json.loads(path.read_bytes())
         assert prep.digest(canonical_json_bytes(old)) == entry["plan_sha256"]
@@ -857,6 +859,7 @@ def test_report_keeps_lost_calls_and_bounds_their_effect(db, exp):
         "total": 12,
         "invalid": 0,
         "lost": 1,
+        "truncated": 0,
         "single_fence": 0,
     }
     paired = gpt["paired"]["marked_xy_minus_raw_xy"]
@@ -905,3 +908,162 @@ def test_commands_stop_resolve_and_continue(exp, tmp_path, monkeypatch, capsys):
     result = command("execute")
     assert (result["completed_total"], result["lost_total"]) == (72, 1)
     assert len(sent) == len(set(sent)) == 72
+
+
+def cut_off_stream(*turns, gave_up=False):
+    """Event structure recorded from two live streams with a low output limit, without text."""
+    ids = iter(range(1000))
+
+    def event(kind, **fields):
+        return {"type": kind, "session_id": "s", "uuid": str(next(ids)), **fields}
+
+    def thinking_tokens(total, delta):
+        return event(
+            "system",
+            subtype="thinking_tokens",
+            estimated_tokens=total,
+            estimated_tokens_delta=delta,
+        )
+
+    events = [event("system", subtype="init", tools=[], mcp_servers=[], model=routes.HAIKU)]
+    for number, text in enumerate(turns):
+        if number:
+            ask = {"type": "text", "text": routes.CONTINUE + ". Resume directly."}
+            message = {"role": "user", "content": [ask]}
+            events.append(event("user", isSynthetic=True, message=message))
+        # The token estimate restarts on every turn.
+        events += [thinking_tokens(50, 50), thinking_tokens(90, 40)]
+        blocks = [{"type": "thinking", "thinking": ""}]
+        blocks += [{"type": "text", "text": text}] if text is not None else []
+        events += [
+            event(
+                "assistant",
+                request_id=f"r{number}",
+                message={"id": f"m{number}", "model": routes.HAIKU, "content": [block]},
+            )
+            for block in blocks
+        ]
+    final = turns[-1] or ""
+    if gave_up:
+        final = "API Error"
+        message = {"model": "<synthetic>", "content": [{"type": "text", "text": final}]}
+        events.append(event("assistant", error="max_output_tokens", message=message))
+    events.append(
+        event(
+            "result",
+            subtype="success",
+            is_error=gave_up,
+            num_turns=len(turns),
+            result=final,
+            modelUsage={routes.HAIKU: {}},
+            usage={"input_tokens": 1623, "output_tokens": 552},
+            total_cost_usd=0.008,
+        )
+    )
+    return events
+
+
+def read_stream(events, code=0):
+    return routes.cli_reply("\n".join(map(json.dumps, events)), code)
+
+
+ANSWER = '{"x": 5, "y": 5}'
+
+
+@pytest.mark.parametrize(
+    ("turns", "gave_up", "first"),
+    [
+        ((None, ANSWER), False, ""),
+        ((None, ANSWER, ANSWER), False, ""),
+        (("```json\n{", ANSWER), False, "```json\n{"),
+        ((None, None, None, None), True, ""),
+        (("partial", None, None, None), True, "partial"),
+    ],
+)
+def test_cut_off_claude_response_keeps_only_its_first_turn(turns, gave_up, first):
+    reply = read_stream(cut_off_stream(*turns, gave_up=gave_up), int(gave_up))
+    assert reply.truncated and reply.text == first
+    assert reply.cost == 0 and reply.resolved_model == routes.HAIKU
+    assert reply.usage["output_tokens"] == 552
+
+
+def test_uncut_claude_response_is_not_marked(exp):
+    reply = read_stream(cut_off_stream(ANSWER)[:1] + cut_off_stream(ANSWER)[4:])
+    assert reply.text == ANSWER and not reply.truncated
+
+
+def _change(events, kind, **fields):
+    for e in events:
+        if e["type"] == kind:
+            e.update(fields)
+            return
+
+
+@pytest.mark.parametrize(
+    "edit",
+    [
+        lambda e: _change(e, "user", isSynthetic=False),
+        lambda e: _change(e, "user", message={"content": [{"type": "text", "text": "Go on"}]}),
+        lambda e: _change(
+            e, "user", message={"content": [{"type": "tool_result", "text": routes.CONTINUE}]}
+        ),
+        lambda e: _change(e, "system", tools=["Bash"]),
+        lambda e: _change(e, "system", mcp_servers=[{"name": "x"}]),
+        lambda e: _change(e, "assistant", parent_tool_use_id="t"),
+        lambda e: _change(e, "assistant", session_id="other"),
+        lambda e: _change(
+            e,
+            "assistant",
+            message={"model": "other", "content": [{"type": "thinking", "thinking": ""}]},
+        ),
+        lambda e: _change(
+            e, "assistant", message={"model": routes.HAIKU, "content": [{"type": "tool_use"}]}
+        ),
+        lambda e: _change(e, "result", num_turns=3),
+        lambda e: _change(e, "result", is_error=True),
+        lambda e: _change(e, "result", modelUsage={routes.HAIKU: {}, "other": {}}),
+        lambda e: _change(e, "result", usage=None),
+        lambda e: e.insert(1, dict(e[0], uuid="extra")),
+    ],
+)
+def test_changed_cut_off_stream_stays_unverified(edit):
+    events = cut_off_stream(None, ANSWER)
+    assert read_stream(events).truncated
+    edit(events)
+    with pytest.raises((routes.Unverified, KeyError)):
+        read_stream(events)
+
+
+def test_cut_off_stream_must_match_its_exit_code_and_avoid_overage():
+    with pytest.raises(routes.Unverified):
+        read_stream(cut_off_stream(None, ANSWER), 1)
+    with pytest.raises(routes.Unverified):
+        read_stream(cut_off_stream(None, None, gave_up=True), 0)
+    events = cut_off_stream(None, ANSWER)
+    info = {"status": "allowed", "isUsingOverage": True}
+    events.insert(2, dict(events[0], type="rate_limit_event", rate_limit_info=info, uuid="x"))
+    with pytest.raises(routes.Unverified, match="overage"):
+        read_stream(events)
+
+
+def test_both_models_record_and_report_cut_off_responses(db, exp):
+    from scripts import report_randomized_grounding as reporting
+
+    body = {
+        "model": routes.GPT,
+        "provider": "OpenAI",
+        "usage": {"cost": 0.001},
+        "choices": [{"finish_reason": "length", "message": {"content": None}}],
+    }
+    gpt = routes.router_reply(body)
+    haiku = read_stream(cut_off_stream(None, ANSWER))
+    assert gpt.truncated and gpt.text == haiku.text == ""
+
+    def send(model, prompt, png):
+        return gpt if model == routes.GPT else haiku
+
+    run.run_phase(exp, db, "pilot", approved(exp), lambda: send)
+    report = reporting.report(exp, db, "pilot")
+    for model in routes.MODELS:
+        for counts in report["models"][model]["scores"].values():
+            assert (counts["truncated"], counts["invalid"], counts["correct"]) == (12, 12, 0)

@@ -353,6 +353,7 @@ def run_phase(
                     "resolved_model": reply.resolved_model,
                     "usage": reply.usage,
                     "raw_response": reply.text,
+                    "truncated": reply.truncated,
                     "charged_usd": str(reply.cost),
                     "subscription_equivalent_usd": str(reply.informational_usd)
                     if reply.informational_usd is not None

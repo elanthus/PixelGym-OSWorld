@@ -24,10 +24,11 @@ from pixelgym.serialization import canonical_json_bytes
 from scripts import grounding_layout_control as control
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "grounding-randomized-v3"
+VERSION = "grounding-randomized-v4"
 DIRECTORY = ROOT / "artifacts" / VERSION
 # Every version sends the same requests in the same order. Version 2 changed scoring and failure
-# logging. Version 3 adds lost-call recovery. Frames and schedule seed come from version 1.
+# logging. Version 3 added lost-call recovery. Version 4 scores cut-off Haiku responses. Frames
+# and the schedule seed come from version 1.
 PRIOR_VERSION = "grounding-randomized-v1"
 PRIOR = ROOT / "artifacts" / PRIOR_VERSION
 FRAMES = PRIOR / "frames"
@@ -61,6 +62,20 @@ SUPERSEDES: tuple[dict[str, Any], ...] = (
         "unresolved_reserve_usd": "0",
         "journal_sha256": "d2f14b12bdd27cf19ee0bcf678cf005dae92628409bfd48b1e73d8fb07be0890",
         "private_backup_prefix": "grounding-randomized-v2/pilot-20261215",
+    },
+    {
+        "version": "grounding-randomized-v3",
+        "reason": "a Haiku response that reached the output limit stopped the run",
+        "plan_sha256": "9fccc133799f12434922ae9c59a27c18afecefffde78cb68b9bde7c25262b27d",
+        "source_revision": "abb121ed7029c8b735adcfa4f7696da6f285ee99",
+        "pilot_status": "stopped at an unresolved attempt",
+        "completed_calls": 61,
+        "unresolved_calls": 1,
+        "unsent_calls": 10,
+        "charged_usd": "0.0292695",
+        "unresolved_reserve_usd": "0",
+        "journal_sha256": "63edf979a39085dc98ee659458a7cb127fe8f3941cb4dbc6ab2eb174d3e4b008",
+        "private_backup_prefix": "grounding-randomized-v3/pilot-stopped-at-62-20261215",
     },
 )
 # Rules for recording an unresolved call as lost. A lost call is never sent again.
@@ -265,6 +280,10 @@ def build(frames: Path = FRAMES) -> Experiment:
         "maximum_reserved_usd": str(maximum),
         "quota_retry": "same unfinished Claude request at next 03:05 America/Los_Angeles",
         "pre_send_backoff_seconds": list(routes.BACKOFF),
+        "cut_off_responses": {
+            "score": "first response only, for both models",
+            "claude_continuation_prefix": routes.CONTINUE,
+        },
         "lost_calls": {
             "allowance_categories": routes.LOSABLE.pattern,
             "same_model_in_a_row_stops": LOST_IN_A_ROW,

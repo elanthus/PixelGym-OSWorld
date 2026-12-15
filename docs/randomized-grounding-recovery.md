@@ -1,7 +1,7 @@
 # Recovering from an unresolved call in the randomized grounding run
 
-- **Status:** approved by the owner and implemented in version 3, 2026-12-15. No version 3 call is
-  approved.
+- **Status:** approved by the owner and implemented in version 3, 2026-12-15. Version 4 keeps these
+  rules and adds handling for cut-off responses. No version 4 call is approved.
 - **Applies to:** the runner in [Randomized grounding experiment](randomized-grounding.md).
 
 ## Decision

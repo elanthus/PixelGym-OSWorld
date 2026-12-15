@@ -1,7 +1,7 @@
 # Randomized grounding experiment
 
-**Version 3 prepared, awaiting approval.** The
-[version 3 plan](../artifacts/grounding-randomized-v3/plan.json) authorizes zero calls. The 60
+**Version 4 prepared, awaiting approval.** The
+[version 4 plan](../artifacts/grounding-randomized-v4/plan.json) authorizes zero calls. The 60
 [screenshots](../artifacts/grounding-randomized-v1/frames/) are frozen inputs shared by every
 version. No provider results exist in this package.
 
@@ -9,13 +9,14 @@ version. No provider results exist in this package.
 
 Every version sends the same 1,800 requests in the same order. Each needs its own pilot and
 approvals. Responses from earlier pilots are excluded from later results. Their call counts,
-charges and source revisions are in the `supersedes` entry of the version 3 plan.
+charges and source revisions are in the `supersedes` entry of the version 4 plan.
 
 | Version | Change | Pilot |
 | --- | --- | --- |
 | [1](../artifacts/grounding-randomized-v1/plan.json) | First freeze | Stopped 2026-12-15 with 65 of 72 calls complete and one unresolved |
 | [2](../artifacts/grounding-randomized-v2/plan.json) | Code fences and failure categories | Completed 2026-12-15 with 72 of 72 calls |
-| [3](../artifacts/grounding-randomized-v3/plan.json) | Recovery from lost calls | Not approved |
+| [3](../artifacts/grounding-randomized-v3/plan.json) | Recovery from lost calls | Stopped 2026-12-15 with 61 of 72 calls complete and one unresolved |
+| [4](../artifacts/grounding-randomized-v4/plan.json) | Cut-off responses | Not approved |
 
 An earlier plan can be verified only at its own source revision.
 
@@ -31,6 +32,17 @@ An earlier plan can be verified only at its own source revision.
 - **Lost calls.** An unresolved call can be recorded as lost, within an approved limit or by an
   individual owner decision, so the run can continue. It is never sent again. The
   [recovery design](randomized-grounding-recovery.md) gives the rules and reasons.
+- **Cut-off responses.** Only the first response counts when a model reaches the 512-token output
+  limit. OpenRouter returns a cut-off GPT response once. Claude Code instead adds its own message
+  and asks Haiku again, up to three times, despite `--max-turns 1`. Version 3 could not verify
+  such a stream and stopped. Version 4 keeps the first turn, discards the later ones and checks
+  the model, tools and session of every turn. A cut-off response is usually invalid, because the
+  limit tends to fall before the answer is complete. Records and reports mark cut-off responses
+  for both models. For Haiku, the recorded token usage includes the discarded turns.
+
+  Three owner-approved diagnostic calls on 2026-12-15 used output limits of 64, 200 and 200 tokens
+  and reproduced this behavior. They stored event structure without response text. The version 3
+  stop is consistent with it, but that response was not stored, so its cause is not proven.
 
 ## Question and comparison
 
@@ -87,7 +99,7 @@ PNG and the question reach the model. The host keeps the answer, file paths and 
 ## Spending and provider identity
 
 The **$10 cumulative ceiling** covers incremental inference charges across both phases and the
-$0.06801 charged in the two earlier pilots, plus one cent held for the unresolved version 1 call.
+$0.0972795 charged in the three earlier pilots, plus one cent held for the unresolved version 1 call.
 There is no automatic provider substitution. The following checks precede live use.
 
 - **Haiku 4.5** uses Claude Code 2.1.311 with Max sign-in, no tools, one turn, no session
@@ -109,11 +121,11 @@ There is no automatic provider substitution. The following checks precede live u
   each send. Across all 900 GPT requests that allowance totals $9. A reported charge
   above one cent, unknown cost or unexpected route stops the run for reconciliation.
   The key limit is the provider-side backstop. No credits are purchased by these scripts.
-  The owner waived this limit for the version 1 pilot only. Version 3 requires it.
+  The owner waived this limit for the version 1 pilot only. Version 4 requires it.
 
 ## Owner gates and recovery
 
-Keep one checkout and one private directory, `.cache/grounding-randomized-v3/`, throughout. Keep
+Keep one checkout and one private directory, `.cache/grounding-randomized-v4/`, throughout. Keep
 it out of Git, and leave the earlier directories and journals untouched. After explicit owner
 authorization only, save the completed ticket as `pilot-approval.json` there. Bind the owner's
 name, UTC timestamp, affirmative approval, overage confirmation, the approved number of zero-usage

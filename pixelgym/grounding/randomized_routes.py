@@ -59,6 +59,25 @@ COMMAND = (
     "Answer the screenshot question with only the requested JSON object.",
 )
 
+# When a response reaches the output limit, the pinned CLI adds this message and asks again, up
+# to three times, despite --max-turns 1. Checked against two live streams on 2026-12-15.
+CONTINUE = "Output token limit hit"
+# What the strict single-turn parser reports for such a stream. cut_off checks the rest itself.
+CUT_OFF_VIOLATIONS = frozenset(
+    {
+        "assistant_event_count_mismatch",
+        "assistant_result_text_mismatch",
+        "assistant_text_count_mismatch",
+        "claude_result_error",
+        "claude_turn_count_exceeded",
+        "invalid_assistant_content",
+        "invalid_extended_stream_identity",
+        "invalid_thinking_telemetry",
+        "resolved_model_count_mismatch",
+        "unauthorized_event:user",
+    }
+)
+
 
 @dataclass(frozen=True)
 class Reply:
@@ -67,6 +86,7 @@ class Reply:
     cost: Decimal
     resolved_model: str
     informational_usd: Decimal | None = None
+    truncated: bool = False
 
 
 class BeforeSend(Exception):
@@ -173,7 +193,56 @@ def router_reply(body: dict[str, Any]) -> Reply:
     if choice.get("finish_reason") not in ("stop", "length", "content_filter"):
         raise Unverified("openrouter_unconfirmed_completion")
     text = choice["message"].get("content")
-    return Reply(text if isinstance(text, str) else "", usage, cost, body["model"])
+    return Reply(
+        text if isinstance(text, str) else "",
+        usage,
+        cost,
+        body["model"],
+        truncated=choice["finish_reason"] == "length",
+    )
+
+
+def cut_off(
+    events: list[dict[str, Any]], result: dict[str, Any], code: int, parsed: Any
+) -> Reply | None:
+    """Keep only the first response when the CLI continued past the output limit.
+
+    OpenRouter returns a cut-off GPT response once, so later Claude turns would be extra
+    chances. They are discarded, but every turn must still pass the identity checks.
+    """
+    asks = [i for i, e in enumerate(events) if e["type"] == "user"]
+    if not asks:
+        return None
+    assistants = [e for e in events if e["type"] == "assistant"]
+    gave_up = [
+        e
+        for e in assistants
+        if e["message"]["model"] == "<synthetic>" and e.get("error") == "max_output_tokens"
+    ]
+    answers = [e for e in assistants if e not in gave_up]
+    first = [e for e in events[: asks[0]] if e in answers]
+    blocks = [b for e in answers for b in e["message"]["content"]]
+    messages = [events[i]["message"]["content"] for i in asks]
+    if not (
+        set(parsed.policy_violations) <= CUT_OFF_VIOLATIONS
+        and first
+        and all(events[i].get("isSynthetic") is True for i in asks)
+        and all(len(m) == 1 and m[0]["type"] == "text" for m in messages)
+        and all(m[0]["text"].startswith(CONTINUE) for m in messages)
+        and all(e["message"]["model"] == HAIKU for e in answers)
+        and all(b["type"] == "thinking" or isinstance(b.get("text"), str) for b in blocks)
+        and set(result.get("modelUsage") or {}) == {HAIKU}
+        and len({e.get("session_id") for e in events}) == 1
+        and result.get("num_turns") == len(asks) + 1
+        and code == len(gave_up)
+        and result.get("is_error") is bool(gave_up)
+        and parsed.usage is not None
+    ):
+        raise Unverified("claude_unverified_stream")
+    text = "".join(b["text"] for e in first for b in e["message"]["content"] if b["type"] == "text")
+    return Reply(
+        text, parsed.usage, Decimal(0), HAIKU, parsed.informational_cost_usd, truncated=True
+    )
 
 
 def cli_reply(stdout: str, code: int) -> Reply:
@@ -207,6 +276,8 @@ def cli_reply(stdout: str, code: int) -> Reply:
             ):
                 raise BeforeSend
     parsed = claude._parse_stream(stdout)
+    if reply := cut_off(events, result, code, parsed):
+        return reply
     if (
         code
         or parsed.policy_violations

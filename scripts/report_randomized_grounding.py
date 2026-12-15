@@ -48,6 +48,7 @@ def lost(request: prep.Request) -> dict[str, Any]:
         "condition": request.condition,
         "status": "lost",
         "envelope": "none",
+        "truncated": False,
         "correct": False,
         "charged_usd": "0",
     }
@@ -94,6 +95,7 @@ def report(exp: prep.Experiment, db: sqlite3.Connection, phase: str) -> dict[str
                 "total": len(subset),
                 "invalid": sum(r["status"] == "invalid" for r in subset),
                 "lost": sum(r["status"] == "lost" for r in subset),
+                "truncated": sum(r["truncated"] for r in subset),
                 "single_fence": sum(r["envelope"] == "single_fence" for r in subset),
             }
         paired = {}

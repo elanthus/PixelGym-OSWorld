@@ -1,9 +1,62 @@
 # Randomized grounding experiment
 
-**Version 4 prepared, awaiting approval.** The
-[version 4 plan](../artifacts/grounding-randomized-v4/plan.json) authorizes zero calls. The 60
-[screenshots](../artifacts/grounding-randomized-v1/frames/) are frozen inputs shared by every
-version. No provider results exist in this package.
+**Version 4 completed 2026-12-15.** All 1,800 planned requests are accounted for, including one
+lost call. The [results file](../artifacts/grounding-randomized-v4/results.json) holds the scores,
+and the [version 4 plan](../artifacts/grounding-randomized-v4/plan.json) froze the method before any
+version 4 call. The 60 [screenshots](../artifacts/grounding-randomized-v1/frames/) are frozen inputs
+shared by every version. Raw responses stay private.
+
+## Results
+
+Selecting a mark by its ID was the most accurate condition for GPT-5.4 mini and the least accurate
+for Haiku 4.5. Both models were more accurate at giving coordinates on the marked image than on the
+raw image.
+
+| Model | Condition | Correct | Wrong | Invalid | Lost | Cut off |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| GPT-5.4 mini | `raw_xy` | 247/300 | 53 | 0 | 0 | 0 |
+| GPT-5.4 mini | `marked_xy` | 278/300 | 22 | 0 | 0 | 0 |
+| GPT-5.4 mini | `mark_id` | 299/300 | 0 | 0 | 1 | 0 |
+| Haiku 4.5 | `raw_xy` | 274/300 | 20 | 6 | 0 | 7 |
+| Haiku 4.5 | `marked_xy` | 296/300 | 3 | 1 | 0 | 1 |
+| Haiku 4.5 | `mark_id` | 227/300 | 65 | 8 | 0 | 4 |
+
+Invalid and lost calls count as not correct. Cut-off responses are also counted in the correct or
+invalid column, according to their first response. Proposal coverage was 300/300 by construction, so
+the `mark_id` rows measure selection with complete proposals.
+
+Paired differences within each model, in percentage points with descriptive 95% intervals:
+
+| Difference | GPT-5.4 mini | Haiku 4.5 |
+| --- | ---: | ---: |
+| `marked_xy` minus `raw_xy` (primary) | +10.3 (5.3 to 14.7) | +7.3 (4.7 to 10.0) |
+| `mark_id` minus `marked_xy` (primary) | +7.0 (3.7 to 11.3) | −23.0 (−29.3 to −16.3) |
+| `mark_id` minus `raw_xy` | +17.3 (14.3 to 20.3) | −15.7 (−22.0 to −9.3) |
+
+The lost call was a GPT-5.4 mini `mark_id` request that returned HTTP 502. No outcome for it would
+change the direction of a difference.
+
+**Exploratory.** This check was chosen after seeing the results. Of Haiku 4.5's 73 `mark_id` misses,
+65 were valid answers that named the wrong mark. In 64 of those 65 cases, its separate `marked_xy`
+answer for the same target was correct. This suggests that it could find the control but often gave
+the wrong ID. It does not show why.
+
+**Limits.** The results cover one synthetic form, three layout families and one request per model,
+condition and target. The models ran through different transports and system prompts, so do not
+read a difference between them as a model effect. The pilot's 12 cases per condition did not
+show the Haiku 4.5 `mark_id` result: it scored 11/12 there.
+
+Without seeing a screenshot, the layout control's [stored
+lookup](../artifacts/grounding-layout-control-v1.json) scored 26/300 for coordinates and 19/300 for
+mark IDs.
+
+The run charged $0.89213325 through OpenRouter, pilot included, and recorded no incremental charge
+for Haiku 4.5. The results file lists every case that was not correct or was cut off. This command
+recomputes the counts and intervals above from those lists, without the private journal:
+
+```bash
+.venv/bin/python -m scripts.record_randomized_grounding_results
+```
 
 ## Versions
 
@@ -16,7 +69,7 @@ charges and source revisions are in the `supersedes` entry of the version 4 plan
 | [1](../artifacts/grounding-randomized-v1/plan.json) | First freeze | Stopped 2026-12-15 with 65 of 72 calls complete and one unresolved |
 | [2](../artifacts/grounding-randomized-v2/plan.json) | Code fences and failure categories | Completed 2026-12-15 with 72 of 72 calls |
 | [3](../artifacts/grounding-randomized-v3/plan.json) | Recovery from lost calls | Stopped 2026-12-15 with 61 of 72 calls complete and one unresolved |
-| [4](../artifacts/grounding-randomized-v4/plan.json) | Cut-off responses | Not approved |
+| [4](../artifacts/grounding-randomized-v4/plan.json) | Cut-off responses | Completed 2026-12-15 with 72 of 72 calls |
 
 An earlier plan can be verified only at its own source revision.
 

@@ -1,7 +1,8 @@
 # Recovering from an unresolved call in the randomized grounding run
 
 - **Status:** approved by the owner and implemented in version 3, 2026-12-15. Version 4 keeps these
-  rules and adds handling for cut-off responses. No version 4 call is approved.
+  rules and adds handling for cut-off responses. Its full run recorded one lost call under the
+  approved limit of 20 and needed no owner decision.
 - **Applies to:** the runner in [Randomized grounding experiment](randomized-grounding.md).
 
 ## Decision

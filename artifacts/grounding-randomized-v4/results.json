@@ -1,0 +1,473 @@
+{
+  "version": "grounding-randomized-v4",
+  "plan_sha256": "1876b1b6b24dc795329d2d630f9f84ed14ebed554fe896f83b61e192783c4bca",
+  "run_revision": "700ad6b892aff6cd114faf7c8631ad2cab066859",
+  "phases": {
+    "pilot": {
+      "approved_utc": "2026-12-15T20:24:58.479620+00:00",
+      "allocation": {
+        "calls": 72,
+        "by_model": {
+          "openai/gpt-5.4-mini": 36,
+          "claude-haiku-4-5-20251001": 36
+        }
+      },
+      "max_lost_calls": 0,
+      "max_quota_rejections_to_retry": 2
+    },
+    "full": {
+      "approved_utc": "2026-12-15T20:42:21.115092+00:00",
+      "allocation": {
+        "calls": 1728,
+        "by_model": {
+          "openai/gpt-5.4-mini": 864,
+          "claude-haiku-4-5-20251001": 864
+        }
+      },
+      "max_lost_calls": 20,
+      "max_quota_rejections_to_retry": 2
+    }
+  },
+  "first_request_utc": "2026-12-15T20:24:59.844487+00:00",
+  "last_request_utc": "2026-12-15T22:56:54.819465+00:00",
+  "charged_usd": "0.89213325",
+  "held_usd": "0.01",
+  "lost_by_failure": {
+    "openrouter_http_502": 1
+  },
+  "proposal_coverage": {
+    "covered": 300,
+    "total": 300
+  },
+  "operations": {
+    "openai/gpt-5.4-mini": {
+      "responses": 899,
+      "resolved_models": {
+        "openai/gpt-5.4-mini": 899
+      },
+      "charged_usd": "0.89213325",
+      "subscription_equivalent_usd": "0",
+      "median_elapsed_ms": 3509
+    },
+    "claude-haiku-4-5-20251001": {
+      "responses": 900,
+      "resolved_models": {
+        "claude-haiku-4-5-20251001": 900
+      },
+      "charged_usd": "0",
+      "subscription_equivalent_usd": "2.7137080000000000034",
+      "median_elapsed_ms": 5772
+    }
+  },
+  "models": {
+    "openai/gpt-5.4-mini": {
+      "scores": {
+        "raw_xy": {
+          "correct": 247,
+          "total": 300,
+          "wrong": 53,
+          "invalid": 0,
+          "lost": 0,
+          "cut_off": 0
+        },
+        "marked_xy": {
+          "correct": 278,
+          "total": 300,
+          "wrong": 22,
+          "invalid": 0,
+          "lost": 0,
+          "cut_off": 0
+        },
+        "mark_id": {
+          "correct": 299,
+          "total": 300,
+          "wrong": 0,
+          "invalid": 0,
+          "lost": 1,
+          "cut_off": 0
+        }
+      },
+      "paired": {
+        "marked_xy_minus_raw_xy": {
+          "percentage_points": 10.333,
+          "wins": 45,
+          "losses": 14,
+          "seed_clustered_95_percent_interval": [
+            5.333,
+            14.667
+          ],
+          "range_over_lost_calls": [
+            10.333,
+            10.333
+          ]
+        },
+        "mark_id_minus_marked_xy": {
+          "percentage_points": 7.0,
+          "wins": 22,
+          "losses": 1,
+          "seed_clustered_95_percent_interval": [
+            3.667,
+            11.333
+          ],
+          "range_over_lost_calls": [
+            7.0,
+            7.333
+          ]
+        },
+        "mark_id_minus_raw_xy": {
+          "percentage_points": 17.333,
+          "wins": 53,
+          "losses": 1,
+          "seed_clustered_95_percent_interval": [
+            14.333,
+            20.333
+          ],
+          "range_over_lost_calls": [
+            17.333,
+            17.667
+          ]
+        }
+      },
+      "exploratory_wrong_mark_ids": {
+        "valid_but_wrong": 0,
+        "same_case_correct_in_marked_xy": 0
+      }
+    },
+    "claude-haiku-4-5-20251001": {
+      "scores": {
+        "raw_xy": {
+          "correct": 274,
+          "total": 300,
+          "wrong": 20,
+          "invalid": 6,
+          "lost": 0,
+          "cut_off": 7
+        },
+        "marked_xy": {
+          "correct": 296,
+          "total": 300,
+          "wrong": 3,
+          "invalid": 1,
+          "lost": 0,
+          "cut_off": 1
+        },
+        "mark_id": {
+          "correct": 227,
+          "total": 300,
+          "wrong": 65,
+          "invalid": 8,
+          "lost": 0,
+          "cut_off": 4
+        }
+      },
+      "paired": {
+        "marked_xy_minus_raw_xy": {
+          "percentage_points": 7.333,
+          "wins": 26,
+          "losses": 4,
+          "seed_clustered_95_percent_interval": [
+            4.667,
+            10.0
+          ],
+          "range_over_lost_calls": [
+            7.333,
+            7.333
+          ]
+        },
+        "mark_id_minus_marked_xy": {
+          "percentage_points": -23.0,
+          "wins": 3,
+          "losses": 72,
+          "seed_clustered_95_percent_interval": [
+            -29.333,
+            -16.333
+          ],
+          "range_over_lost_calls": [
+            -23.0,
+            -23.0
+          ]
+        },
+        "mark_id_minus_raw_xy": {
+          "percentage_points": -15.667,
+          "wins": 17,
+          "losses": 64,
+          "seed_clustered_95_percent_interval": [
+            -22.0,
+            -9.333
+          ],
+          "range_over_lost_calls": [
+            -15.667,
+            -15.667
+          ]
+        }
+      },
+      "exploratory_wrong_mark_ids": {
+        "valid_but_wrong": 65,
+        "same_case_correct_in_marked_xy": 64
+      }
+    }
+  },
+  "not_correct_or_cut_off_cases": {
+    "openai/gpt-5.4-mini": {
+      "raw_xy": {
+        "wrong": [
+          "103-partially_completed-tax_id",
+          "106-initial-payment_terms_net_15",
+          "101-initial-contact_email",
+          "107-partially_completed-payment_terms_net_30",
+          "102-partially_completed-contact_phone",
+          "101-initial-tax_id",
+          "100-partially_completed-contact_email",
+          "110-initial-contact_phone",
+          "101-initial-payment_terms_net_45",
+          "107-partially_completed-payment_terms_net_15",
+          "111-initial-payment_terms_net_30",
+          "104-partially_completed-payment_terms_net_45",
+          "109-partially_completed-payment_terms_net_15",
+          "108-initial-tax_id",
+          "105-initial-payment_terms_net_15",
+          "103-initial-contact_phone",
+          "111-initial-contact_email",
+          "104-initial-payment_terms_net_45",
+          "102-initial-company_name",
+          "106-partially_completed-payment_terms_net_15",
+          "100-initial-contact_email",
+          "102-partially_completed-company_name",
+          "111-partially_completed-payment_terms_net_15",
+          "109-initial-payment_terms_net_30",
+          "100-initial-contact_phone",
+          "106-initial-payment_terms_net_45",
+          "108-initial-payment_terms_net_45",
+          "102-initial-payment_terms_net_30",
+          "100-partially_completed-company_name",
+          "103-initial-tax_id",
+          "107-initial-payment_terms_net_15",
+          "104-initial-contact_email",
+          "112-initial-payment_terms_net_15",
+          "100-initial-expedited_onboarding",
+          "109-initial-contact_phone",
+          "103-initial-payment_terms_net_30",
+          "102-initial-payment_terms_net_15",
+          "113-partially_completed-payment_terms_net_30",
+          "102-partially_completed-payment_terms_net_30",
+          "100-partially_completed-payment_terms_net_45",
+          "108-initial-contact_email",
+          "101-partially_completed-payment_terms_net_45",
+          "102-initial-tax_id",
+          "104-partially_completed-contact_email",
+          "114-initial-payment_terms_net_45",
+          "100-partially_completed-payment_terms_net_30",
+          "112-initial-contact_email",
+          "103-partially_completed-company_name",
+          "111-partially_completed-payment_terms_net_30",
+          "110-partially_completed-contact_email",
+          "110-initial-company_name",
+          "112-initial-contact_phone",
+          "108-initial-contact_phone"
+        ],
+        "invalid": [],
+        "lost": [],
+        "cut_off": []
+      },
+      "marked_xy": {
+        "wrong": [
+          "106-initial-payment_terms_net_15",
+          "107-partially_completed-payment_terms_net_30",
+          "108-partially_completed-contact_email",
+          "106-partially_completed-payment_terms_net_15",
+          "103-initial-payment_terms_net_15",
+          "109-initial-payment_terms_net_30",
+          "105-initial-payment_terms_net_45",
+          "106-initial-payment_terms_net_45",
+          "106-initial-submit",
+          "106-initial-tax_id",
+          "102-partially_completed-payment_terms_net_15",
+          "108-initial-contact_email",
+          "106-partially_completed-payment_terms_net_45",
+          "106-partially_completed-tax_id",
+          "100-partially_completed-payment_terms_net_30",
+          "112-initial-tax_id",
+          "101-partially_completed-payment_terms_net_30",
+          "100-partially_completed-country",
+          "101-initial-payment_terms_net_30",
+          "103-partially_completed-company_name",
+          "113-initial-company_name",
+          "101-partially_completed-contact_phone"
+        ],
+        "invalid": [],
+        "lost": [],
+        "cut_off": []
+      },
+      "mark_id": {
+        "wrong": [],
+        "invalid": [],
+        "lost": [
+          "109-initial-company_name"
+        ],
+        "cut_off": []
+      }
+    },
+    "claude-haiku-4-5-20251001": {
+      "raw_xy": {
+        "wrong": [
+          "102-partially_completed-contact_phone",
+          "112-partially_completed-company_name",
+          "100-partially_completed-contact_email",
+          "104-partially_completed-company_name",
+          "102-partially_completed-contact_email",
+          "104-initial-tax_id",
+          "103-initial-payment_terms_net_15",
+          "113-partially_completed-company_name",
+          "100-partially_completed-company_name",
+          "103-initial-tax_id",
+          "114-partially_completed-company_name",
+          "108-partially_completed-company_name",
+          "102-initial-tax_id",
+          "104-partially_completed-contact_email",
+          "102-initial-contact_phone",
+          "106-partially_completed-company_name",
+          "101-partially_completed-company_name",
+          "103-partially_completed-company_name",
+          "110-partially_completed-company_name",
+          "103-partially_completed-payment_terms_net_15"
+        ],
+        "invalid": [
+          "109-partially_completed-tax_id",
+          "113-partially_completed-tax_id",
+          "106-partially_completed-tax_id",
+          "106-initial-contact_phone",
+          "110-initial-company_name",
+          "111-partially_completed-contact_email"
+        ],
+        "lost": [],
+        "cut_off": [
+          "109-partially_completed-tax_id",
+          "102-initial-company_name",
+          "113-partially_completed-tax_id",
+          "106-partially_completed-tax_id",
+          "106-initial-contact_phone",
+          "110-initial-company_name",
+          "111-partially_completed-contact_email"
+        ]
+      },
+      "marked_xy": {
+        "wrong": [
+          "103-partially_completed-payment_terms_net_45",
+          "101-partially_completed-payment_terms_net_15",
+          "102-initial-payment_terms_net_45"
+        ],
+        "invalid": [
+          "111-partially_completed-company_name"
+        ],
+        "lost": [],
+        "cut_off": [
+          "111-partially_completed-company_name"
+        ]
+      },
+      "mark_id": {
+        "wrong": [
+          "113-partially_completed-contact_email",
+          "113-initial-contact_email",
+          "100-partially_completed-contact_email",
+          "108-initial-submit",
+          "111-initial-payment_terms_net_30",
+          "102-initial-contact_email",
+          "110-partially_completed-expedited_onboarding",
+          "108-initial-country",
+          "106-initial-country",
+          "102-partially_completed-contact_email",
+          "104-initial-country",
+          "104-initial-tax_id",
+          "107-initial-company_name",
+          "103-initial-contact_phone",
+          "100-partially_completed-expedited_onboarding",
+          "108-initial-expedited_onboarding",
+          "114-initial-expedited_onboarding",
+          "104-initial-payment_terms_net_45",
+          "104-initial-company_name",
+          "106-partially_completed-contact_phone",
+          "100-initial-contact_email",
+          "113-partially_completed-payment_terms_net_15",
+          "114-initial-contact_phone",
+          "100-initial-payment_terms_net_15",
+          "109-partially_completed-contact_email",
+          "100-partially_completed-tax_id",
+          "111-partially_completed-contact_phone",
+          "112-partially_completed-contact_phone",
+          "104-partially_completed-payment_terms_net_30",
+          "104-partially_completed-payment_terms_net_15",
+          "103-initial-country",
+          "100-initial-payment_terms_net_45",
+          "105-initial-contact_email",
+          "105-partially_completed-contact_email",
+          "109-initial-tax_id",
+          "107-partially_completed-submit",
+          "107-partially_completed-expedited_onboarding",
+          "100-initial-expedited_onboarding",
+          "100-partially_completed-payment_terms_net_15",
+          "110-partially_completed-country",
+          "109-initial-contact_phone",
+          "111-initial-expedited_onboarding",
+          "104-initial-payment_terms_net_15",
+          "102-initial-payment_terms_net_15",
+          "112-initial-country",
+          "113-partially_completed-payment_terms_net_30",
+          "105-partially_completed-submit",
+          "107-initial-contact_email",
+          "102-initial-payment_terms_net_45",
+          "111-partially_completed-country",
+          "100-initial-payment_terms_net_30",
+          "102-initial-tax_id",
+          "105-partially_completed-tax_id",
+          "102-initial-contact_phone",
+          "109-partially_completed-company_name",
+          "112-initial-contact_email",
+          "101-partially_completed-company_name",
+          "100-partially_completed-country",
+          "106-initial-contact_phone",
+          "110-partially_completed-contact_email",
+          "112-initial-contact_phone",
+          "112-initial-submit",
+          "102-partially_completed-payment_terms_net_45",
+          "104-initial-submit",
+          "107-partially_completed-contact_email"
+        ],
+        "invalid": [
+          "110-initial-contact_phone",
+          "103-initial-expedited_onboarding",
+          "102-partially_completed-company_name",
+          "104-partially_completed-submit",
+          "105-initial-payment_terms_net_45",
+          "100-partially_completed-company_name",
+          "102-partially_completed-payment_terms_net_30",
+          "110-partially_completed-company_name"
+        ],
+        "lost": [],
+        "cut_off": [
+          "110-initial-contact_phone",
+          "102-partially_completed-company_name",
+          "100-partially_completed-company_name",
+          "102-partially_completed-payment_terms_net_30"
+        ]
+      }
+    }
+  },
+  "private_evidence": {
+    "contains": "raw responses, kept out of Git",
+    "backup_prefix": "grounding-randomized-v4/full-20261215",
+    "files": {
+      "attempts.sqlite": {
+        "bytes": 1855488,
+        "sha256": "1cb1742b539d87761fe29a050c1270bfd93eb545a319a92c2c76cfd90a6bf5ba"
+      },
+      "full-report.json": {
+        "bytes": 4273,
+        "sha256": "43a8a961014e1fee9d676278be5e07d9e77163bf9392a9b72d266f6abddfb521"
+      },
+      "pilot-report.json": {
+        "bytes": 3911,
+        "sha256": "cfa5f22856433a54ac38e175f7851572bb874f7642014ad3e6e2b4730beb9123"
+      }
+    }
+  }
+}

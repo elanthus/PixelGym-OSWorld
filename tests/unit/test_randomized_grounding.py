@@ -17,6 +17,7 @@ from pixelgym.grounding import randomized_routes as routes
 from pixelgym.grounding.schema import TARGET_SPECS
 from pixelgym.serialization import canonical_json_bytes
 from scripts import prepare_randomized_grounding as prep
+from scripts import record_randomized_grounding_results as recorded
 from scripts import run_randomized_grounding as run
 
 
@@ -1067,3 +1068,54 @@ def test_both_models_record_and_report_cut_off_responses(db, exp):
     for model in routes.MODELS:
         for counts in report["models"][model]["scores"].values():
             assert (counts["truncated"], counts["invalid"], counts["correct"]) == (12, 12, 0)
+
+
+def test_recorded_results_follow_from_their_own_case_lists():
+    results = recorded.verify()
+    for model in results["models"].values():
+        assert all(
+            score["correct"] + sum(score[kind] for kind in recorded.MISSES) == score["total"] == 300
+            for score in model["scores"].values()
+        )
+
+
+@pytest.mark.parametrize(
+    "edit",
+    [
+        lambda r: r["models"][routes.HAIKU]["scores"]["mark_id"].update(correct=228),
+        lambda r: r["models"][routes.GPT]["paired"]["mark_id_minus_raw_xy"].update(losses=0),
+        lambda r: r["not_correct_or_cut_off_cases"][routes.HAIKU]["raw_xy"]["wrong"].pop(),
+        lambda r: r["not_correct_or_cut_off_cases"][routes.GPT]["mark_id"]["lost"].append("x"),
+        lambda r: r["not_correct_or_cut_off_cases"][routes.GPT]["raw_xy"]["invalid"].append(
+            r["not_correct_or_cut_off_cases"][routes.GPT]["raw_xy"]["wrong"][0]
+        ),
+        lambda r: r.update(plan_sha256="0" * 64),
+    ],
+)
+def test_altered_results_are_rejected(tmp_path, edit):
+    results = json.loads(recorded.RESULTS.read_text())
+    edit(results)
+    path = tmp_path / "results.json"
+    path.write_text(json.dumps(results))
+    with pytest.raises(ValueError):
+        recorded.verify(path)
+
+
+def test_case_lists_match_the_journal(db, exp):
+    def send(model, prompt, png):
+        text = "bad output" if model == routes.GPT else '{"mark_id": 1}'
+        return routes.Reply(text, {}, Decimal(0), model, truncated=model == routes.GPT)
+
+    run.run_phase(exp, db, "pilot", approved(exp), lambda: send)
+    listed = recorded.exceptions(exp, db)
+    gpt, haiku = listed[routes.GPT]["mark_id"], listed[routes.HAIKU]["mark_id"]
+    assert len(gpt["invalid"]) == len(gpt["cut_off"]) == 12 and not gpt["wrong"]
+    expected = [
+        r.case
+        for r in exp.requests[: prep.PILOT]
+        if r.model == routes.HAIKU
+        and r.condition == "mark_id"
+        and not r.score('{"mark_id": 1}')["correct"]
+    ]
+    assert haiku["wrong"] == expected and not haiku["invalid"]
+    assert len(listed[routes.HAIKU]["raw_xy"]["invalid"]) == 12

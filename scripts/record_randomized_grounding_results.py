@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from pixelgym.grounding.randomized_routes import MODELS
+from pixelgym.serialization import canonical_json_bytes
 from scripts import prepare_randomized_grounding as prep
 from scripts import report_randomized_grounding as reporting
 from scripts import run_randomized_grounding as run
@@ -57,8 +58,14 @@ def recompute(exp: prep.Experiment, listed: dict[str, Any]) -> dict[str, Any]:
         for condition in prep.CONDITIONS:
             lists = listed[model][condition]
             missed = [case for kind in MISSES for case in lists[kind]]
-            if len(missed) != len(set(missed)) or not set(missed + lists["cut_off"]) <= set(cases):
-                raise ValueError("unknown or repeated case")
+            cut_off = lists["cut_off"]
+            if any(len(part) != len(set(part)) for part in (missed, cut_off)):
+                raise ValueError("repeated case")
+            if not set(missed + cut_off) <= set(cases):
+                raise ValueError("unknown case")
+            # A cut-off response may be correct, wrong or invalid. A lost call has no response.
+            if set(cut_off) & set(lists["lost"]):
+                raise ValueError("a lost call cannot be cut off")
             records[condition] = [
                 {
                     "correct": case not in missed,
@@ -125,18 +132,27 @@ def private_file(name: str) -> dict[str, Any]:
     return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
 
 
+def approved_limits(exp: prep.Experiment, db: sqlite3.Connection, phase: str) -> dict[str, Any]:
+    """Copy one phase's approved limits, only if its attempts are bound to the same approval."""
+    approval = json.loads((run.PRIVATE / f"{phase}-approval.json").read_text())
+    bound = {
+        row[1]
+        for row in run.history(db, exp.identity)
+        if ("pilot" if row[2] < prep.PILOT else "full") == phase
+    }
+    if bound != {prep.digest(canonical_json_bytes(approval))}:
+        raise ValueError("approval file does not match the journal")
+    keys = ("approved_utc", "allocation", "max_lost_calls", "max_quota_rejections_to_retry")
+    return {key: approval[key] for key in keys}
+
+
 def build(exp: prep.Experiment, db: sqlite3.Connection) -> dict[str, Any]:
     report = reporting.report(exp, db, "full")
     phases = {}
     for phase in ("pilot", "full"):
-        approval = json.loads((run.PRIVATE / f"{phase}-approval.json").read_text())
         if RUN_REVISION not in (run.PRIVATE / f"{phase}-run-output.txt").read_text().split():
             raise ValueError("run output does not name the recorded revision")
-        phases[phase] = {
-            key: approval[key]
-            for key in ("approved_utc", "allocation", "max_lost_calls")
-            + ("max_quota_rejections_to_retry",)
-        }
+        phases[phase] = approved_limits(exp, db, phase)
     listed = exceptions(exp, db)
     results = {
         "version": prep.VERSION,
@@ -180,6 +196,11 @@ def verify(path: Path = RESULTS) -> dict[str, Any]:
     results: dict[str, Any] = json.loads(path.read_text())
     if results["plan_sha256"] != exp.identity:
         raise ValueError("results belong to another plan")
+    if results["proposal_coverage"] != {
+        "covered": exp.plan["proposal_coverage"],
+        "total": exp.plan["examples"],
+    }:
+        raise ValueError("recorded proposal coverage differs from the plan")
     if results["models"] != recompute(exp, results["not_correct_or_cut_off_cases"]):
         raise ValueError("recorded numbers do not follow from the listed cases")
     return results

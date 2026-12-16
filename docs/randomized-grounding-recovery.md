@@ -79,8 +79,10 @@ calls one at a time or end the run.
 The file is named `lost-N.json`, where N is the attempt number.
 
 `resolve` refuses to run while a runner is active, or within five minutes of the attempt's start.
-The longest transport timeout is three minutes. A lock file held by the runner provides the first
-check.
+The lock file is the main check: once the runner has exited, nothing can record a late answer. The
+five-minute wait is an added precaution, not a limit on how long a request can take. The runner
+stops a Claude CLI call after three minutes, but OpenRouter's 120-second timeout applies to each
+network operation, so a whole request can take longer.
 
 ## What is recorded
 

@@ -29,7 +29,6 @@ capture, a calibration campaign, or a release record, retained on purpose. Use t
 | Grounding v1 experiment | [grounding-ambiguity-split-v1.md](grounding-ambiguity-split-v1.md) | Post-hoc split of raw misses that land on the request card |
 | Grounding v1 experiment | [grounding-lookup-baseline-v1.md](grounding-lookup-baseline-v1.md) | Post-hoc no-image baseline: a lookup by instruction text, leaving one task seed out |
 | Layout control | [grounding-layout-control-v1.json](grounding-layout-control-v1.json) | [Offline design](../docs/grounding-layout-control.md), per-screen controls and lookup scores on held-out layout families |
-| Randomized grounding | [Version 4 results](grounding-randomized-v4/results.json), [version 4 plan](grounding-randomized-v4/plan.json), [version 3 plan](grounding-randomized-v3/plan.json), [version 2 plan](grounding-randomized-v2/plan.json), [version 1 plan and frames](grounding-randomized-v1/plan.json) | [Protocol](../docs/randomized-grounding.md) and 60 raw and marked PNGs for three conditions. The version 1 and 3 pilots stopped incomplete and the version 2 pilot completed. Version 4 completed all 1,800 requests with one lost call. Its results file has scores and case lists without responses. |
 | Agent rollouts (v5) | [grounding-v5-stateless-chance-ceiling-v1.md](grounding-v5-stateless-chance-ceiling-v1.md) | Chance level of the stateless arm against the three campaigns |
 | Environment validation | [osworld-guest-check-2026-11-12/README.md](osworld-guest-check-2026-11-12/README.md) | OSWorld guest check on merged `main` (`d4e711e`), three attempts kept: golden reward timing and seven fake-versus-guest sequences |
 | Environment validation | [osworld-guest-check-2026-11-11/README.md](osworld-guest-check-2026-11-11/README.md) | Earlier guest check at `627e09b`, before the guest page changed: golden reward timing and seven fake-versus-guest sequences |
@@ -46,6 +45,12 @@ capture, a calibration campaign, or a release record, retained on purpose. Use t
 | Owner gate records | [s8-serving-gate/human-gate.json](s8-serving-gate/human-gate.json) | Owner recorded S8 PASS on 2026-12-14 at `ebaa22d5` for the scripted serving rehearsal and rollback supplement |
 | Demo media | [day-3/review/real-osworld-episode.gif](day-3/review/real-osworld-episode.gif) | Real OSWorld episode |
 | Demo media | [grounding/figures/raw-vs-marks-accuracy.png](grounding/figures/raw-vs-marks-accuracy.png) | Raw-coordinate versus set-of-marks accuracy |
+
+## Experiments not cited by the README
+
+| Claim area | File | What it is |
+|---|---|---|
+| Randomized grounding | [Version 4 results](grounding-randomized-v4/results.json), [version 4 plan](grounding-randomized-v4/plan.json), [version 3 plan](grounding-randomized-v3/plan.json), [version 2 plan](grounding-randomized-v2/plan.json), [version 1 plan and frames](grounding-randomized-v1/plan.json) | [Protocol](../docs/randomized-grounding.md) and 60 raw and marked PNGs for three conditions. The version 1 and 3 pilots stopped incomplete and the version 2 pilot completed. Version 4 completed all 1,800 requests with one lost call. Its results file has scores and case lists without responses. |
 
 ## Historical revisions
 

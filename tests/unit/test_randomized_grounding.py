@@ -10,6 +10,7 @@ import subprocess
 from collections import Counter
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
+from functools import partial
 
 import pytest
 
@@ -785,7 +786,7 @@ def test_no_decision_is_offered_without_one_unresolved_attempt(db, exp):
         run.decision_template(exp, db, "pilot")
 
 
-def test_owner_wait_outlasts_the_longest_transport_timeout():
+def test_owner_wait_is_enforced_and_outlasts_the_claude_timeout():
     template = {"started_utc": "2026-01-01T12:00:00+00:00"}
     start = datetime(2026, 1, 1, 12, tzinfo=UTC)
     with pytest.raises(ValueError, match="in flight"):
@@ -881,10 +882,14 @@ def test_lost_range_covers_both_sides():
 
 
 def test_commands_stop_resolve_and_continue(exp, tmp_path, monkeypatch, capsys):
-    sent = []
+    clock, sent = Clock(), []
     send = losing([0], exp, sent, routes.Unverified("openrouter_http_403"))
     monkeypatch.setattr(run, "PRIVATE", tmp_path)
     monkeypatch.setattr(routes, "LiveRoutes", lambda directory: send)
+    # One controlled clock for dispatch, the owner wait and the decision.
+    monkeypatch.setattr(run, "utc_now", clock.now)
+    monkeypatch.setattr(run, "run_phase", partial(run.run_phase, now=clock.now, wait=clock.wait))
+    monkeypatch.setattr(run, "apply_decision", partial(run.apply_decision, now=clock.now))
 
     def command(*args):
         monkeypatch.setattr("sys.argv", ["run", *args, "--phase", "pilot"])
@@ -895,16 +900,17 @@ def test_commands_stop_resolve_and_continue(exp, tmp_path, monkeypatch, capsys):
     (tmp_path / "pilot-approval.json").write_text(json.dumps(approved(exp)))
     with pytest.raises(RuntimeError, match="attempt 1 "):
         command("execute")
+    clock.value += timedelta(seconds=prep.OWNER_WAIT_SECONDS - 1)
     with pytest.raises(ValueError, match="in flight"):
         command("resolve")
-    monkeypatch.setattr(run, "check_owner_wait", lambda template, moment: None)
+    clock.value += timedelta(seconds=1)
     template = command("resolve")
     assert template["outcome"] is None and template["owner"] is None
     with pytest.raises(ValueError, match="reconciliation"):
         command("execute")
     with run.exclusive(tmp_path), pytest.raises(ValueError, match="another runner"):
         command("resolve")
-    signed = dict(template, owner="test", decided_utc=run.utc_now().isoformat(), outcome="lost")
+    signed = dict(template, owner="test", decided_utc=clock.now().isoformat(), outcome="lost")
     (tmp_path / "lost-1.json").write_text(json.dumps(signed))
     result = command("execute")
     assert (result["completed_total"], result["lost_total"]) == (72, 1)
@@ -1070,6 +1076,11 @@ def test_both_models_record_and_report_cut_off_responses(db, exp):
             assert (counts["truncated"], counts["invalid"], counts["correct"]) == (12, 12, 0)
 
 
+def _add_cut_off(results, model, condition, case):
+    results["not_correct_or_cut_off_cases"][model][condition]["cut_off"].append(case)
+    results["models"][model]["scores"][condition]["cut_off"] += 1
+
+
 def test_recorded_results_follow_from_their_own_case_lists():
     results = recorded.verify()
     for model in results["models"].values():
@@ -1089,6 +1100,11 @@ def test_recorded_results_follow_from_their_own_case_lists():
         lambda r: r["not_correct_or_cut_off_cases"][routes.GPT]["raw_xy"]["invalid"].append(
             r["not_correct_or_cut_off_cases"][routes.GPT]["raw_xy"]["wrong"][0]
         ),
+        # Counts are raised to match, so only the case-list rules can catch the next two.
+        lambda r: _add_cut_off(r, routes.HAIKU, "raw_xy", "102-initial-company_name"),
+        lambda r: _add_cut_off(r, routes.GPT, "mark_id", "109-initial-company_name"),
+        lambda r: r["proposal_coverage"].update(covered=299),
+        lambda r: r["proposal_coverage"].update(total=299),
         lambda r: r.update(plan_sha256="0" * 64),
     ],
 )
@@ -1119,3 +1135,15 @@ def test_case_lists_match_the_journal(db, exp):
     ]
     assert haiku["wrong"] == expected and not haiku["invalid"]
     assert len(listed[routes.HAIKU]["raw_xy"]["invalid"]) == 12
+
+
+def test_approved_limits_must_match_the_journal(db, exp, tmp_path, monkeypatch):
+    monkeypatch.setattr(run, "PRIVATE", tmp_path)
+    approval = approved(exp, lost=1)
+    run.run_phase(exp, db, "pilot", approval, lambda: fixture)
+    path = tmp_path / "pilot-approval.json"
+    path.write_text(json.dumps(approval))
+    assert recorded.approved_limits(exp, db, "pilot")["max_lost_calls"] == 1
+    path.write_text(json.dumps(dict(approval, max_lost_calls=2)))
+    with pytest.raises(ValueError, match="does not match the journal"):
+        recorded.approved_limits(exp, db, "pilot")

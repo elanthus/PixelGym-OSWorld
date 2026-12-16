@@ -21,9 +21,9 @@ raw image.
 | Haiku 4.5 | `marked_xy` | 296/300 | 3 | 1 | 0 | 1 |
 | Haiku 4.5 | `mark_id` | 227/300 | 65 | 8 | 0 | 4 |
 
-Invalid and lost calls count as not correct. Cut-off responses are also counted in the correct or
-invalid column, according to their first response. Proposal coverage was 300/300 by construction, so
-the `mark_id` rows measure selection with complete proposals.
+Invalid and lost calls count as not correct. Cut off is a separate flag: each cut-off response is
+also counted as correct, wrong or invalid, according to its first response. Proposal coverage was
+300/300 by construction, so the `mark_id` rows measure selection with complete proposals.
 
 Paired differences within each model, in percentage points with descriptive 95% intervals:
 
@@ -50,9 +50,11 @@ Without seeing a screenshot, the layout control's [stored
 lookup](../artifacts/grounding-layout-control-v1.json) scored 26/300 for coordinates and 19/300 for
 mark IDs.
 
-The run charged $0.89213325 through OpenRouter, pilot included, and recorded no incremental charge
-for Haiku 4.5. The results file lists every case that was not correct or was cut off. This command
-recomputes the counts and intervals above from those lists, without the private journal:
+OpenRouter's confirmed charges were $0.89213325, pilot included. That excludes the lost call, whose
+charge was never confirmed; the results file holds a separate $0.01 for it. Haiku 4.5 had no
+recorded incremental charge. The results file lists every case that was not correct or was cut off.
+This command recomputes the counts and intervals above from those lists, without the private
+journal:
 
 ```bash
 .venv/bin/python -m scripts.record_randomized_grounding_results
@@ -95,7 +97,8 @@ An earlier plan can be verified only at its own source revision.
 
   Three owner-approved diagnostic calls on 2026-12-15 used output limits of 64, 200 and 200 tokens
   and reproduced this behavior. They stored event structure without response text. The version 3
-  stop is consistent with it, but that response was not stored, so its cause is not proven.
+  stop is consistent with it, but that response was not stored, so its cause is not proven. The
+  frozen plan's `supersedes` entry states this cause without that limit.
 
 ## Question and comparison
 
@@ -216,6 +219,19 @@ command resumes at the first unfinished request. It never repeats a terminal res
 - **Model output.** Wrong, malformed and out-of-bounds answers are terminal misses.
   Zero-usage rejections and confirmed pre-send failures add attempts to the journal,
   never extra scored cases. No model receives a previous answer.
+
+## Known runner defects
+
+Review found these after the run. The plan pins the runner's source, so the code is unchanged.
+Fix them before preparing another version.
+
+- **Missing session IDs.** The cut-off check would accept a stream in which no event has a session
+  ID. All three diagnostic streams had valid IDs. The streams of the run's 12 cut-off responses were
+  not stored, so this cannot be checked for them. The checks on model, tools and turn count applied.
+- **Unencodable text.** A reply containing an unpaired Unicode surrogate would stop the run instead
+  of being scored. This did not happen: the HTTP 502 was the only call without a stored response.
+- **Pilot report.** `--phase pilot` fails while a full-phase call is unresolved, even though the
+  pilot is complete.
 
 ## Read the results
 

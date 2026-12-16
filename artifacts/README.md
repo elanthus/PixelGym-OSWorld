@@ -46,6 +46,12 @@ capture, a calibration campaign, or a release record, retained on purpose. Use t
 | Demo media | [day-3/review/real-osworld-episode.gif](day-3/review/real-osworld-episode.gif) | Real OSWorld episode |
 | Demo media | [grounding/figures/raw-vs-marks-accuracy.png](grounding/figures/raw-vs-marks-accuracy.png) | Raw-coordinate versus set-of-marks accuracy |
 
+## Experiments not cited by the README
+
+| Claim area | File | What it is |
+|---|---|---|
+| Randomized grounding | [Version 4 results](grounding-randomized-v4/results.json), [version 4 plan](grounding-randomized-v4/plan.json), [version 3 plan](grounding-randomized-v3/plan.json), [version 2 plan](grounding-randomized-v2/plan.json), [version 1 plan and frames](grounding-randomized-v1/plan.json) | [Protocol](../docs/randomized-grounding.md) and 60 raw and marked PNGs for three conditions. The version 1 and 3 pilots stopped incomplete and the version 2 pilot completed. Version 4 completed all 1,800 requests with one lost call. Its results file has scores and case lists without responses. |
+
 ## Historical revisions
 
 - [day-1/](day-1/) — retained historical record.

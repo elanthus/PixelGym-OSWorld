@@ -1,0 +1,189 @@
+{
+  "approval": {
+    "full": null,
+    "pilot": null
+  },
+  "conditions": {
+    "mark_id": [
+      "marks",
+      "pixelgym-grounding-prompt-v1",
+      "pixelgym-grounding-parser-v1"
+    ],
+    "marked_xy": [
+      "marks",
+      "pixelgym-grounding-prompt-v2",
+      "pixelgym-grounding-parser-v2"
+    ],
+    "raw_xy": [
+      "raw",
+      "pixelgym-grounding-prompt-v1",
+      "pixelgym-grounding-parser-v1"
+    ]
+  },
+  "examples": 300,
+  "images_sha256": {
+    "100-initial-marks.png": "122d292a8ac2e2f754bc4273bdea2b49f7d2b264d17a63ac59c1ff70d5534466",
+    "100-initial-raw.png": "43c1abfc707dd9a3621ea128e6b8f87230786b26da55fa7882c76567f49b10ac",
+    "100-partially_completed-marks.png": "c5b76fbaf16c75845fc4075e823ab918b2f39914a6d008e7e3acaff87e6d49f8",
+    "100-partially_completed-raw.png": "363a1de7e07c3f04c4ebb681b9ebca8c966ed0aeb08d847225e8b29eaa98a757",
+    "101-initial-marks.png": "f6389745fd2c32f2a7a459cb230a8a5f04e9aeae383850666d8db988c9c7147f",
+    "101-initial-raw.png": "375376cedfdc339ebe3755591268dfb12276d5b61c1b4c9ae0f88f4000247878",
+    "101-partially_completed-marks.png": "8ad5934887e05186d2affd263a4325d4d7ec2954cd0f37bc017d28c422edb5ab",
+    "101-partially_completed-raw.png": "b863652d2bf17ad4a7cbb6b62fea148cabf7a3d59e1a4955e9e278b86fec47d6",
+    "102-initial-marks.png": "9080eff468869cc811c0200f8e4bd8165e3250047a747a3e70cfe23d99146436",
+    "102-initial-raw.png": "110bb35ecc6b139ea30de20a65bcac242f952094f100d9aaf32b1153c0cf41c1",
+    "102-partially_completed-marks.png": "3a4262868f2aa41dda9c6f0b8107f13e5b1370878ce859a40a49306546130470",
+    "102-partially_completed-raw.png": "95f5773cef8d9f395aa35d94cfce34cbcbdd2c99ce1392cf1d00c62d0ae641f9",
+    "103-initial-marks.png": "be32dcee0fab288dfe6c0b7252e88a6cc80270e8f3b97007605c4f32bce7fc25",
+    "103-initial-raw.png": "c5853af8fa4c389bf33c8d6c5b7b1862bf0c06e11d94514bf26e7dcb8d7f0f1f",
+    "103-partially_completed-marks.png": "51c36d68f2015885001e8528ce469f7ecb7094052260a6571ffb3bd13191b288",
+    "103-partially_completed-raw.png": "5bd9cad023b9e63cd96421274ecae40f4aead793afa40fd9450cb4bb5cec14f3",
+    "104-initial-marks.png": "2e6fb039db2d2ac3c68cf03e69996c1d3cd4f5204b6af4159e3f5bddc98595ce",
+    "104-initial-raw.png": "5738a032478b7709a5aba148f6136dce8cf3c5992d45028e3608ddb291cd81d4",
+    "104-partially_completed-marks.png": "e064957b46abd8f22f0c1458ea074f41af9caa8bce54995ed2b54dc8551ce985",
+    "104-partially_completed-raw.png": "d60a6e62a606891c83f3634fd84fa27c2de1c092b24cb43094e93bd6add6378a",
+    "105-initial-marks.png": "b6a8aacf7d275aa4d3ad76d449a3596c51d28d68f1f40d87c0bd98f83ce9fc7d",
+    "105-initial-raw.png": "a371de16e3d91b563c07576906bc18b2a13f115725c50c9d682c1651538e09f3",
+    "105-partially_completed-marks.png": "64c23dd2cda8ba94f3af2aaefb78fcf470dcfc1d975638f99fa51775bab6c7d0",
+    "105-partially_completed-raw.png": "c42de86041c934dfdfe47a8fdc1fedf82ae8787a563d74af61d5f2e2b1f7a832",
+    "106-initial-marks.png": "d8f6839f9bb2f5f6762b182f49009e5fdb08c45168fcf581d32d696704cbbb02",
+    "106-initial-raw.png": "b580b06e6a0074d50515d5e95abb2e50607aee5408ef0c91188dd0342589adad",
+    "106-partially_completed-marks.png": "14b61e069f0320b5484304dc10354e31b5bf5ff50877cd6a08a0b113ba25bf0e",
+    "106-partially_completed-raw.png": "8cdc5b616c450f8516044efa97a841d0e6a98aeb5ece01ee3edac80ad2a83fa4",
+    "107-initial-marks.png": "0b963c18092bd03eaa96fede5d2b3a261223b6f81167a9d2dceec3b64fa2f488",
+    "107-initial-raw.png": "eb3bcc854cd0629d209e09a94f0541662050a98adf3e62662c12c61a04efe6b4",
+    "107-partially_completed-marks.png": "a3928b31133e276b6957f26a5a9ed598b80ae5579839a308b6ffb9abb14b2008",
+    "107-partially_completed-raw.png": "a9e44b4cb257776553a067f22815826f208e618f01791d35bc7fb82f7f371a47",
+    "108-initial-marks.png": "177bbe34b03cecc4d3ad37d6bd77cc763e094babb23fe58c45bbb5fd376a3954",
+    "108-initial-raw.png": "02c4f14897033f465b12641d889096f3bf4903e630397fbfc9bd26787cdf91a7",
+    "108-partially_completed-marks.png": "f5bd63771ac2f2ebc540b7d2647bb0b74a2f1be021d227c4bb37717076946146",
+    "108-partially_completed-raw.png": "a527c946022a0491a0ff2d85e7d593095e814323b2c83024dc18155cdcbbbe7a",
+    "109-initial-marks.png": "ad0e69d9cb288cc28fd7bd92d79b8f83e2d5deaa72f2e09c463523f07e069a79",
+    "109-initial-raw.png": "ab447ed0ec7a80aec4be4e5216560dbe5d576871029d48f88866ae15332b1c77",
+    "109-partially_completed-marks.png": "6cb1088a2da77f12ddb869b353fd47bb377d99d02736eecbbbf6d8b0330aaa71",
+    "109-partially_completed-raw.png": "87e95a148bca1f799e8b98b7e1c1b33430e0c2ff53b86d948e62301afa9eb97f",
+    "110-initial-marks.png": "ac546ce2bc209435c523ece2d7061b0ab3b44e24544f7adfed409cde89556332",
+    "110-initial-raw.png": "9a2740424446b8135882e6655fe0af82eb517c161ada650c198a814c24d9d3ac",
+    "110-partially_completed-marks.png": "ed6058a062cdca55d9755bd87f96c70c449f2f8e19bceccd67128233e824a027",
+    "110-partially_completed-raw.png": "8b4a0fea8989eaa3b984fd9d3a266b869fa051a10ff6868349c3c4d7a432833d",
+    "111-initial-marks.png": "2c32471c53d19f6f064c5749c2b391a2e7233ec8bb636095af4215406fe8d3b4",
+    "111-initial-raw.png": "e3481639e9c99a6b171e104f89252e0247ac8e6f5f0d668209cc0d3ce773b7e5",
+    "111-partially_completed-marks.png": "e833c0b57ddd2da86176d3a2cdd19b2ab2b4cb371cc7a7f4c20dc05b573d4708",
+    "111-partially_completed-raw.png": "9f752de69201a49b0933f356b03331b3353434066c39de868b77140efb9f09c2",
+    "112-initial-marks.png": "5a04ce8eebb9367ea4cf12999938b4ba867dda56d40b534f7c364f1c30b78ea1",
+    "112-initial-raw.png": "a6a79c2741d8bb44ba4d351a7e77dca87e95f68fbddce18a2d6be818503f62ed",
+    "112-partially_completed-marks.png": "984e12128352f30d39380009fad1e2ea4546b844bd9a0a2673d28744062c8dc2",
+    "112-partially_completed-raw.png": "7708a592ee79e9cf83339fb03efaa7716ef49d0c818ed06a0f2b4d7aebad37c4",
+    "113-initial-marks.png": "a4ce8c8dc1d32262d7b8d85a5e808978b79fb125882b059051e9e586d1003cdf",
+    "113-initial-raw.png": "155cc6e6a54399b8c5c41960b3af2454e204c833255eccefc9bdcd201f475c69",
+    "113-partially_completed-marks.png": "238b1d89eeaf794be79203752ff89ffaee761a87b38c476b85e015a62d1f7808",
+    "113-partially_completed-raw.png": "ccb39d7b2b9175e8369240200cf8fc655cecc8d12d44905470f5d4579cc63231",
+    "114-initial-marks.png": "a64c9b7d406bf7148ec900a54eef6c146f148f695524aabfd6ccc9104306f32b",
+    "114-initial-raw.png": "86b8438c7cfe869441503fa9f0f8ec2857a2c90907f93d266a37e8c11d99b9bf",
+    "114-partially_completed-marks.png": "90993d4cc9c9835aad099fbd2aec0a770fed8ab2111193a16f095694f90a2907",
+    "114-partially_completed-raw.png": "e82445cdca56c1bc2198e43658a12d9d91eedacb83220b1935b4ee5ad037bb13"
+  },
+  "layout_control_sha256": "b0158bce90ad00641561904a4aadc1d1d0221683648b640559a821631d4fab4e",
+  "maximum_reserved_usd": "9.00",
+  "models": {
+    "claude-haiku-4-5-20251001": {
+      "command": [
+        "claude",
+        "--print",
+        "--verbose",
+        "--restricted",
+        "--model",
+        "claude-haiku-4-5-20251001",
+        "--input-format",
+        "stream-json",
+        "--output-format",
+        "stream-json",
+        "--tools",
+        "",
+        "--strict-mcp-config",
+        "--no-chrome",
+        "--no-session-persistence",
+        "--permission-mode",
+        "dontAsk",
+        "--max-turns",
+        "1",
+        "--system-prompt",
+        "Answer the screenshot question with only the requested JSON object."
+      ],
+      "max_output_tokens": 512,
+      "overage": false,
+      "route": "Claude Max subscription only",
+      "version": "2.1.311 (Claude Code)"
+    },
+    "openai/gpt-5.4-mini": {
+      "identity": "routing alias",
+      "max_tokens": 512,
+      "provider": {
+        "allow_fallbacks": false,
+        "max_price": {
+          "completion": 4.5,
+          "prompt": 0.75
+        },
+        "only": [
+          "openai"
+        ],
+        "require_parameters": true
+      },
+      "reasoning": "low",
+      "route": "OpenRouter"
+    }
+  },
+  "openrouter_reserve_usd": "0.01",
+  "phases": {
+    "full": {
+      "by_model": {
+        "claude-haiku-4-5-20251001": 864,
+        "openai/gpt-5.4-mini": 864
+      },
+      "calls": 1728
+    },
+    "pilot": {
+      "by_model": {
+        "claude-haiku-4-5-20251001": 36,
+        "openai/gpt-5.4-mini": 36
+      },
+      "calls": 72
+    }
+  },
+  "pilot_cases": [
+    "103-partially_completed-tax_id",
+    "106-initial-payment_terms_net_15",
+    "111-initial-submit",
+    "101-initial-contact_email",
+    "113-partially_completed-contact_email",
+    "107-partially_completed-payment_terms_net_30",
+    "100-initial-company_name",
+    "105-initial-country",
+    "108-partially_completed-payment_terms_net_45",
+    "110-initial-expedited_onboarding",
+    "102-partially_completed-contact_phone",
+    "112-partially_completed-company_name"
+  ],
+  "pre_send_backoff_seconds": [
+    2,
+    8
+  ],
+  "proposal_coverage": 300,
+  "quota_retry": "same unfinished Claude request at next 03:05 America/Los_Angeles",
+  "request_order_sha256": "c6d2fd5993972c60c14ee305eec206f5b57a797d26c6341182b1c21da83cb72d",
+  "source_sha256": {
+    "pixelgym/grounding/evaluation.py": "bf3011c826f99ab909c7312aa4f3d19028282715c91e43d51a41def490af1fc4",
+    "pixelgym/grounding/randomized_routes.py": "4991f2d62ceb6eb01b48d8c460f26457a9ebdf88f99dd2fb945a676a85bc8119",
+    "pixelgym/grounding/schema.py": "498fc18583ac4987a97fa1be7a1966f2025066523cd81c6f048d75f9c20b8c9a",
+    "pixelgym/grounding/v5/claude_code_policy.py": "d32da4ec43076cb8dcfadb66313bf4619d6d97b72a460ceb1fe15b1781c7a991",
+    "pixelgym/serialization.py": "5026e8df223e810622201876db8eb6238fbad97fe13250f8a6dd54b662174eac",
+    "scripts/generate_grounding_lookup_baseline.py": "c6d05820927b010d10a87a0605a131e1fcc4a198335807c98cd24811c256a791",
+    "scripts/grounding_layout_control.py": "08afd789dfc44266f883c9491e4fac10fc9a6af0fedb888ae2d358ab14a0b48e",
+    "scripts/prepare_randomized_grounding.py": "e994c0038079cd11d94431c55bb4333c96cfe210befee8eea47dd7d34faa6607",
+    "scripts/report_randomized_grounding.py": "38275902cfb6d473f898174e9151b1efba5b451f077eaa89d3242a6e1cba9588",
+    "scripts/run_randomized_grounding.py": "6183400460741a1b795633c3cb1f6a5154d1b569b92135b0e800d7ec73782776"
+  },
+  "status": "prepared_only",
+  "total_usd_cap": "10",
+  "version": "grounding-randomized-v1"
+}

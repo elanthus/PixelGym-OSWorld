@@ -145,8 +145,9 @@ def _comparison(
         lines += [
             "",
             (
-                "Key frames split by whether the correct key is the card-blind guess. The "
-                "card must be read only when it is not:"
+                "Key frames split by whether the correct key is the card-blind guess. The guess is "
+                "one simple rule, so a key it misses can sometimes be worked out without the card. "
+                "For example, the e-mail address follows from the company name:"
             ),
             "",
             "| Policy | Correct key is not the guess | Correct key is the guess |",
@@ -162,7 +163,10 @@ def _comparison(
                 )
         lines += [
             "",
-            "The keys whose correct value is not the guess, by field:",
+            (
+                "The keys whose correct value is not the guess, by field. Phone and tax-ID "
+                "characters are random after a fixed prefix, so only the card shows them:"
+            ),
             "",
             "| Policy | " + " | ".join(f"`{field}`" for field in KEY_FIELDS) + " |",
             "| --- | " + "---: | " * len(KEY_FIELDS),

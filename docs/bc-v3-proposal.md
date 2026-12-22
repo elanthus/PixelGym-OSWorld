@@ -90,16 +90,20 @@ stopped improving, not at the cap.
 - **Key accuracy rose past the card-blind baseline in every run:** 84.8% in both standard runs,
   against 81.3%, and 55.8% and 60.9% on held-out names, against 48.4%. Version 2 was below the
   baseline on the standard split. Much of its shortfall there came from stopping early.
-- **Keys that need the card stayed mostly wrong.** Accuracy on them was 27.8% and 24.7% on the
-  standard split, and 33.9% and 36.7% on held-out names.
-- **What improved on the standard split was mostly text that recurs in training.** The policy got
-  every card-dependent company-name key right, and 96.6% or more of the e-mail keys, but every test
-  name there also occurs in training. On held-out names it got 45.1% and 40.8% of the company-name
-  keys right. Across both splits it got at most 16.9% of card-dependent phone keys and 5.5% of
-  tax-ID keys right.
-- **The first error moved later on the standard split only:** to a median of step 57 and step 72,
-  mostly in the e-mail and phone fields. On held-out names it is still almost always in the company
-  name, at a median of step 4 and step 5.
+- **Keys the baseline gets wrong stayed mostly wrong.** Accuracy on them was 27.8% and 24.7% on the
+  standard split, and 33.9% and 36.7% on held-out names. The design above calls these keys
+  card-dependent, which overstates it: the baseline is one simple rule, and another could get some
+  of them right without the card. The e-mail address, for example, follows from the company name.
+- **Characters that only the card shows are rarely right.** Phone numbers and tax IDs are random after a
+  fixed prefix. Of the keys there that the baseline gets wrong, the policy got 5.4% to 16.9%
+  right for phone numbers and 3.8% to 5.5% for tax IDs. Uniform guessing would get about 10% and 3%.
+- **What improved most on the standard split recurs in training.** Of the keys the baseline gets
+  wrong, the policy got every company-name key and at least 96.6% of the e-mail keys right, but every
+  test name there also occurs in training. On held-out names it got 45.1% and 40.8% of those
+  company-name keys right.
+- **The first error moved later, mainly on the standard split.** There its median step went from 2 in
+  both runs to 57 and 72, and it now falls mostly in the e-mail and phone fields. On held-out names it
+  went from 2 and 1 to 4 and 5, and is still almost always in the company name.
 
 Training length explains part of the version 2 result, but not the failure to complete a form. This
 is the case described above, where the evidence points next at helping the model locate the right

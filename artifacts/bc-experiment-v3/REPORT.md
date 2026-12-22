@@ -44,7 +44,7 @@ Accuracy is on the oracle's own test frames. Successes and fields are from 50 cl
 | Baseline: lookup table | 100.0% | 100.0% | 100.0% | 100.0% | 50/50 | 7.00/7 |
 | Baseline: oracle | 100.0% | 100.0% | 100.0% | 100.0% | 50/50 | — |
 
-Key frames split by whether the correct key is the card-blind guess. The card must be read only when it is not:
+Key frames split by whether the correct key is the card-blind guess. The guess is one simple rule, so a key it misses can sometimes be worked out without the card. For example, the e-mail address follows from the company name:
 
 | Policy | Correct key is not the guess | Correct key is the guess |
 | --- | ---: | ---: |
@@ -53,7 +53,7 @@ Key frames split by whether the correct key is the card-blind guess. The card mu
 | v2, training seed 1 | 164/950 (17.3%) | 2625/4125 (63.6%) |
 | v3, training seed 1 | 235/950 (24.7%) | 4067/4125 (98.6%) |
 
-The keys whose correct value is not the guess, by field:
+The keys whose correct value is not the guess, by field. Phone and tax-ID characters are random after a fixed prefix, so only the card shows them:
 
 | Policy | `company_name` | `contact_email` | `contact_phone` | `tax_id` | `country` |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -76,7 +76,7 @@ The keys whose correct value is not the guess, by field:
 | Baseline: lookup table | 100.0% | 100.0% | 100.0% | 100.0% | 50/50 | 7.00/7 |
 | Baseline: oracle | 100.0% | 100.0% | 100.0% | 100.0% | 50/50 | — |
 
-Key frames split by whether the correct key is the card-blind guess. The card must be read only when it is not:
+Key frames split by whether the correct key is the card-blind guess. The guess is one simple rule, so a key it misses can sometimes be worked out without the card. For example, the e-mail address follows from the company name:
 
 | Policy | Correct key is not the guess | Correct key is the guess |
 | --- | ---: | ---: |
@@ -85,7 +85,7 @@ Key frames split by whether the correct key is the card-blind guess. The card mu
 | v2, training seed 1 | 694/2526 (27.5%) | 1615/2371 (68.1%) |
 | v3, training seed 1 | 927/2526 (36.7%) | 2053/2371 (86.6%) |
 
-The keys whose correct value is not the guess, by field:
+The keys whose correct value is not the guess, by field. Phone and tax-ID characters are random after a fixed prefix, so only the card shows them:
 
 | Policy | `company_name` | `contact_email` | `contact_phone` | `tax_id` | `country` |
 | --- | ---: | ---: | ---: | ---: | ---: |

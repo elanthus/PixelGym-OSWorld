@@ -9,6 +9,7 @@ import itertools
 import json
 import random
 import re
+import subprocess
 from collections import Counter
 from dataclasses import dataclass
 from decimal import Decimal
@@ -32,6 +33,9 @@ DIRECTORY = ROOT / "artifacts" / VERSION
 PRIOR_VERSION = "grounding-randomized-v1"
 PRIOR = ROOT / "artifacts" / PRIOR_VERSION
 FRAMES = PRIOR / "frames"
+# The revision whose files have the hashes in the frozen plan. The run itself used 700ad6b8. This
+# later commit on main holds the same bytes and stays reachable after the branch is deleted.
+SOURCE_REVISION = "88fc1c9404527378a005f1b84344a45a9c978196"
 # Counts from the private journals of earlier pilots. Their responses never enter these results.
 SUPERSEDES: tuple[dict[str, Any], ...] = (
     {
@@ -312,11 +316,39 @@ def freeze(directory: Path = DIRECTORY) -> None:
 
 
 def verify(directory: Path = DIRECTORY, frames: Path = FRAMES) -> Experiment:
+    """Check that the current code still builds the frozen requests, and return the frozen plan.
+
+    Source files may have changed since the freeze. Every other field of the plan must match,
+    including the prompts, images, request order, parsers and limits. The result can be read,
+    reported and rehearsed. Sending requests needs ``verify_live``.
+    """
     experiment = build(frames)
     stored = json.loads((directory / "plan.json").read_bytes())
-    if canonical_json_bytes(stored) != canonical_json_bytes(experiment.plan):
+    current = dict(experiment.plan, source_sha256=stored.get("source_sha256"))
+    if canonical_json_bytes(stored) != canonical_json_bytes(current):
         raise ValueError("plan drift: verify code, control, prompts, images and call allocation")
+    if set(stored["source_sha256"]) != set(SOURCES):
+        raise ValueError("plan drift: the frozen source list differs")
+    return Experiment(stored, experiment.requests, experiment.images)
+
+
+def verify_live(directory: Path = DIRECTORY, frames: Path = FRAMES) -> Experiment:
+    """Verify the plan for sending requests: the source files must be the frozen ones too."""
+    experiment = verify(directory, frames)
+    for name, frozen in experiment.plan["source_sha256"].items():
+        if digest((ROOT / name).read_bytes()) != frozen:
+            raise ValueError(f"source drift: {name} changed since the freeze, so freeze a new plan")
     return experiment
+
+
+def verify_source_revision(plan: dict[str, Any], revision: str = SOURCE_REVISION) -> None:
+    """Check the frozen source hashes against the files recorded in Git at ``revision``."""
+    for name, frozen in plan["source_sha256"].items():
+        data = subprocess.run(
+            ["git", "show", f"{revision}:{name}"], cwd=ROOT, capture_output=True, check=True
+        ).stdout
+        if digest(data) != frozen:
+            raise ValueError(f"{name} at {revision} differs from the frozen plan")
 
 
 def summary(experiment: Experiment) -> dict[str, Any]:

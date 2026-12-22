@@ -63,9 +63,8 @@ def lost_range(a: list[dict[str, Any]], b: list[dict[str, Any]]) -> list[float]:
 
 
 def report(exp: prep.Experiment, db: sqlite3.Connection, phase: str) -> dict[str, Any]:
-    rows = run.history(db, exp.identity)
     end = prep.PILOT if phase == "pilot" else prep.TOTAL
-    attempts = [row for row in rows if row[2] < end]
+    attempts = run.history(db, exp.identity, end)
     results = [
         json.loads(row[5]) if row[3] == "done" else lost(exp.requests[row[2]])
         for row in attempts

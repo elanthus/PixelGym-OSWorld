@@ -114,20 +114,83 @@ def test_training_refuses_unusable_gates(
         v3.passed_gates(tmp_path, source)
 
 
+def _run_record(split: str, training_seed: int, **changes: Any) -> dict[str, Any]:
+    return {
+        **CLEAN,
+        "schema_version": v3.SCHEMA_VERSION,
+        "name": v3.run_name(split, training_seed),
+        "split": split,
+        "training_seed": training_seed,
+        "demo_episodes": v3.CONFIG.demo_count,
+        **changes,
+    }
+
+
 def test_assemble_needs_every_run_from_one_clean_revision(tmp_path: Path) -> None:
     _store(tmp_path)
-    names = [v3.run_name(s, t) for s in bc.SPLITS for t in v3.CONFIG.training_seeds]
-    for name in names[:-1]:
-        v3.write_new(tmp_path / "runs" / f"{name}.json", {**CLEAN, "name": name})
+    grid = [(s, t) for s in bc.SPLITS for t in v3.CONFIG.training_seeds]
+    names = [v3.run_name(*cell) for cell in grid]
+    for cell, name in zip(grid[:-1], names[:-1], strict=True):
+        v3.write_new(tmp_path / "runs" / f"{name}.json", _run_record(*cell))
     with pytest.raises(v3.ExperimentError, match="missing run"):
         v3.assemble(tmp_path)
     last = tmp_path / "runs" / f"{names[-1]}.json"
-    v3.write_new(last, {**CLEAN, "name": names[-1]})
+    v3.write_new(last, _run_record(*grid[-1]))
     assert [r["name"] for r in v3.assemble(tmp_path)["runs"]] == names
-    for change in ({"git_revision": "b" * 40}, {"worktree_clean": False}):
-        last.write_text(json.dumps({**CLEAN, "name": names[-1], **change}), encoding="utf-8")
+    changes: tuple[dict[str, Any], ...] = (
+        {"git_revision": "b" * 40},
+        {"worktree_clean": False},
+        {"demo_episodes": 64},
+        _run_record(*grid[-2]),  # another run's record under this run's file name
+    )
+    for change in changes:
+        last.write_text(json.dumps({**_run_record(*grid[-1]), **change}), encoding="utf-8")
         with pytest.raises(v3.ExperimentError):
             v3.assemble(tmp_path)
+
+
+def test_training_refuses_leftover_outputs_and_ungated_demonstrations(
+    demo: bc.Demos, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    parts = {"train": demo, "validation": demo, "test": demo}
+    digests = {f"standard-{part}": v3.demos_digest(value) for part, value in parts.items()}
+    v3.check_demos("standard", parts, digests)
+    _store(tmp_path, data_identity={"v3_demo_sha256": {**digests, "standard-train": "0" * 64}})
+    monkeypatch.setattr(bc, "_torch", lambda: None)
+    monkeypatch.setattr(v3, "source_state", lambda: CLEAN)
+    monkeypatch.setattr(v3, "CACHE_DIR", tmp_path / "cache")
+    monkeypatch.setattr(v3, "load_split", lambda split, processes: parts)
+    monkeypatch.setattr(v3, "train_model", lambda *a, **k: pytest.fail("trained"))
+    with pytest.raises(v3.ExperimentError, match="train demonstrations differ"):
+        v3.command_train(tmp_path, "standard", 0, 1)
+    name = v3.run_name("standard", 0)
+    for path in (
+        tmp_path / "cache/weights" / ("a" * 12) / f"{name}.pt",
+        tmp_path / "predictions" / f"{name}.json",
+        tmp_path / "runs" / f"{name}.json",
+    ):
+        path.parent.mkdir(parents=True)
+        path.touch()
+        with pytest.raises(v3.ExperimentError, match="already stored"):
+            v3.command_train(tmp_path, "standard", 0, 1)
+        path.unlink()
+
+
+def test_refused_gates_store_no_baseline_scores(
+    demo: bc.Demos, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    parts = {"train": demo, "validation": demo, "test": demo}
+    monkeypatch.setattr(bc, "_torch", lambda: None)
+    monkeypatch.setattr(v3, "host", lambda torch: {})
+    monkeypatch.setattr(v3, "load_split", lambda split, processes: parts)
+    monkeypatch.setattr(v3, "data_identity", lambda digests, processes: {"passed": False})
+    monkeypatch.setattr(v3, "copy_gate", lambda torch, pool: {"passed": True})
+    monkeypatch.setattr(bc, "run_gates", lambda *args: {"all_passed": True})
+    monkeypatch.setattr(bc, "baselines", lambda *args: pytest.fail("scored test frames"))
+    with pytest.raises(v3.ExperimentError, match="gate failed"):
+        v3.command_gates(tmp_path, 1)
+    assert not (tmp_path / "gates.json").exists()
+    assert json.loads((tmp_path / "gates-refused.json").read_text())["baselines"] == {}
 
 
 def test_a_stored_result_is_never_overwritten(tmp_path: Path) -> None:

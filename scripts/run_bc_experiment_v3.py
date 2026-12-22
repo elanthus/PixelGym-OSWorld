@@ -272,6 +272,13 @@ def load_split(split: str, processes: int) -> dict[str, bc.Demos]:
     }
 
 
+def check_demos(split: str, demos: dict[str, bc.Demos], digests: dict[str, str]) -> None:
+    """The cache is keyed by producer and seeds, so check that its bytes are the gated ones."""
+    for part, value in demos.items():
+        if demos_digest(value) != digests[f"{split}-{part}"]:
+            raise ExperimentError(f"{split} {part} demonstrations differ from the gated ones")
+
+
 def host(torch: Any) -> dict[str, Any]:
     return {
         "system": platform.system(),
@@ -317,7 +324,6 @@ def command_gates(output_dir: Path, processes: int) -> None:
     targets = bc.cell_targets(bc.layout())
     digests: dict[str, str] = {}
     tests: dict[str, tuple[bc.Demos, tuple[int, ...]]] = {}
-    split_baselines: dict[str, Any] = {}
     data: dict[str, Any] = {}
     standard_pool: bc.Demos | None = None
     for split in bc.SPLITS:
@@ -325,7 +331,6 @@ def command_gates(output_dir: Path, processes: int) -> None:
         seeds = bc.split_seeds(split)
         digests |= {f"{split}-{part}": demos_digest(value) for part, value in demos.items()}
         tests[split] = (demos["test"], seeds["test"])
-        split_baselines[split] = bc.baselines(demos["train"], demos["test"], seeds["test"], targets)
         data[split] = {
             **{f"{part}_seeds": list(value) for part, value in seeds.items()},
             **{f"{part}_frames": len(value) for part, value in demos.items()},
@@ -343,6 +348,15 @@ def command_gates(output_dir: Path, processes: int) -> None:
     gates = bc.run_gates(torch, standard_pool, tests, targets)
     print(f"v2 gates passed: {gates['all_passed']}", flush=True)
     passed = bool(identity["passed"] and copied["passed"] and gates["all_passed"])
+    # Baselines score test frames, so a refused experiment has none.
+    split_baselines: dict[str, Any] = {}
+    for split in bc.SPLITS if passed else ():
+        demos = load_split(split, processes)
+        check_demos(split, demos, digests)
+        split_baselines[split] = bc.baselines(
+            demos["train"], demos["test"], bc.split_seeds(split)["test"], targets
+        )
+        del demos
     record = {
         "schema_version": SCHEMA_VERSION,
         **source,
@@ -381,15 +395,20 @@ def passed_gates(output_dir: Path, source: dict[str, Any]) -> dict[str, Any]:
 def command_train(output_dir: Path, split: str, training_seed: int, processes: int) -> None:
     torch = bc._torch()
     source = source_state()
-    passed_gates(output_dir, source)
+    gates = passed_gates(output_dir, source)
     name = run_name(split, training_seed)
     record_path = output_dir / "runs" / f"{name}.json"
-    if record_path.exists():
-        raise ExperimentError(f"{name} is already stored")
+    predictions = output_dir / "predictions" / f"{name}.json"
+    weights = CACHE_DIR / "weights" / source["git_revision"][:12] / f"{name}.pt"
+    # Checked before training, so a leftover file cannot fail the run after hours of work.
+    for path in (record_path, predictions, weights):
+        if path.exists():
+            raise ExperimentError(f"{path} is already stored")
     started = time.perf_counter()
     targets = bc.cell_targets(bc.layout())
     seeds = bc.split_seeds(split)
     demos = load_split(split, processes)
+    check_demos(split, demos, gates["data_identity"]["v3_demo_sha256"])
     print(f"training {name} frames={len(demos['train'])}", flush=True)
     model, training = train_model(
         torch,
@@ -400,16 +419,15 @@ def command_train(output_dir: Path, split: str, training_seed: int, processes: i
         max_steps=CONFIG.max_steps,
         patience=CONFIG.patience_evaluations,
     )
-    weights = CACHE_DIR / "weights" / f"{name}.pt"
     weights.parent.mkdir(parents=True, exist_ok=True)
-    torch.save({k: v.detach().cpu() for k, v in model.state_dict().items()}, weights)
+    with weights.open("xb") as file:
+        torch.save({k: v.detach().cpu() for k, v in model.state_dict().items()}, file)
     weight_bytes = weights.read_bytes()
     dev = bc.device(torch)
     test = demos["test"]
     predicted = bc.predict(torch, model, test.frames, dev)
     context = diagnosis.key_context(demos["train"], test, targets)
     first_wrong = diagnosis.first_wrong_actions(torch, model, dev, test, targets)
-    predictions = output_dir / "predictions" / f"{name}.json"
     write_new(
         predictions,
         {
@@ -458,7 +476,17 @@ def assemble(output_dir: Path) -> dict[str, Any]:
             path = output_dir / "runs" / f"{name}.json"
             if not path.is_file():
                 raise ExperimentError(f"missing run {name}")
-            runs.append(json.loads(path.read_text(encoding="utf-8")))
+            record = json.loads(path.read_text(encoding="utf-8"))
+            expected = {
+                "schema_version": SCHEMA_VERSION,
+                "name": name,
+                "split": split,
+                "training_seed": training_seed,
+                "demo_episodes": CONFIG.demo_count,
+            }
+            if any(record.get(key) != value for key, value in expected.items()):
+                raise ExperimentError(f"{path} does not hold the run {name}")
+            runs.append(record)
     if not gates["all_passed"]:
         raise ExperimentError("the stored gates did not pass")
     if {r["git_revision"] for r in runs} != {gates["git_revision"]}:

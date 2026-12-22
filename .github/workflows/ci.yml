@@ -156,6 +156,7 @@ jobs:
           python -m pytest -q
           tests/unit/test_bc_experiment.py
           tests/unit/test_bc_experiment_v2.py
+          tests/unit/test_bc_experiment_v3.py
 
   release-integration:
     name: Release integration

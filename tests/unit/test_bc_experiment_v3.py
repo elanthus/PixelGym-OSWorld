@@ -193,10 +193,11 @@ def test_refused_gates_store_no_baseline_scores(
     assert json.loads((tmp_path / "gates-refused.json").read_text())["baselines"] == {}
 
 
+@pytest.mark.parametrize("name", ["gates.json", "gates-refused.json"])
 def test_stored_gates_stop_a_repeated_command_before_any_work(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    name: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    (tmp_path / "gates.json").write_text("{}")
+    (tmp_path / name).write_text("{}")
     monkeypatch.setattr(bc, "_torch", lambda: pytest.fail("work started"))
     with pytest.raises(v3.ExperimentError, match="already stored"):
         v3.command_gates(tmp_path, 1)

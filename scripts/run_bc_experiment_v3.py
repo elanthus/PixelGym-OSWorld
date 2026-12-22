@@ -318,9 +318,11 @@ def copy_gate(torch: Any, pool: bc.Demos) -> dict[str, Any]:
 
 
 def command_gates(output_dir: Path, processes: int) -> None:
-    # Checked first, so a repeated command cannot fail after an hour of work.
-    if (output_dir / "gates.json").exists():
-        raise ExperimentError(f"{output_dir / 'gates.json'} is already stored")
+    # Checked first, so a repeated command cannot fail after an hour of work. A stored refusal also
+    # stops it: trying failed gates again needs another output directory, which keeps both records.
+    for path in (output_dir / "gates.json", output_dir / "gates-refused.json"):
+        if path.exists():
+            raise ExperimentError(f"{path} is already stored")
     torch = bc._torch()
     source = source_state()
     started = time.perf_counter()

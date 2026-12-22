@@ -1,7 +1,7 @@
 # Behaviour cloning v3 (one change: train to convergence)
 
 - **Status:** proposed 2026-11-15. The owner approved implementing and running it on 2026-12-21.
-  No v3 result exists yet. It changes no layout, resolution, task, action space, or observation;
+  It ran on 2026-12-21 and 2026-12-22; see the [outcome](#outcome-2026-12-22). It changes no layout, resolution, task, action space, or observation;
   those would be scope changes.
 - **Runner:** [`scripts/run_bc_experiment_v3.py`](../scripts/run_bc_experiment_v3.py). The
   [amendments](#amendments-2026-12-21) below were made before any v3 training.
@@ -79,6 +79,35 @@ episode completes. A null or negative result is a fine outcome. If card-dependen
 stays low after convergence, the evidence would point next at helping the model locate the right
 card character, for example aligned crops of the card row and the focused field. That is a
 separate proposal and is not part of v3.
+
+## Outcome, 2026-12-22
+
+The [report](../artifacts/bc-experiment-v3/REPORT.md) is generated from the stored results. All
+gates passed. The four runs stopped after 19,500 to 34,000 steps because validation accuracy had
+stopped improving, not at the cap.
+
+- **No test episode completed:** 0/50 in each of the four runs.
+- **Key accuracy rose past the card-blind baseline in every run:** 84.8% in both standard runs,
+  against 81.3%, and 55.8% and 60.9% on held-out names, against 48.4%. Version 2 was below the
+  baseline on the standard split. Much of its shortfall there came from stopping early.
+- **Keys the baseline gets wrong stayed mostly wrong.** Accuracy on them was 27.8% and 24.7% on the
+  standard split, and 33.9% and 36.7% on held-out names. The design above calls these keys
+  card-dependent, which overstates it: the baseline is one simple rule, and another could get some
+  of them right without the card. The e-mail address, for example, follows from the company name.
+- **Characters that only the card shows are rarely right.** Phone numbers and tax IDs are random after a
+  fixed prefix. Of the keys there that the baseline gets wrong, the policy got 5.4% to 16.9%
+  right for phone numbers and 3.8% to 5.5% for tax IDs. Uniform guessing would get about 10% and 3%.
+- **What improved most on the standard split recurs in training.** Of the keys the baseline gets
+  wrong, the policy got every company-name key and at least 96.6% of the e-mail keys right, but every
+  test name there also occurs in training. On held-out names it got 45.1% and 40.8% of those
+  company-name keys right.
+- **The first error moved later, mainly on the standard split.** There its median step went from 2 in
+  both runs to 57 and 72, and it now falls mostly in the e-mail and phone fields. On held-out names it
+  went from 2 and 1 to 4 and 5, and is still almost always in the company name.
+
+Training length explains part of the version 2 result, but not the failure to complete a form. This
+is the case described above, where the evidence points next at helping the model locate the right
+card character. That would need its own proposal and approval.
 
 ## Amendments, 2026-12-21
 

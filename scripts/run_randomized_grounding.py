@@ -155,7 +155,7 @@ def history(db: sqlite3.Connection, identity: str, end: int = prep.TOTAL) -> lis
         "SELECT id,plan,approval,idx,status,due,record,failure FROM attempts ORDER BY id"
     ).fetchall():
         resolution = resolved.pop(attempt, None)
-        if idx >= end:
+        if end <= idx < prep.TOTAL:
             continue
         if resolution is not None:
             digest, decided, basis, _ = resolution
@@ -168,6 +168,7 @@ def history(db: sqlite3.Connection, identity: str, end: int = prep.TOTAL) -> lis
         if (
             plan != identity
             or idx != position
+            or idx >= prep.TOTAL
             or status not in {"quota", "network", "done", "lost"}
         ):
             raise ValueError("plan mismatch or unresolved attempt: stop for reconciliation")

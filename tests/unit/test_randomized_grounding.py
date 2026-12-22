@@ -1195,6 +1195,23 @@ def test_pilot_report_ignores_an_unresolved_full_phase_call(db, exp):
         reporting.report(exp, db, "pilot")
 
 
+@pytest.mark.parametrize("status", ["pending", "quota"])
+@pytest.mark.parametrize("phase", ["pilot", "full"])
+def test_an_attempt_beyond_the_schedule_is_never_skipped(db, exp, phase, status):
+    for number, name in enumerate(("pilot", "full")):
+        receipt = run.pilot_receipt(run.history(db, exp.identity)) if number else None
+        run.run_phase(exp, db, name, approved(exp, name, receipt), lambda: fixture)
+    end = prep.PILOT if phase == "pilot" else prep.TOTAL
+    assert run.history(db, exp.identity, end)
+    with db:
+        db.execute(
+            "INSERT INTO attempts VALUES(?,?,'x',?,'2026-12-15T00:00:00+00:00',?,NULL,NULL,NULL)",
+            (prep.TOTAL + 1, exp.identity, prep.TOTAL, status),
+        )
+    with pytest.raises(ValueError, match="reconciliation"):
+        run.history(db, exp.identity, end)
+
+
 def _add_cut_off(results, model, condition, case):
     results["not_correct_or_cut_off_cases"][model][condition]["cut_off"].append(case)
     results["models"][model]["scores"][condition]["cut_off"] += 1

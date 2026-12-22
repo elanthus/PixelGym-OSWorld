@@ -134,8 +134,8 @@ prompt, scoring rule or input, prepare a new plan before proceeding.
 
 ## Verify without credentials
 
-Run these commands from the repository root. Verification checks the input bytes, policy
-sources, prompts and request order against the plan. Rehearsal uses deliberately invalid
+Run these commands from the repository root. Verification checks the input bytes, prompts, parser
+versions, limits and request order against the plan. Rehearsal uses deliberately invalid
 fixture responses and an in-memory journal. It tests retention without creating scores
 that could be mistaken for model evidence.
 

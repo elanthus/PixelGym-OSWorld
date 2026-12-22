@@ -1,7 +1,7 @@
 # Behaviour cloning v3 (one change: train to convergence)
 
 - **Status:** proposed 2026-11-15. The owner approved implementing and running it on 2026-12-21.
-  No v3 result exists yet. It changes no layout, resolution, task, action space, or observation;
+  It ran on 2026-12-21 and 2026-12-22; see the [outcome](#outcome-2026-12-22). It changes no layout, resolution, task, action space, or observation;
   those would be scope changes.
 - **Runner:** [`scripts/run_bc_experiment_v3.py`](../scripts/run_bc_experiment_v3.py). The
   [amendments](#amendments-2026-12-21) below were made before any v3 training.
@@ -79,6 +79,31 @@ episode completes. A null or negative result is a fine outcome. If card-dependen
 stays low after convergence, the evidence would point next at helping the model locate the right
 card character, for example aligned crops of the card row and the focused field. That is a
 separate proposal and is not part of v3.
+
+## Outcome, 2026-12-22
+
+The [report](../artifacts/bc-experiment-v3/REPORT.md) is generated from the stored results. All
+gates passed. The four runs stopped after 19,500 to 34,000 steps because validation accuracy had
+stopped improving, not at the cap.
+
+- **No test episode completed:** 0/50 in each of the four runs.
+- **Key accuracy rose past the card-blind baseline in every run:** 84.8% in both standard runs,
+  against 81.3%, and 55.8% and 60.9% on held-out names, against 48.4%. Version 2 was below the
+  baseline on the standard split. Much of its shortfall there came from stopping early.
+- **Keys that need the card stayed mostly wrong.** Accuracy on them was 27.8% and 24.7% on the
+  standard split, and 33.9% and 36.7% on held-out names.
+- **What improved on the standard split was mostly text that recurs in training.** The policy got
+  every card-dependent company-name key right, and 96.6% or more of the e-mail keys, but every test
+  name there also occurs in training. On held-out names it got 45.1% and 40.8% of the company-name
+  keys right. Across both splits it got at most 16.9% of card-dependent phone keys and 5.5% of
+  tax-ID keys right.
+- **The first error moved later on the standard split only:** to a median of step 57 and step 72,
+  mostly in the e-mail and phone fields. On held-out names it is still almost always in the company
+  name, at a median of step 4 and step 5.
+
+Training length explains part of the version 2 result, but not the failure to complete a form. This
+is the case described above, where the evidence points next at helping the model locate the right
+card character. That would need its own proposal and approval.
 
 ## Amendments, 2026-12-21
 

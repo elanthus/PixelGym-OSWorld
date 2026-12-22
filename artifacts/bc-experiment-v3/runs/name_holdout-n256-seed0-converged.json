@@ -1,0 +1,1834 @@
+{
+  "best_validation_step": 16500,
+  "best_validation_step_accuracy": 0.8428571428571429,
+  "closed_loop": {
+    "episodes": 50,
+    "episodes_with_any_submission": 43,
+    "fields_total": 7,
+    "mean_fields_correct": 1.1,
+    "mean_steps": 200.0,
+    "per_episode": [
+      {
+        "fields_correct": 1,
+        "seed": 20004,
+        "steps": 200,
+        "submissions": 98,
+        "success": false
+      },
+      {
+        "fields_correct": 3,
+        "seed": 20009,
+        "steps": 200,
+        "submissions": 89,
+        "success": false
+      },
+      {
+        "fields_correct": 1,
+        "seed": 20010,
+        "steps": 200,
+        "submissions": 101,
+        "success": false
+      },
+      {
+        "fields_correct": 2,
+        "seed": 20015,
+        "steps": 200,
+        "submissions": 103,
+        "success": false
+      },
+      {
+        "fields_correct": 0,
+        "seed": 20037,
+        "steps": 200,
+        "submissions": 0,
+        "success": false
+      },
+      {
+        "fields_correct": 1,
+        "seed": 20038,
+        "steps": 200,
+        "submissions": 87,
+        "success": false
+      },
+      {
+        "fields_correct": 2,
+        "seed": 20043,
+        "steps": 200,
+        "submissions": 91,
+        "success": false
+      },
+      {
+        "fields_correct": 1,
+        "seed": 20044,
+        "steps": 200,
+        "submissions": 0,
+        "success": false
+      },
+      {
+        "fields_correct": 1,
+        "seed": 20045,
+        "steps": 200,
+        "submissions": 0,
+        "success": false
+      },
+      {
+        "fields_correct": 1,
+        "seed": 20048,
+        "steps": 200,
+        "submissions": 83,
+        "success": false
+      },
+      {
+        "fields_correct": 1,
+        "seed": 20051,
+        "steps": 200,
+        "submissions": 0,
+        "success": false
+      },
+      {
+        "fields_correct": 1,
+        "seed": 20057,
+        "steps": 200,
+        "submissions": 95,
+        "success": false
+      },
+      {
+        "fields_correct": 0,
+        "seed": 20070,
+        "steps": 200,
+        "submissions": 89,
+        "success": false
+      },
+      {
+        "fields_correct": 1,
+        "seed": 20078,
+        "steps": 200,
+        "submissions": 0,
+        "success": false
+      },
+      {
+        "fields_correct": 0,
+        "seed": 20082,
+        "steps": 200,
+        "submissions": 88,
+        "success": false
+      },
+      {
+        "fields_correct": 2,
+        "seed": 20083,
+        "steps": 200,
+        "submissions": 90,
+        "success": false
+      },
+      {
+        "fields_correct": 1,
+        "seed": 20084,
+        "steps": 200,
+        "submissions": 92,
+        "success": false
+      },
+      {
+        "fields_correct": 1,
+        "seed": 20088,
+        "steps": 200,
+        "submissions": 104,
+        "success": false
+      },
+      {
+        "fields_correct": 1,
+        "seed": 20092,
+        "steps": 200,
+        "submissions": 93,
+        "success": false
+      },
+      {
+        "fields_correct": 1,
+        "seed": 20093,
+        "steps": 200,
+        "submissions": 88,
+        "success": false
+      },
+      {
+        "fields_correct": 1,
+        "seed": 20095,
+        "steps": 200,
+        "submissions": 94,
+        "success": false
+      },
+      {
+        "fields_correct": 1,
+        "seed": 20098,
+        "steps": 200,
+        "submissions": 104,
+        "success": false
+      },
+      {
+        "fields_correct": 0,
+        "seed": 20099,
+        "steps": 200,
+        "submissions": 92,
+        "success": false
+      },
+      {
+        "fields_correct": 0,
+        "seed": 20102,
+        "steps": 200,
+        "submissions": 92,
+        "success": false
+      },
+      {
+        "fields_correct": 1,
+        "seed": 20107,
+        "steps": 200,
+        "submissions": 105,
+        "success": false
+      },
+      {
+        "fields_correct": 1,
+        "seed": 20112,
+        "steps": 200,
+        "submissions": 94,
+        "success": false
+      },
+      {
+        "fields_correct": 1,
+        "seed": 20117,
+        "steps": 200,
+        "submissions": 83,
+        "success": false
+      },
+      {
+        "fields_correct": 1,
+        "seed": 20120,
+        "steps": 200,
+        "submissions": 85,
+        "success": false
+      },
+      {
+        "fields_correct": 2,
+        "seed": 20122,
+        "steps": 200,
+        "submissions": 8,
+        "success": false
+      },
+      {
+        "fields_correct": 1,
+        "seed": 20123,
+        "steps": 200,
+        "submissions": 0,
+        "success": false
+      },
+      {
+        "fields_correct": 0,
+        "seed": 20125,
+        "steps": 200,
+        "submissions": 90,
+        "success": false
+      },
+      {
+        "fields_correct": 2,
+        "seed": 20126,
+        "steps": 200,
+        "submissions": 88,
+        "success": false
+      },
+      {
+        "fields_correct": 2,
+        "seed": 20128,
+        "steps": 200,
+        "submissions": 97,
+        "success": false
+      },
+      {
+        "fields_correct": 1,
+        "seed": 20129,
+        "steps": 200,
+        "submissions": 90,
+        "success": false
+      },
+      {
+        "fields_correct": 1,
+        "seed": 20138,
+        "steps": 200,
+        "submissions": 90,
+        "success": false
+      },
+      {
+        "fields_correct": 0,
+        "seed": 20139,
+        "steps": 200,
+        "submissions": 89,
+        "success": false
+      },
+      {
+        "fields_correct": 1,
+        "seed": 20141,
+        "steps": 200,
+        "submissions": 101,
+        "success": false
+      },
+      {
+        "fields_correct": 2,
+        "seed": 20147,
+        "steps": 200,
+        "submissions": 80,
+        "success": false
+      },
+      {
+        "fields_correct": 3,
+        "seed": 20149,
+        "steps": 200,
+        "submissions": 83,
+        "success": false
+      },
+      {
+        "fields_correct": 1,
+        "seed": 20155,
+        "steps": 200,
+        "submissions": 95,
+        "success": false
+      },
+      {
+        "fields_correct": 1,
+        "seed": 20164,
+        "steps": 200,
+        "submissions": 97,
+        "success": false
+      },
+      {
+        "fields_correct": 1,
+        "seed": 20168,
+        "steps": 200,
+        "submissions": 98,
+        "success": false
+      },
+      {
+        "fields_correct": 3,
+        "seed": 20177,
+        "steps": 200,
+        "submissions": 93,
+        "success": false
+      },
+      {
+        "fields_correct": 1,
+        "seed": 20184,
+        "steps": 200,
+        "submissions": 75,
+        "success": false
+      },
+      {
+        "fields_correct": 1,
+        "seed": 20186,
+        "steps": 200,
+        "submissions": 90,
+        "success": false
+      },
+      {
+        "fields_correct": 1,
+        "seed": 20189,
+        "steps": 200,
+        "submissions": 90,
+        "success": false
+      },
+      {
+        "fields_correct": 0,
+        "seed": 20194,
+        "steps": 200,
+        "submissions": 90,
+        "success": false
+      },
+      {
+        "fields_correct": 0,
+        "seed": 20195,
+        "steps": 200,
+        "submissions": 0,
+        "success": false
+      },
+      {
+        "fields_correct": 1,
+        "seed": 20199,
+        "steps": 200,
+        "submissions": 86,
+        "success": false
+      },
+      {
+        "fields_correct": 2,
+        "seed": 20200,
+        "steps": 200,
+        "submissions": 92,
+        "success": false
+      }
+    ],
+    "successes": 0
+  },
+  "demo_episodes": 256,
+  "demo_frames": 28002,
+  "device": "mps",
+  "evaluated_from_stored_weights": false,
+  "final_loss": 4.488500118255615,
+  "first_wrong_action": {
+    "by_field_for_keys": {
+      "company_name": 49,
+      "contact_email": 1
+    },
+    "by_kind": {
+      "key": 50
+    },
+    "by_oracle_click_widget": {},
+    "by_position_for_keys": {
+      "0": 8,
+      "1": 4,
+      "2-3": 17,
+      "4-7": 15,
+      "8-15": 6
+    },
+    "episodes": 50,
+    "episodes_with_frame_drift_before_first_wrong": 0,
+    "step_max": 41,
+    "step_median": 4,
+    "step_min": 1,
+    "with_wrong_action": 50
+  },
+  "first_wrong_action_per_episode": [
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "h",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "t",
+        "position": 4,
+        "step": 5
+      },
+      "frames_differing_before": 0,
+      "seed": 20004
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "C",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "B",
+        "position": 0,
+        "step": 1
+      },
+      "frames_differing_before": 0,
+      "seed": 20009
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "S",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": " ",
+        "position": 12,
+        "step": 13
+      },
+      "frames_differing_before": 0,
+      "seed": 20010
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "S",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": " ",
+        "position": 12,
+        "step": 13
+      },
+      "frames_differing_before": 0,
+      "seed": 20015
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "R",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": " ",
+        "position": 6,
+        "step": 7
+      },
+      "frames_differing_before": 0,
+      "seed": 20037
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "p",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "r",
+        "position": 2,
+        "step": 3
+      },
+      "frames_differing_before": 0,
+      "seed": 20038
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "l",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "a",
+        "position": 1,
+        "step": 2
+      },
+      "frames_differing_before": 0,
+      "seed": 20043
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "R",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": " ",
+        "position": 6,
+        "step": 7
+      },
+      "frames_differing_before": 0,
+      "seed": 20044
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "l",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "a",
+        "position": 1,
+        "step": 2
+      },
+      "frames_differing_before": 0,
+      "seed": 20045
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "H",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": " ",
+        "position": 6,
+        "step": 7
+      },
+      "frames_differing_before": 0,
+      "seed": 20048
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "C",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "B",
+        "position": 0,
+        "step": 1
+      },
+      "frames_differing_before": 0,
+      "seed": 20051
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "h",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "t",
+        "position": 4,
+        "step": 5
+      },
+      "frames_differing_before": 0,
+      "seed": 20057
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "h",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "t",
+        "position": 4,
+        "step": 5
+      },
+      "frames_differing_before": 0,
+      "seed": 20070
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "C",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "B",
+        "position": 0,
+        "step": 1
+      },
+      "frames_differing_before": 0,
+      "seed": 20078
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "v",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "r",
+        "position": 3,
+        "step": 4
+      },
+      "frames_differing_before": 0,
+      "seed": 20082
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "v",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "r",
+        "position": 3,
+        "step": 4
+      },
+      "frames_differing_before": 0,
+      "seed": 20083
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "v",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "r",
+        "position": 3,
+        "step": 4
+      },
+      "frames_differing_before": 0,
+      "seed": 20084
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "t",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "i",
+        "position": 5,
+        "step": 6
+      },
+      "frames_differing_before": 0,
+      "seed": 20088
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "d",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "p",
+        "position": 2,
+        "step": 3
+      },
+      "frames_differing_before": 0,
+      "seed": 20092
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "b",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "n",
+        "position": 3,
+        "step": 4
+      },
+      "frames_differing_before": 0,
+      "seed": 20093
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "d",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "p",
+        "position": 2,
+        "step": 3
+      },
+      "frames_differing_before": 0,
+      "seed": 20095
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "S",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": " ",
+        "position": 12,
+        "step": 13
+      },
+      "frames_differing_before": 0,
+      "seed": 20098
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "h",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "t",
+        "position": 4,
+        "step": 5
+      },
+      "frames_differing_before": 0,
+      "seed": 20099
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "b",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "n",
+        "position": 3,
+        "step": 4
+      },
+      "frames_differing_before": 0,
+      "seed": 20102
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "S",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": " ",
+        "position": 12,
+        "step": 13
+      },
+      "frames_differing_before": 0,
+      "seed": 20107
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "a",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "o",
+        "position": 8,
+        "step": 9
+      },
+      "frames_differing_before": 0,
+      "seed": 20112
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "R",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": " ",
+        "position": 6,
+        "step": 7
+      },
+      "frames_differing_before": 0,
+      "seed": 20117
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "R",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": " ",
+        "position": 6,
+        "step": 7
+      },
+      "frames_differing_before": 0,
+      "seed": 20120
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "d",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "p",
+        "position": 2,
+        "step": 3
+      },
+      "frames_differing_before": 0,
+      "seed": 20122
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "C",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "B",
+        "position": 0,
+        "step": 1
+      },
+      "frames_differing_before": 0,
+      "seed": 20123
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "h",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "t",
+        "position": 4,
+        "step": 5
+      },
+      "frames_differing_before": 0,
+      "seed": 20125
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "b",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "n",
+        "position": 3,
+        "step": 4
+      },
+      "frames_differing_before": 0,
+      "seed": 20126
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "h",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "t",
+        "position": 4,
+        "step": 5
+      },
+      "frames_differing_before": 0,
+      "seed": 20128
+    },
+    {
+      "first_wrong": {
+        "field": "contact_email",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "a",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "i",
+        "position": 11,
+        "step": 41
+      },
+      "frames_differing_before": 0,
+      "seed": 20129
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "b",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "n",
+        "position": 3,
+        "step": 4
+      },
+      "frames_differing_before": 0,
+      "seed": 20138
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "v",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "r",
+        "position": 3,
+        "step": 4
+      },
+      "frames_differing_before": 0,
+      "seed": 20139
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "A",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "S",
+        "position": 0,
+        "step": 1
+      },
+      "frames_differing_before": 0,
+      "seed": 20141
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "G",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "B",
+        "position": 0,
+        "step": 1
+      },
+      "frames_differing_before": 0,
+      "seed": 20147
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "G",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "B",
+        "position": 0,
+        "step": 1
+      },
+      "frames_differing_before": 0,
+      "seed": 20149
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "l",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "a",
+        "position": 1,
+        "step": 2
+      },
+      "frames_differing_before": 0,
+      "seed": 20155
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "A",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "S",
+        "position": 0,
+        "step": 1
+      },
+      "frames_differing_before": 0,
+      "seed": 20164
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "h",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "t",
+        "position": 4,
+        "step": 5
+      },
+      "frames_differing_before": 0,
+      "seed": 20168
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "d",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "p",
+        "position": 2,
+        "step": 3
+      },
+      "frames_differing_before": 0,
+      "seed": 20177
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "H",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": " ",
+        "position": 6,
+        "step": 7
+      },
+      "frames_differing_before": 0,
+      "seed": 20184
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "v",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "r",
+        "position": 3,
+        "step": 4
+      },
+      "frames_differing_before": 0,
+      "seed": 20186
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "b",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "n",
+        "position": 3,
+        "step": 4
+      },
+      "frames_differing_before": 0,
+      "seed": 20189
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "b",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "n",
+        "position": 3,
+        "step": 4
+      },
+      "frames_differing_before": 0,
+      "seed": 20194
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "d",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "p",
+        "position": 2,
+        "step": 3
+      },
+      "frames_differing_before": 0,
+      "seed": 20195
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "R",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": " ",
+        "position": 6,
+        "step": 7
+      },
+      "frames_differing_before": 0,
+      "seed": 20199
+    },
+    {
+      "first_wrong": {
+        "field": "company_name",
+        "kind": "key",
+        "oracle_action_type": "KEY",
+        "oracle_click_widget": null,
+        "oracle_key": "l",
+        "policy_action_type": "KEY",
+        "policy_click_widget": null,
+        "policy_key": "a",
+        "position": 1,
+        "step": 2
+      },
+      "frames_differing_before": 0,
+      "seed": 20200
+    }
+  ],
+  "git_revision": "b4ff067604cfe40f066627c140e84219bfe34648",
+  "host": {
+    "device": "mps",
+    "machine": "arm64",
+    "numpy": "1.26.4",
+    "python": "3.12.16",
+    "release": "27.0.0",
+    "system": "Darwin",
+    "torch": "2.15.0"
+  },
+  "keys": {
+    "by_baseline_guess": {
+      "correct_key_is_baseline_guess": {
+        "baseline_correct": 2371,
+        "baseline_only": 494,
+        "both_correct": 1877,
+        "frames": 2371,
+        "neither": 0,
+        "policy_correct": 1877,
+        "policy_only": 0
+      },
+      "correct_key_is_not_baseline_guess": {
+        "baseline_correct": 0,
+        "baseline_only": 0,
+        "both_correct": 0,
+        "frames": 2526,
+        "neither": 1669,
+        "policy_correct": 857,
+        "policy_only": 857
+      }
+    },
+    "by_field": {
+      "company_name": {
+        "baseline_correct": 574,
+        "baseline_only": 172,
+        "both_correct": 402,
+        "frames": 1283,
+        "neither": 389,
+        "policy_correct": 722,
+        "policy_only": 320
+      },
+      "contact_email": {
+        "baseline_correct": 1174,
+        "baseline_only": 301,
+        "both_correct": 873,
+        "frames": 2214,
+        "neither": 593,
+        "policy_correct": 1320,
+        "policy_only": 447
+      },
+      "contact_phone": {
+        "baseline_correct": 412,
+        "baseline_only": 14,
+        "both_correct": 398,
+        "frames": 750,
+        "neither": 281,
+        "policy_correct": 455,
+        "policy_only": 57
+      },
+      "country": {
+        "baseline_correct": 9,
+        "baseline_only": 5,
+        "both_correct": 4,
+        "frames": 50,
+        "neither": 30,
+        "policy_correct": 15,
+        "policy_only": 11
+      },
+      "tax_id": {
+        "baseline_correct": 202,
+        "baseline_only": 2,
+        "both_correct": 200,
+        "frames": 600,
+        "neither": 376,
+        "policy_correct": 222,
+        "policy_only": 22
+      }
+    },
+    "by_position": {
+      "0": {
+        "baseline_correct": 172,
+        "baseline_only": 9,
+        "both_correct": 163,
+        "frames": 250,
+        "neither": 34,
+        "policy_correct": 207,
+        "policy_only": 44
+      },
+      "1": {
+        "baseline_correct": 193,
+        "baseline_only": 6,
+        "both_correct": 187,
+        "frames": 200,
+        "neither": 0,
+        "policy_correct": 194,
+        "policy_only": 7
+      },
+      "16+": {
+        "baseline_correct": 418,
+        "baseline_only": 188,
+        "both_correct": 230,
+        "frames": 1897,
+        "neither": 861,
+        "policy_correct": 848,
+        "policy_only": 618
+      },
+      "2-3": {
+        "baseline_correct": 400,
+        "baseline_only": 28,
+        "both_correct": 372,
+        "frames": 400,
+        "neither": 0,
+        "policy_correct": 372,
+        "policy_only": 0
+      },
+      "4-7": {
+        "baseline_correct": 559,
+        "baseline_only": 70,
+        "both_correct": 489,
+        "frames": 800,
+        "neither": 227,
+        "policy_correct": 503,
+        "policy_only": 14
+      },
+      "8-15": {
+        "baseline_correct": 629,
+        "baseline_only": 193,
+        "both_correct": 436,
+        "frames": 1350,
+        "neither": 547,
+        "policy_correct": 610,
+        "policy_only": 174
+      }
+    },
+    "overall": {
+      "baseline_correct": 2371,
+      "baseline_only": 494,
+      "both_correct": 1877,
+      "frames": 4897,
+      "neither": 1669,
+      "policy_correct": 2734,
+      "policy_only": 857
+    }
+  },
+  "name": "name_holdout-n256-seed0-converged",
+  "parameters": 3706475,
+  "predictions": "name_holdout-n256-seed0-converged.json",
+  "recorded_at": "2026-12-22T14:31:26.683289+00:00",
+  "schema_version": "pixelgym-bc-experiment-v3",
+  "split": "name_holdout",
+  "steps": 19500,
+  "stop_reason": "no_validation_improvement",
+  "teacher_forced": {
+    "action_type_accuracy": 0.991835959749383,
+    "click_frames": 370,
+    "click_target_accuracy": 0.8594594594594595,
+    "frames": 5267,
+    "key_accuracy": 0.55830100061262,
+    "key_frames": 4897,
+    "step_accuracy": 0.5733814315549649
+  },
+  "total_seconds": 7955.979962625075,
+  "train_seconds": 7790.684877374908,
+  "training_seed": 0,
+  "validation_curve": [
+    {
+      "action_type_accuracy": 0.9542857142857143,
+      "click_frames": 238,
+      "click_target_accuracy": 0.865546218487395,
+      "frames": 3500,
+      "key_accuracy": 0.10331085223789087,
+      "key_frames": 3262,
+      "loss": 7.47007942199707,
+      "seconds": 201.80972308292985,
+      "step": 500,
+      "step_accuracy": 0.11742857142857142
+    },
+    {
+      "action_type_accuracy": 0.9617142857142857,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8865546218487395,
+      "frames": 3500,
+      "key_accuracy": 0.1888412017167382,
+      "key_frames": 3262,
+      "loss": 6.918083667755127,
+      "seconds": 401.13261729083024,
+      "step": 1000,
+      "step_accuracy": 0.21771428571428572
+    },
+    {
+      "action_type_accuracy": 0.9777142857142858,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8571428571428571,
+      "frames": 3500,
+      "key_accuracy": 0.18362967504598407,
+      "key_frames": 3262,
+      "loss": 6.975796699523926,
+      "seconds": 600.1797941250261,
+      "step": 1500,
+      "step_accuracy": 0.20857142857142857
+    },
+    {
+      "action_type_accuracy": 0.9868571428571429,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8361344537815126,
+      "frames": 3500,
+      "key_accuracy": 0.33323114653586755,
+      "key_frames": 3262,
+      "loss": 6.09377384185791,
+      "seconds": 801.6000289160293,
+      "step": 2000,
+      "step_accuracy": 0.3545714285714286
+    },
+    {
+      "action_type_accuracy": 0.9888571428571429,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8487394957983193,
+      "frames": 3500,
+      "key_accuracy": 0.37124463519313305,
+      "key_frames": 3262,
+      "loss": 5.927737712860107,
+      "seconds": 1004.0867746248841,
+      "step": 2500,
+      "step_accuracy": 0.3962857142857143
+    },
+    {
+      "action_type_accuracy": 0.994,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8529411764705882,
+      "frames": 3500,
+      "key_accuracy": 0.41416309012875535,
+      "key_frames": 3262,
+      "loss": 5.950805187225342,
+      "seconds": 1203.1725776249077,
+      "step": 3000,
+      "step_accuracy": 0.43942857142857145
+    },
+    {
+      "action_type_accuracy": 0.9945714285714286,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8445378151260504,
+      "frames": 3500,
+      "key_accuracy": 0.4497240956468424,
+      "key_frames": 3262,
+      "loss": 6.225564479827881,
+      "seconds": 1403.1593646658584,
+      "step": 3500,
+      "step_accuracy": 0.4717142857142857
+    },
+    {
+      "action_type_accuracy": 0.994,
+      "click_frames": 238,
+      "click_target_accuracy": 0.865546218487395,
+      "frames": 3500,
+      "key_accuracy": 0.4757817290006131,
+      "key_frames": 3262,
+      "loss": 5.558359146118164,
+      "seconds": 1600.6921258750372,
+      "step": 4000,
+      "step_accuracy": 0.4977142857142857
+    },
+    {
+      "action_type_accuracy": 0.9968571428571429,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8319327731092437,
+      "frames": 3500,
+      "key_accuracy": 0.5162477007970571,
+      "key_frames": 3262,
+      "loss": 5.5214691162109375,
+      "seconds": 1797.7493602908216,
+      "step": 4500,
+      "step_accuracy": 0.5351428571428571
+    },
+    {
+      "action_type_accuracy": 0.9957142857142857,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8361344537815126,
+      "frames": 3500,
+      "key_accuracy": 0.5257510729613734,
+      "key_frames": 3262,
+      "loss": 5.214687347412109,
+      "seconds": 1994.1597954998724,
+      "step": 5000,
+      "step_accuracy": 0.5431428571428571
+    },
+    {
+      "action_type_accuracy": 0.992,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8403361344537815,
+      "frames": 3500,
+      "key_accuracy": 0.5147148988350705,
+      "key_frames": 3262,
+      "loss": 5.388049125671387,
+      "seconds": 2191.591631457908,
+      "step": 5500,
+      "step_accuracy": 0.5302857142857142
+    },
+    {
+      "action_type_accuracy": 0.996,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8445378151260504,
+      "frames": 3500,
+      "key_accuracy": 0.5839975475168608,
+      "key_frames": 3262,
+      "loss": 5.231019020080566,
+      "seconds": 2387.853081499925,
+      "step": 6000,
+      "step_accuracy": 0.5988571428571429
+    },
+    {
+      "action_type_accuracy": 0.9965714285714286,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8487394957983193,
+      "frames": 3500,
+      "key_accuracy": 0.6164929491109749,
+      "key_frames": 3262,
+      "loss": 4.885300636291504,
+      "seconds": 2584.5791831659153,
+      "step": 6500,
+      "step_accuracy": 0.6288571428571429
+    },
+    {
+      "action_type_accuracy": 0.9974285714285714,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8571428571428571,
+      "frames": 3500,
+      "key_accuracy": 0.6391784181483753,
+      "key_frames": 3262,
+      "loss": 4.424349308013916,
+      "seconds": 2781.1887396250386,
+      "step": 7000,
+      "step_accuracy": 0.6514285714285715
+    },
+    {
+      "action_type_accuracy": 0.9957142857142857,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8361344537815126,
+      "frames": 3500,
+      "key_accuracy": 0.6566523605150214,
+      "key_frames": 3262,
+      "loss": 4.994691848754883,
+      "seconds": 2977.226038957946,
+      "step": 7500,
+      "step_accuracy": 0.6645714285714286
+    },
+    {
+      "action_type_accuracy": 0.9962857142857143,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8403361344537815,
+      "frames": 3500,
+      "key_accuracy": 0.6640098099325568,
+      "key_frames": 3262,
+      "loss": 4.947912693023682,
+      "seconds": 3176.8514298328664,
+      "step": 8000,
+      "step_accuracy": 0.674
+    },
+    {
+      "action_type_accuracy": 0.9971428571428571,
+      "click_frames": 238,
+      "click_target_accuracy": 0.865546218487395,
+      "frames": 3500,
+      "key_accuracy": 0.7020232985898222,
+      "key_frames": 3262,
+      "loss": 3.7765021324157715,
+      "seconds": 3377.1145439578686,
+      "step": 8500,
+      "step_accuracy": 0.712
+    },
+    {
+      "action_type_accuracy": 0.9991428571428571,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8529411764705882,
+      "frames": 3500,
+      "key_accuracy": 0.7225628448804414,
+      "key_frames": 3262,
+      "loss": 5.135717868804932,
+      "seconds": 3575.7436796659604,
+      "step": 9000,
+      "step_accuracy": 0.7305714285714285
+    },
+    {
+      "action_type_accuracy": 0.998,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8739495798319328,
+      "frames": 3500,
+      "key_accuracy": 0.7378908645003066,
+      "key_frames": 3262,
+      "loss": 5.130618572235107,
+      "seconds": 3774.6262819578405,
+      "step": 9500,
+      "step_accuracy": 0.746
+    },
+    {
+      "action_type_accuracy": 0.9985714285714286,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8487394957983193,
+      "frames": 3500,
+      "key_accuracy": 0.7182709993868792,
+      "key_frames": 3262,
+      "loss": 5.570751667022705,
+      "seconds": 3974.465020790929,
+      "step": 10000,
+      "step_accuracy": 0.7257142857142858
+    },
+    {
+      "action_type_accuracy": 0.9985714285714286,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8697478991596639,
+      "frames": 3500,
+      "key_accuracy": 0.7642550582464746,
+      "key_frames": 3262,
+      "loss": 4.703768730163574,
+      "seconds": 4178.16489716596,
+      "step": 10500,
+      "step_accuracy": 0.77
+    },
+    {
+      "action_type_accuracy": 0.9985714285714286,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8487394957983193,
+      "frames": 3500,
+      "key_accuracy": 0.7624156958920908,
+      "key_frames": 3262,
+      "loss": 4.896727085113525,
+      "seconds": 4377.811965707922,
+      "step": 11000,
+      "step_accuracy": 0.768
+    },
+    {
+      "action_type_accuracy": 0.9997142857142857,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8529411764705882,
+      "frames": 3500,
+      "key_accuracy": 0.7851011649294911,
+      "key_frames": 3262,
+      "loss": 5.051135063171387,
+      "seconds": 4576.250764166005,
+      "step": 11500,
+      "step_accuracy": 0.7897142857142857
+    },
+    {
+      "action_type_accuracy": 0.9982857142857143,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8277310924369747,
+      "frames": 3500,
+      "key_accuracy": 0.7881667688534642,
+      "key_frames": 3262,
+      "loss": 4.486900329589844,
+      "seconds": 4777.812488332856,
+      "step": 12000,
+      "step_accuracy": 0.7894285714285715
+    },
+    {
+      "action_type_accuracy": 0.9997142857142857,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8487394957983193,
+      "frames": 3500,
+      "key_accuracy": 0.7795830778663396,
+      "key_frames": 3262,
+      "loss": 4.813107490539551,
+      "seconds": 4979.079548374983,
+      "step": 12500,
+      "step_accuracy": 0.784
+    },
+    {
+      "action_type_accuracy": 0.9991428571428571,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8529411764705882,
+      "frames": 3500,
+      "key_accuracy": 0.8087063151440834,
+      "key_frames": 3262,
+      "loss": 5.098738193511963,
+      "seconds": 5176.850898040924,
+      "step": 13000,
+      "step_accuracy": 0.8108571428571428
+    },
+    {
+      "action_type_accuracy": 0.9997142857142857,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8571428571428571,
+      "frames": 3500,
+      "key_accuracy": 0.8071735131820968,
+      "key_frames": 3262,
+      "loss": 3.239733934402466,
+      "seconds": 5374.285988374846,
+      "step": 13500,
+      "step_accuracy": 0.8105714285714286
+    },
+    {
+      "action_type_accuracy": 0.9988571428571429,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8529411764705882,
+      "frames": 3500,
+      "key_accuracy": 0.7952176578786021,
+      "key_frames": 3262,
+      "loss": 4.318296432495117,
+      "seconds": 5572.080928415991,
+      "step": 14000,
+      "step_accuracy": 0.7988571428571428
+    },
+    {
+      "action_type_accuracy": 0.9948571428571429,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8739495798319328,
+      "frames": 3500,
+      "key_accuracy": 0.7798896382587369,
+      "key_frames": 3262,
+      "loss": 4.791733741760254,
+      "seconds": 5773.556767500006,
+      "step": 14500,
+      "step_accuracy": 0.7811428571428571
+    },
+    {
+      "action_type_accuracy": 0.9982857142857143,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8613445378151261,
+      "frames": 3500,
+      "key_accuracy": 0.7927651747394237,
+      "key_frames": 3262,
+      "loss": 4.446598529815674,
+      "seconds": 5976.594091624953,
+      "step": 15000,
+      "step_accuracy": 0.7957142857142857
+    },
+    {
+      "action_type_accuracy": 0.9982857142857143,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8571428571428571,
+      "frames": 3500,
+      "key_accuracy": 0.8142244022072348,
+      "key_frames": 3262,
+      "loss": 4.20408821105957,
+      "seconds": 6179.1038757909555,
+      "step": 15500,
+      "step_accuracy": 0.8157142857142857
+    },
+    {
+      "action_type_accuracy": 0.9991428571428571,
+      "click_frames": 238,
+      "click_target_accuracy": 0.865546218487395,
+      "frames": 3500,
+      "key_accuracy": 0.8344573881054568,
+      "key_frames": 3262,
+      "loss": 4.938525676727295,
+      "seconds": 6380.132810499985,
+      "step": 16000,
+      "step_accuracy": 0.8357142857142857
+    },
+    {
+      "action_type_accuracy": 0.9997142857142857,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8571428571428571,
+      "frames": 3500,
+      "key_accuracy": 0.8421213979153893,
+      "key_frames": 3262,
+      "loss": 4.47833251953125,
+      "seconds": 6580.303769249935,
+      "step": 16500,
+      "step_accuracy": 0.8428571428571429
+    },
+    {
+      "action_type_accuracy": 0.998,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8277310924369747,
+      "frames": 3500,
+      "key_accuracy": 0.8240343347639485,
+      "key_frames": 3262,
+      "loss": 5.062796592712402,
+      "seconds": 6780.977893082891,
+      "step": 17000,
+      "step_accuracy": 0.8228571428571428
+    },
+    {
+      "action_type_accuracy": 0.9994285714285714,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8529411764705882,
+      "frames": 3500,
+      "key_accuracy": 0.8320049049662783,
+      "key_frames": 3262,
+      "loss": 4.980794429779053,
+      "seconds": 6981.71168349986,
+      "step": 17500,
+      "step_accuracy": 0.8328571428571429
+    },
+    {
+      "action_type_accuracy": 0.9988571428571429,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8361344537815126,
+      "frames": 3500,
+      "key_accuracy": 0.8228080931943593,
+      "key_frames": 3262,
+      "loss": 4.825784206390381,
+      "seconds": 7182.542430707952,
+      "step": 18000,
+      "step_accuracy": 0.8225714285714286
+    },
+    {
+      "action_type_accuracy": 0.998,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8361344537815126,
+      "frames": 3500,
+      "key_accuracy": 0.8105456774984672,
+      "key_frames": 3262,
+      "loss": 4.831674098968506,
+      "seconds": 7385.865281124832,
+      "step": 18500,
+      "step_accuracy": 0.8102857142857143
+    },
+    {
+      "action_type_accuracy": 0.9988571428571429,
+      "click_frames": 238,
+      "click_target_accuracy": 0.8613445378151261,
+      "frames": 3500,
+      "key_accuracy": 0.8218884120171673,
+      "key_frames": 3262,
+      "loss": 4.672765254974365,
+      "seconds": 7588.517296707956,
+      "step": 19000,
+      "step_accuracy": 0.8234285714285714
+    },
+    {
+      "action_type_accuracy": 0.9994285714285714,
+      "click_frames": 238,
+      "click_target_accuracy": 0.865546218487395,
+      "frames": 3500,
+      "key_accuracy": 0.8412017167381974,
+      "key_frames": 3262,
+      "loss": 4.488500118255615,
+      "seconds": 7790.679007374914,
+      "step": 19500,
+      "step_accuracy": 0.8422857142857143
+    }
+  ],
+  "weights": {
+    "bytes": 14959921,
+    "path": ".cache/bc-experiment-v3/weights/b4ff067604cf/name_holdout-n256-seed0-converged.pt",
+    "sha256": "93e7b7626c7b8f0d54d2306a617a70b73f8c8ef7f822197e388420ed6ebee6f3"
+  },
+  "worktree_clean": true
+}

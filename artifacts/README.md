@@ -35,6 +35,7 @@ capture, a calibration campaign, or a release record, retained on purpose. Use t
 | Environment validation | [osworld-guest-check-2026-11-11/README.md](osworld-guest-check-2026-11-11/README.md) | Earlier guest check at `627e09b`, before the guest page changed: golden reward timing and seven fake-versus-guest sequences |
 | Throughput | [throughput/REPORT.md](throughput/REPORT.md) | Fake-backend throughput and renderer byte identity |
 | Learning | [bc-experiment/REPORT.md](bc-experiment/REPORT.md) | Behaviour-cloning experiment |
+| Learning | [bc-experiment-v3/REPORT.md](bc-experiment-v3/REPORT.md) | Behaviour cloning trained until validation accuracy stops improving, against version 2; [evidence note](bc-experiment-v3/README.md) |
 | Grounding v2 design (not run) | [grounding-v2-protocol.md](grounding-v2-protocol.md) | Crossed allocation protocol |
 | Grounding v2 design (not run) | [grounding-v2-manifest.json](grounding-v2-manifest.json) | Crossed allocation manifest |
 | Platform | [platform/architecture.md](platform/architecture.md) | Platform architecture |

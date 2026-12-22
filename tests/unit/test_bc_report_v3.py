@@ -10,12 +10,12 @@ from scripts import generate_bc_report_v3 as report
 
 @pytest.fixture(scope="module")
 def v2():
-    return json.loads(report.V2_RESULTS.read_text())
+    return json.loads(report.V2_RESULTS.read_text(encoding="utf-8"))
 
 
 @pytest.fixture(scope="module")
 def diagnosis():
-    return json.loads(report.V2_DIAGNOSIS.read_text())
+    return json.loads(report.V2_DIAGNOSIS.read_text(encoding="utf-8"))
 
 
 @pytest.fixture
@@ -110,14 +110,20 @@ def test_a_run_with_no_wrong_action_and_a_short_curve_renders(results, v2, diagn
 
 def test_stored_report_matches_the_stored_results(v2, diagnosis):
     folder = report.REPO_ROOT / report.DEFAULT_INPUT.parent
-    stored = json.loads((folder / "results.json").read_text())
-    assert (folder / "REPORT.md").read_text() == report.render(stored, v2, diagnosis)
+    stored = json.loads((folder / "results.json").read_text(encoding="utf-8"))
+    assert (folder / "REPORT.md").read_text(encoding="utf-8") == report.render(
+        stored, v2, diagnosis
+    )
     predictions = folder / "predictions"
     for run in stored["runs"]:
-        assert run == json.loads((folder / "runs" / f"{run['name']}.json").read_text())
-        frames = json.loads((predictions / f"{run['name']}.json").read_text())["key"]
+        assert run == json.loads(
+            (folder / "runs" / f"{run['name']}.json").read_text(encoding="utf-8")
+        )
+        frames = json.loads((predictions / f"{run['name']}.json").read_text(encoding="utf-8"))[
+            "key"
+        ]
         assert len(frames) == run["teacher_forced"]["frames"]
-    sums = (folder / "private-copy-SHA256SUMS").read_text().splitlines()
+    sums = (folder / "private-copy-SHA256SUMS").read_text(encoding="utf-8").splitlines()
     recorded = {line.split("  ")[1]: line.split("  ")[0] for line in sums}
     for run in stored["runs"]:
         assert recorded[f"weights/{run['name']}.pt"] == run["weights"]["sha256"]

@@ -30,6 +30,7 @@ capture, a calibration campaign, or a release record, retained on purpose. Use t
 | Grounding v1 experiment | [grounding-lookup-baseline-v1.md](grounding-lookup-baseline-v1.md) | Post-hoc no-image baseline: a lookup by instruction text, leaving one task seed out |
 | Layout control | [grounding-layout-control-v1.json](grounding-layout-control-v1.json) | [Offline design](../docs/grounding-layout-control.md), per-screen controls and lookup scores on held-out layout families |
 | Agent rollouts (v5) | [grounding-v5-stateless-chance-ceiling-v1.md](grounding-v5-stateless-chance-ceiling-v1.md) | Chance level of the stateless arm against the three campaigns |
+| Agent rollouts (v5) | [grounding-v5-reference-visible-v1/admission.json](grounding-v5-reference-visible-v1/admission.json) | No-call admission of the control in which a stateless policy can succeed; [design](../docs/v5-stateless-control-proposal.md) |
 | Environment validation | [osworld-guest-check-2026-11-12/README.md](osworld-guest-check-2026-11-12/README.md) | OSWorld guest check on merged `main` (`d4e711e`), three attempts kept: golden reward timing and seven fake-versus-guest sequences |
 | Environment validation | [osworld-guest-check-2026-11-11/README.md](osworld-guest-check-2026-11-11/README.md) | Earlier guest check at `627e09b`, before the guest page changed: golden reward timing and seven fake-versus-guest sequences |
 | Throughput | [throughput/REPORT.md](throughput/REPORT.md) | Fake-backend throughput and renderer byte identity |

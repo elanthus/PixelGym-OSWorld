@@ -194,11 +194,65 @@ def _claims() -> Iterator[str]:
         "In every largest-training-set run, the first wrong action in every test episode "
         "was a company-name keystroke."
     )
+    yield from _longer_training_claims(training, largest)
 
     resume = _json("platform/seed-policy-fanout-evidence-v1.json")["resume_run"]
     assert resume["failed_command_exit_code"] != 0 and resume["resume_command_exit_code"] == 0
     ledger = resume["provider_ledger"]
     yield f"{ledger['attempts']} attempts and {ledger['unique_request_ids']} unique request IDs"
+
+
+def _longer_training_claims(training: list[dict[str, Any]], largest: int) -> Iterator[str]:
+    """The behavior-cloning v3 runs beside the v2 runs they retrain."""
+    longer = _json("bc-experiment-v3/results.json")
+    runs, baselines = longer["runs"], longer["gates"]["baselines"]
+    before = {
+        (r["split"], r["training_seed"]): r for r in training if r["demo_episodes"] == largest
+    }
+    after = {(r["split"], r["training_seed"]): r for r in runs}
+    assert len(after) == len(runs) and after.keys() == before.keys()
+    assert all(r["demo_episodes"] == largest for r in runs)
+    assert all(r["stop_reason"] == "no_validation_improvement" for r in runs)
+    (steps,) = {r["steps"] for r in before.values()}
+    yield f"Those runs stopped at {steps:,} steps."
+    episodes = [episode for r in runs for episode in r["closed_loop"]["per_episode"]]
+    successes = sum(episode["success"] for episode in episodes)
+    yield f"it still completed {successes}/{len(episodes)} episodes across {len(runs)} runs"
+    yield f"by training seed | {steps:,} steps | Until validation stopped improving |"
+
+    for cell, run in after.items():
+        old_seeds = [e["seed"] for e in before[cell]["closed_loop"]["per_episode"]]
+        assert [e["seed"] for e in run["closed_loop"]["per_episode"]] == old_seeds
+    names = {
+        "standard": "Company names that also occur in training",
+        "name_holdout": "Company names held out of training",
+    }
+    assert {split for split, _ in after} == names.keys()
+    for split, label in names.items():
+        seeds = sorted(seed for name, seed in after if name == split)
+        cells = []
+        for table in (before, after):
+            values = [table[split, seed]["teacher_forced"]["key_accuracy"] for seed in seeds]
+            cells.append(", ".join(f"{value:.1%}" for value in values))
+        baseline = baselines[split]["card_blind"]["teacher_forced"]["key_accuracy"]
+        assert all(after[split, s]["teacher_forced"]["key_accuracy"] > baseline for s in seeds)
+        yield f"| {label} | {cells[0]} | {cells[1]} | {baseline:.1%} |"
+
+    best = []
+    for field in ("contact_phone", "tax_id"):
+        rows = {r["name"]: r["keys"]["by_field"][field] for r in runs}
+        missed = {
+            name: (row["policy_only"], row["frames"] - row["baseline_correct"])
+            for name, row in rows.items()
+        }
+        name = max(missed, key=lambda name: missed[name][0] / missed[name][1])
+        best.append((name, *missed[name]))
+    (phone_run, phone, phones), (tax_run, tax, taxes) = best
+    assert phone_run == tax_run
+    yield (
+        f"the best longer run got {phone}/{phones} right for phone numbers and {tax}/{taxes} for "
+        "tax IDs"
+    )
 
 
 def _unchecked_numbers(section: str) -> list[str]:
@@ -231,6 +285,13 @@ def test_results_reject_swapped_randomized_scores() -> None:
     changed = _results().replace("299/300 | 227/300", "227/300 | 299/300", 1)
     assert changed != _results()
     with pytest.raises(AssertionError, match="Mark number on the marked image"):
+        _unchecked_numbers(changed)
+
+
+def test_results_reject_swapped_training_lengths() -> None:
+    changed = _results().replace("56.0%, 55.0% | 84.8%, 84.8%", "84.8%, 84.8% | 56.0%, 55.0%", 1)
+    assert changed != _results()
+    with pytest.raises(AssertionError, match="Company names that also occur in training"):
         _unchecked_numbers(changed)
 
 

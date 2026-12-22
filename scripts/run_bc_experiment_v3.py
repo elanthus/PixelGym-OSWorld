@@ -10,6 +10,9 @@ step budget and the stopping rule differ: each run trains from scratch and stops
     .venv/bin/python scripts/run_bc_experiment_v3.py train --split standard --training-seed 0
     .venv/bin/python scripts/run_bc_experiment_v3.py assemble
 
+``train`` stores its weights before evaluating them. If the evaluation fails, the same command
+finishes the run from those weights without training again.
+
 ``gates`` must pass before ``train`` scores a test frame. Its lookup-table gate reads the test
 demonstrations, as in version 2. ``train`` runs one configuration in its own process and refuses to
 overwrite a stored run. ``assemble`` combines the gates and all four runs into ``results.json`` and
@@ -323,8 +326,10 @@ def command_gates(output_dir: Path, processes: int) -> None:
     for path in (output_dir / "gates.json", output_dir / "gates-refused.json"):
         if path.exists():
             raise ExperimentError(f"{path} is already stored")
-    torch = bc._torch()
     source = source_state()
+    if not source["worktree_clean"]:
+        raise ExperimentError("tracked files are modified")
+    torch = bc._torch()
     started = time.perf_counter()
     targets = bc.cell_targets(bc.layout())
     digests: dict[str, str] = {}
@@ -405,34 +410,81 @@ def command_train(output_dir: Path, split: str, training_seed: int, processes: i
     record_path = output_dir / "runs" / f"{name}.json"
     predictions = output_dir / "predictions" / f"{name}.json"
     weights = CACHE_DIR / "weights" / source["git_revision"][:12] / f"{name}.pt"
+    checkpoint = weights.with_suffix(".json")
     # Checked before training, so a leftover file cannot fail the run after hours of work.
-    for path in (record_path, predictions, weights):
+    for path in (record_path, predictions):
         if path.exists():
             raise ExperimentError(f"{path} is already stored")
+    resumed = checkpoint.exists()
+    if weights.exists() and not resumed:
+        raise ExperimentError(f"{weights} is already stored")
     started = time.perf_counter()
     targets = bc.cell_targets(bc.layout())
     seeds = bc.split_seeds(split)
     demos = load_split(split, processes)
     check_demos(split, demos, gates["data_identity"]["v3_demo_sha256"])
-    print(f"training {name} frames={len(demos['train'])}", flush=True)
-    model, training = train_model(
-        torch,
-        demos["train"],
-        demos["validation"],
-        targets,
-        training_seed=training_seed,
-        max_steps=CONFIG.max_steps,
-        patience=CONFIG.patience_evaluations,
-    )
-    weights.parent.mkdir(parents=True, exist_ok=True)
-    with weights.open("xb") as file:
-        torch.save({k: v.detach().cpu() for k, v in model.state_dict().items()}, file)
-    weight_bytes = weights.read_bytes()
     dev = bc.device(torch)
+    if resumed:
+        # Training finished but its evaluation did not. Only the same experiment may pick it up.
+        stored = json.loads(checkpoint.read_text(encoding="utf-8"))
+        if stored["output_dir"] != str(output_dir.resolve()):
+            raise ExperimentError(f"{weights} belongs to {stored['output_dir']}")
+        if hashlib.sha256(weights.read_bytes()).hexdigest() != stored["weights"]["sha256"]:
+            raise ExperimentError(f"{weights} differs from its recorded SHA-256")
+        print(f"finishing {name} from its stored weights", flush=True)
+        model = bc.build_model(torch).to(dev)
+        model.load_state_dict(torch.load(weights, map_location=dev, weights_only=True))
+    else:
+        print(f"training {name} frames={len(demos['train'])}", flush=True)
+        model, training = train_model(
+            torch,
+            demos["train"],
+            demos["validation"],
+            targets,
+            training_seed=training_seed,
+            max_steps=CONFIG.max_steps,
+            patience=CONFIG.patience_evaluations,
+        )
+        weights.parent.mkdir(parents=True, exist_ok=True)
+        with weights.open("xb") as file:
+            torch.save({k: v.detach().cpu() for k, v in model.state_dict().items()}, file)
+        weight_bytes = weights.read_bytes()
+        stored = {
+            "output_dir": str(output_dir.resolve()),
+            "training": training,
+            "weights": {
+                "path": weights.as_posix(),
+                "bytes": len(weight_bytes),
+                "sha256": hashlib.sha256(weight_bytes).hexdigest(),
+            },
+        }
+        write_new(checkpoint, stored)
     test = demos["test"]
     predicted = bc.predict(torch, model, test.frames, dev)
     context = diagnosis.key_context(demos["train"], test, targets)
     first_wrong = diagnosis.first_wrong_actions(torch, model, dev, test, targets)
+    record = {
+        "schema_version": SCHEMA_VERSION,
+        **source,
+        "name": name,
+        "split": split,
+        "demo_episodes": CONFIG.demo_count,
+        "demo_frames": len(demos["train"]),
+        "training_seed": training_seed,
+        "host": host(torch),
+        **stored["training"],
+        "weights": stored["weights"],
+        "evaluated_from_stored_weights": resumed,
+        "predictions": predictions.name,
+        "teacher_forced": bc.step_metrics(test, *predicted, targets),
+        "keys": diagnosis.key_breakdown(test, context, predicted[2]),
+        "closed_loop": bc.closed_loop(bc.model_policy(torch, model, dev), seeds["test"]),
+        "first_wrong_action": diagnosis.summarize_first_wrong(first_wrong),
+        "first_wrong_action_per_episode": first_wrong,
+        "recorded_at": datetime.now(UTC).isoformat(),
+        "total_seconds": time.perf_counter() - started,
+    }
+    # Written only once everything has been computed, so a failed evaluation can be repeated.
     write_new(
         predictions,
         {
@@ -443,30 +495,6 @@ def command_train(output_dir: Path, split: str, training_seed: int, processes: i
         },
         compact=True,
     )
-    record = {
-        "schema_version": SCHEMA_VERSION,
-        **source,
-        "name": name,
-        "split": split,
-        "demo_episodes": CONFIG.demo_count,
-        "demo_frames": len(demos["train"]),
-        "training_seed": training_seed,
-        "host": host(torch),
-        **training,
-        "weights": {
-            "path": weights.as_posix(),
-            "bytes": len(weight_bytes),
-            "sha256": hashlib.sha256(weight_bytes).hexdigest(),
-        },
-        "predictions": predictions.name,
-        "teacher_forced": bc.step_metrics(test, *predicted, targets),
-        "keys": diagnosis.key_breakdown(test, context, predicted[2]),
-        "closed_loop": bc.closed_loop(bc.model_policy(torch, model, dev), seeds["test"]),
-        "first_wrong_action": diagnosis.summarize_first_wrong(first_wrong),
-        "first_wrong_action_per_episode": first_wrong,
-        "recorded_at": datetime.now(UTC).isoformat(),
-        "total_seconds": time.perf_counter() - started,
-    }
     write_new(record_path, record)
     loop = record["closed_loop"]
     print(f"stored {name}: success {loop['successes']}/{loop['episodes']}", flush=True)

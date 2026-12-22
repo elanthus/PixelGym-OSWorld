@@ -176,11 +176,66 @@ def test_training_refuses_leftover_outputs_and_ungated_demonstrations(
         path.unlink()
 
 
+def test_a_failed_evaluation_is_finished_from_the_stored_weights(
+    demo: bc.Demos, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pytest.importorskip("torch")
+    parts = {"train": demo, "validation": demo, "test": demo}
+    digests = {f"standard-{part}": v3.demos_digest(value) for part, value in parts.items()}
+    first, other = tmp_path / "first", tmp_path / "other"
+    for folder in (first, other):
+        _store(folder, data_identity={"v3_demo_sha256": digests})
+    monkeypatch.setattr(v3, "source_state", lambda: CLEAN)
+    monkeypatch.setattr(v3, "CACHE_DIR", tmp_path / "cache")
+    monkeypatch.setattr(v3, "CONFIG", replace(v3.CONFIG, max_steps=1))
+    monkeypatch.setattr(v3, "load_split", lambda split, processes: parts)
+
+    def crash(*args: Any) -> None:
+        raise RuntimeError("evaluation crashed")
+
+    monkeypatch.setattr(bc, "closed_loop", crash)
+    with pytest.raises(RuntimeError, match="evaluation crashed"):
+        v3.command_train(first, "standard", 0, 1)
+    name = v3.run_name("standard", 0)
+    assert not (first / "runs").exists() and not (first / "predictions").exists()
+    (weights,) = (tmp_path / "cache").rglob("*.pt")
+    saved = weights.read_bytes()
+
+    monkeypatch.setattr(v3, "train_model", lambda *a, **k: pytest.fail("trained again"))
+    monkeypatch.setattr(bc, "closed_loop", lambda *args: {"successes": 0, "episodes": 50})
+    with pytest.raises(v3.ExperimentError, match="belongs to"):
+        v3.command_train(other, "standard", 0, 1)
+    weights.write_bytes(saved + b"x")
+    with pytest.raises(v3.ExperimentError, match="differs from its recorded SHA-256"):
+        v3.command_train(first, "standard", 0, 1)
+    weights.write_bytes(saved)
+    v3.command_train(first, "standard", 0, 1)
+    record = json.loads((first / "runs" / f"{name}.json").read_text())
+    assert record["evaluated_from_stored_weights"] is True
+    assert record["steps"] == 1 and record["stop_reason"] == "max_steps"
+    assert record["teacher_forced"]["frames"] == len(demo)
+    predictions = json.loads((first / "predictions" / f"{name}.json").read_text())
+    assert len(predictions["key"]) == len(demo)
+    assert weights.read_bytes() == saved
+    with pytest.raises(v3.ExperimentError, match="already stored"):
+        v3.command_train(first, "standard", 0, 1)
+
+
+def test_gates_refuse_modified_source_before_any_work(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(v3, "source_state", lambda: {**CLEAN, "worktree_clean": False})
+    monkeypatch.setattr(bc, "_torch", lambda: pytest.fail("work started"))
+    with pytest.raises(v3.ExperimentError, match="tracked files are modified"):
+        v3.command_gates(tmp_path, 1)
+
+
 def test_refused_gates_store_no_baseline_scores(
     demo: bc.Demos, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     parts = {"train": demo, "validation": demo, "test": demo}
     monkeypatch.setattr(bc, "_torch", lambda: None)
+    monkeypatch.setattr(v3, "source_state", lambda: CLEAN)
     monkeypatch.setattr(v3, "host", lambda torch: {})
     monkeypatch.setattr(v3, "load_split", lambda split, processes: parts)
     monkeypatch.setattr(v3, "data_identity", lambda digests, processes: {"passed": False})

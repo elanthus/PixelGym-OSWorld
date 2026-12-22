@@ -223,6 +223,7 @@ def cut_off(
     first = [e for e in events[: asks[0]] if e in answers]
     blocks = [b for e in answers for b in e["message"]["content"]]
     messages = [events[i]["message"]["content"] for i in asks]
+    session = events[0].get("session_id")
     if not (
         set(parsed.policy_violations) <= CUT_OFF_VIOLATIONS
         and first
@@ -232,7 +233,9 @@ def cut_off(
         and all(e["message"]["model"] == HAIKU for e in answers)
         and all(b["type"] == "thinking" or isinstance(b.get("text"), str) for b in blocks)
         and set(result.get("modelUsage") or {}) == {HAIKU}
-        and len({e.get("session_id") for e in events}) == 1
+        and isinstance(session, str)
+        and session.strip()
+        and all(e.get("session_id") == session for e in events)
         and result.get("num_turns") == len(asks) + 1
         and code == len(gave_up)
         and result.get("is_error") is bool(gave_up)

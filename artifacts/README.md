@@ -35,6 +35,7 @@ capture, a calibration campaign, or a release record, retained on purpose. Use t
 | Environment validation | [osworld-guest-check-2026-11-11/README.md](osworld-guest-check-2026-11-11/README.md) | Earlier guest check at `627e09b`, before the guest page changed: golden reward timing and seven fake-versus-guest sequences |
 | Throughput | [throughput/REPORT.md](throughput/REPORT.md) | Fake-backend throughput and renderer byte identity |
 | Learning | [bc-experiment/REPORT.md](bc-experiment/REPORT.md) | Behaviour-cloning experiment |
+| Learning | [bc-experiment-v3/REPORT.md](bc-experiment-v3/REPORT.md) | Behaviour cloning trained until validation accuracy stops improving, against version 2; [evidence note](bc-experiment-v3/README.md) |
 | Grounding v2 design (not run) | [grounding-v2-protocol.md](grounding-v2-protocol.md) | Crossed allocation protocol |
 | Grounding v2 design (not run) | [grounding-v2-manifest.json](grounding-v2-manifest.json) | Crossed allocation manifest |
 | Platform | [platform/architecture.md](platform/architecture.md) | Platform architecture |
@@ -53,7 +54,6 @@ capture, a calibration campaign, or a release record, retained on purpose. Use t
 |---|---|---|
 | Randomized grounding | [Version 4 plan](grounding-randomized-v4/plan.json), [version 3 plan](grounding-randomized-v3/plan.json), [version 2 plan](grounding-randomized-v2/plan.json), [version 1 plan and frames](grounding-randomized-v1/plan.json) | [Protocol](../docs/randomized-grounding.md) and 60 raw and marked PNGs for three conditions. The version 1 and 3 pilots stopped incomplete and the version 2 pilot completed. Version 4 completed all 1,800 requests with one lost call. The README cites its results, listed above. |
 | Agent rollouts (v5) | [grounding-v5-reference-visible-v1/admission.json](grounding-v5-reference-visible-v1/admission.json) | No-call admission of the control in which a stateless policy can succeed; [design](../docs/v5-stateless-control-proposal.md) |
-| Learning | [bc-experiment-v3/REPORT.md](bc-experiment-v3/REPORT.md) | Behaviour cloning trained until validation accuracy stops improving, against version 2; [evidence note](bc-experiment-v3/README.md) |
 
 ## Historical revisions
 

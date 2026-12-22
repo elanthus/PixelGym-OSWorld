@@ -86,8 +86,22 @@ completed 0/800 held-out episode evaluations across 16 training runs. The runs r
 seeds within each split. In every largest-training-set run, the first wrong action in every test
 episode was a company-name keystroke. This gave a specific failure to investigate even when the
 episode success metric stayed flat.
+
+Those runs stopped at 6,000 steps. Retraining the largest-training-set runs until validation accuracy
+stopped improving made the policy more accurate, but it still completed 0/200 episodes across 4 runs.
+
+| Key accuracy on scripted test frames, by training seed | 6,000 steps | Until validation stopped improving | Card-blind baseline |
+| --- | ---: | ---: | ---: |
+| Company names that also occur in training | 56.0%, 55.0% | 84.8%, 84.8% | 81.3% |
+| Company names held out of training | 48.6%, 47.2% | 55.8%, 60.9% | 48.4% |
+
+The baseline knows what has been typed but never reads the request card. Phone and tax-ID characters
+are random after a fixed prefix, so only the card shows them. Of the keys the baseline missed in those
+fields, the best longer run got 57/338 right for phone numbers and 22/398 for tax IDs. The longer runs
+reused the earlier test seeds, so they are a comparison with the first runs, not a fresh confirmation.
 [Training and baselines](artifacts/bc-experiment-v2/REPORT.md) ·
-[First-error diagnosis](artifacts/bc-diagnosis-v1/REPORT.md)
+[First-error diagnosis](artifacts/bc-diagnosis-v1/REPORT.md) ·
+[Longer training](artifacts/bc-experiment-v3/REPORT.md)
 
 **Recovering an evaluation job.** A scripted Metaflow run injected a branch failure and resumed.
 Its provider ledger recorded 80 attempts and 80 unique request IDs across the failure and recovery.

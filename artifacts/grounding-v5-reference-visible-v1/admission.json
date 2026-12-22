@@ -10,8 +10,8 @@
   "pixelgym/grounding/v5/memory_focus_backend.py": "d8ce6bf73fed8be10c70ef22c9eac67f0cefd595418b8a64e5c0e4c0b3c95f24",
   "pixelgym/grounding/v5/memory_generator.py": "bcc2d58c052a485b6438da55a96a271a2df9a0c4793a6aa299499a9e369da960",
   "pixelgym/grounding/v5/policies.py": "74cf34c5b275471be32fe6c11af53c48632e13f2fe61c1de74f1bd2f625d774a",
-  "pixelgym/grounding/v5/reference_visible.py": "b6d00e6773ba315e330a48b5a36cf2e992f20b7e3f8cbaaf12abbd5d4ad75cc0",
-  "scripts/admit_v5_reference_visible.py": "92f293dee5f56f03c6fd4f61cf84e81c1cb51a18313529696606bc8a7cdfeaeb"
+  "pixelgym/grounding/v5/reference_visible.py": "a88f681e943e7ebb7c80a1edcf014d3cc91c6a9241ae74a982adcede77d9158a",
+  "scripts/admit_v5_reference_visible.py": "8682cefc864a0406a29fab60d33709a97fd3561062f66f163709e5e5aa7ff5df"
  },
  "step_limit_sum": 5415,
  "task_count": 192,
@@ -24,8 +24,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2127,
+     2267
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -113,8 +118,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2127,
+     2267
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -202,8 +212,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2258
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -291,8 +306,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2258
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -380,8 +400,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2275
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -469,8 +494,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2275
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -558,8 +588,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2269
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -647,8 +682,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2269
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -736,8 +776,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2119,
+     2275
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -825,8 +870,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2113,
+     2257
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -914,8 +964,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2113,
+     2267
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -1003,8 +1058,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2264
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -1092,8 +1152,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2127,
+     2257
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -1181,8 +1246,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2264
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -1270,8 +1340,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2267
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -1359,8 +1434,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2257
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -1448,8 +1528,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2102,
+     2264
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -1537,8 +1622,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2102,
+     2264
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -1626,8 +1716,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2275
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -1715,8 +1810,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2275
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -1804,8 +1904,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2113,
+     2264
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -1893,8 +1998,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2113,
+     2264
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -1982,8 +2092,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2135,
+     2267
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -2071,8 +2186,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2135,
+     2267
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -2160,8 +2280,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2127,
+     2264
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -2249,8 +2374,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2113,
+     2267
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -2338,8 +2468,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2102,
+     2269
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -2427,8 +2562,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2258
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -2516,8 +2656,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2127,
+     2267
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -2605,8 +2750,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2113,
+     2258
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -2694,8 +2844,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2109,
+     2255
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -2783,8 +2938,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2135,
+     2255
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -2872,8 +3032,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2264
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -2961,8 +3126,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2264
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -3050,8 +3220,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2109,
+     2267
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -3139,8 +3314,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2109,
+     2267
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -3228,8 +3408,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2102,
+     2267
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -3317,8 +3502,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2102,
+     2267
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -3406,8 +3596,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2102,
+     2258
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -3495,8 +3690,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2102,
+     2258
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -3584,8 +3784,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2113,
+     2264
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -3673,8 +3878,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2113,
+     2267
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -3762,8 +3972,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2119,
+     2269
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -3851,8 +4066,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2127,
+     2257
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -3940,8 +4160,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2109,
+     2257
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -4029,8 +4254,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2119,
+     2258
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -4118,8 +4348,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2267
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -4207,8 +4442,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2135,
+     2275
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -4296,8 +4536,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2127,
+     2264
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -4385,8 +4630,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2127,
+     2264
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -4474,8 +4724,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2109,
+     2275
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -4563,8 +4818,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2109,
+     2275
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -4652,8 +4912,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2102,
+     2267
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -4741,8 +5006,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2102,
+     2267
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -4830,8 +5100,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2109,
+     2257
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -4919,8 +5194,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2109,
+     2257
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -5008,8 +5288,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2113,
+     2257
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -5097,8 +5382,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2269
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -5186,8 +5476,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2127,
+     2255
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -5275,8 +5570,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2257
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -5364,8 +5664,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2102,
+     2258
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -5453,8 +5758,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2127,
+     2269
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -5542,8 +5852,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2119,
+     2267
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -5631,8 +5946,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2109,
+     2258
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -5720,8 +6040,14 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2255,
+     2255
+    ],
     "frames_compared": 22,
     "frames_differing": 3,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -5809,8 +6135,14 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2255,
+     2255
+    ],
     "frames_compared": 22,
     "frames_differing": 3,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -5898,8 +6230,14 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2109,
+     2257,
+     2257
+    ],
     "frames_compared": 24,
     "frames_differing": 3,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -5987,8 +6325,14 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2109,
+     2257,
+     2257
+    ],
     "frames_compared": 24,
     "frames_differing": 3,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -6076,8 +6420,14 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2135,
+     2255,
+     2255
+    ],
     "frames_compared": 24,
     "frames_differing": 3,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -6165,8 +6515,14 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2135,
+     2255,
+     2255
+    ],
     "frames_compared": 24,
     "frames_differing": 3,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -6254,8 +6610,14 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2119,
+     2267,
+     2267
+    ],
     "frames_compared": 26,
     "frames_differing": 3,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -6343,8 +6705,14 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2119,
+     2267,
+     2267
+    ],
     "frames_compared": 26,
     "frames_differing": 3,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -6432,8 +6800,14 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2269,
+     2269
+    ],
     "frames_compared": 22,
     "frames_differing": 3,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -6521,8 +6895,14 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2255,
+     2255
+    ],
     "frames_compared": 24,
     "frames_differing": 3,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -6610,8 +6990,14 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2119,
+     2269,
+     2269
+    ],
     "frames_compared": 24,
     "frames_differing": 3,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -6699,8 +7085,14 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2127,
+     2267,
+     2267
+    ],
     "frames_compared": 24,
     "frames_differing": 3,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -6788,8 +7180,14 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2127,
+     2264,
+     2264
+    ],
     "frames_compared": 24,
     "frames_differing": 3,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -6877,8 +7275,14 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2113,
+     2258,
+     2258
+    ],
     "frames_compared": 24,
     "frames_differing": 3,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -6966,8 +7370,14 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2127,
+     2255,
+     2255
+    ],
     "frames_compared": 24,
     "frames_differing": 3,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -7055,8 +7465,14 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2119,
+     2267,
+     2267
+    ],
     "frames_compared": 26,
     "frames_differing": 3,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -7144,8 +7560,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2102,
+     2264
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -7233,8 +7654,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2102,
+     2264
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -7322,8 +7748,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2113,
+     2275
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -7411,8 +7842,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2113,
+     2275
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -7500,8 +7936,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2257
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -7589,8 +8030,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2257
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -7678,8 +8124,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2255
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -7767,8 +8218,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2255
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -7856,8 +8312,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2267
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -7945,8 +8406,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2267
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -8034,8 +8500,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2113,
+     2269
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -8123,8 +8594,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2119,
+     2264
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -8212,8 +8688,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2275
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -8301,8 +8782,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2109,
+     2267
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -8390,8 +8876,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2119,
+     2275
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -8479,8 +8970,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2119,
+     2264
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -8568,8 +9064,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2135,
+     2267
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -8657,8 +9158,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2127,
+     2255
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -8746,8 +9252,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2275
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -8835,8 +9346,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2109,
+     2257
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -8924,8 +9440,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2257
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -9013,8 +9534,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2255
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -9102,8 +9628,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2135,
+     2267
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -9191,8 +9722,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2127,
+     2258
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -9280,8 +9816,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2135,
+     2257
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -9369,8 +9910,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2127,
+     2255
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -9458,8 +10004,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2109,
+     2255
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -9547,8 +10098,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2102,
+     2267
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -9636,8 +10192,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2119,
+     2255
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -9725,8 +10286,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2102,
+     2267
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -9814,8 +10380,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2275
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -9903,8 +10474,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2119,
+     2257
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -9992,8 +10568,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2127,
+     2267
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -10081,8 +10662,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2113,
+     2257
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -10170,8 +10756,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2109,
+     2258
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -10259,8 +10850,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2113,
+     2275
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -10348,8 +10944,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2113,
+     2275
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -10437,8 +11038,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2135,
+     2257
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -10526,8 +11132,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2102,
+     2269
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -10615,8 +11226,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2135,
+     2255
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -10704,8 +11320,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2102,
+     2258
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -10793,8 +11414,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2275
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -10882,8 +11508,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2127,
+     2264
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -10971,8 +11602,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2109,
+     2275
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -11060,8 +11696,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2119,
+     2264
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -11149,8 +11790,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2109,
+     2257
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -11238,8 +11884,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2102,
+     2267
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -11327,8 +11978,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2109,
+     2267
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -11416,8 +12072,14 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2267,
+     2267
+    ],
     "frames_compared": 22,
     "frames_differing": 3,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -11505,8 +12167,14 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2257,
+     2257
+    ],
     "frames_compared": 22,
     "frames_differing": 3,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -11594,8 +12262,14 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2119,
+     2269,
+     2269
+    ],
     "frames_compared": 24,
     "frames_differing": 3,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -11683,8 +12357,14 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2135,
+     2255,
+     2255
+    ],
     "frames_compared": 24,
     "frames_differing": 3,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -11772,8 +12452,14 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2255,
+     2255
+    ],
     "frames_compared": 24,
     "frames_differing": 3,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -11861,8 +12547,14 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2113,
+     2269,
+     2269
+    ],
     "frames_compared": 24,
     "frames_differing": 3,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -11950,8 +12642,14 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2255,
+     2255
+    ],
     "frames_compared": 26,
     "frames_differing": 3,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -12039,8 +12737,14 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2113,
+     2275,
+     2275
+    ],
     "frames_compared": 26,
     "frames_differing": 3,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -12128,8 +12832,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2102,
+     2267
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -12217,8 +12926,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2267
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -12306,8 +13020,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2102,
+     2258
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -12395,8 +13114,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2109,
+     2267
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -12484,8 +13208,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2102,
+     2267
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -12573,8 +13302,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2258
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -12662,8 +13396,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2109,
+     2267
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -12751,8 +13490,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2267
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -12840,8 +13584,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2102,
+     2258
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -12929,8 +13678,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2113,
+     2264
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -13018,8 +13772,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2255
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -13107,8 +13866,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2127,
+     2255
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -13196,8 +13960,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2269
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -13285,8 +14054,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2257
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -13374,8 +14148,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2102,
+     2255
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -13463,8 +14242,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2135,
+     2264
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -13552,8 +14336,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2127,
+     2255
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -13641,8 +14430,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2119,
+     2257
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -13730,8 +14524,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2102,
+     2264
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -13819,8 +14618,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2119,
+     2267
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -13908,8 +14712,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2269
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -13997,8 +14806,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2109,
+     2258
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -14086,8 +14900,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2102,
+     2255
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -14175,8 +14994,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2267
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -14264,8 +15088,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2119,
+     2255
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -14353,8 +15182,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2127,
+     2257
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -14442,8 +15276,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2109,
+     2264
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -14531,8 +15370,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2102,
+     2269
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -14620,8 +15464,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2127,
+     2267
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -14709,8 +15558,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2109,
+     2267
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -14798,8 +15652,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2127,
+     2264
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -14887,8 +15746,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2264
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -14976,8 +15840,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2127,
+     2267
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -15065,8 +15934,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2109,
+     2257
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -15154,8 +16028,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2113,
+     2269
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -15243,8 +16122,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2113,
+     2267
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -15332,8 +16216,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2127,
+     2267
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -15421,8 +16310,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2135,
+     2257
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -15510,8 +16404,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2102,
+     2269
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -15599,8 +16498,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2109,
+     2267
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -15688,8 +16592,14 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2257,
+     2257
+    ],
     "frames_compared": 22,
     "frames_differing": 3,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -15777,8 +16687,14 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2135,
+     2257,
+     2257
+    ],
     "frames_compared": 22,
     "frames_differing": 3,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -15866,8 +16782,14 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2275,
+     2275
+    ],
     "frames_compared": 24,
     "frames_differing": 3,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -15955,8 +16877,14 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2113,
+     2257,
+     2257
+    ],
     "frames_compared": 24,
     "frames_differing": 3,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -16044,8 +16972,14 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2109,
+     2264,
+     2264
+    ],
     "frames_compared": 24,
     "frames_differing": 3,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -16133,8 +17067,14 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2119,
+     2275,
+     2275
+    ],
     "frames_compared": 24,
     "frames_differing": 3,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -16222,8 +17162,14 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2102,
+     2267,
+     2267
+    ],
     "frames_compared": 26,
     "frames_differing": 3,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -16311,8 +17257,14 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2127,
+     2264,
+     2264
+    ],
     "frames_compared": 26,
     "frames_differing": 3,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -16400,8 +17352,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2269
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -16489,8 +17446,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2257
+    ],
     "frames_compared": 21,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -16578,8 +17540,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2135,
+     2264
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -16667,8 +17634,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2113,
+     2257
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -16756,8 +17728,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2109,
+     2264
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -16845,8 +17822,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2134,
+     2257
+    ],
     "frames_compared": 23,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -16934,8 +17916,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2102,
+     2264
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -17023,8 +18010,13 @@
      516,
      303
     ],
+    "differing_pixels_per_frame": [
+     2113,
+     2275
+    ],
     "frames_compared": 25,
     "frames_differing": 2,
+    "max_channel_delta": 202,
     "stages_differing": [
      5,
      7
@@ -17105,5 +18097,5 @@
    "task_id": "v5r-61caa37c3675bb9771800a8c"
   }
  ],
- "tasks_digest": "sha256:2f433c694a38b2e73ed63dbcd9c5073cae6e35f88e6c13fdf9d9dc913eeb1e82"
+ "tasks_digest": "sha256:c6b7a8bae036ad516f7be6f6e805e83fc5a72dc52cce9db8b99ab3418d086897"
 }

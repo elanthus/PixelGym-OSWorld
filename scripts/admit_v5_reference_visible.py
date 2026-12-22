@@ -24,8 +24,8 @@ from pixelgym.grounding.v5.memory_generator import generate_memory_task
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "artifacts/grounding-v5-reference-visible-v1/admission.json"
 SCHEMA_VERSION = "pixelgym-agent-v5-reference-visible-admission-v1"
-# Seeds run in blocks of eight per family.
-SAMPLE = tuple(range(variant.SEEDS[0], variant.SEEDS[0] + 48, 8))
+# One task per workflow family. The first 96 seeds hold 16 per family, in blocks.
+SAMPLE = (6000, 6016, 6032, 6048, 6064, 6080)
 SOURCES = (
     "pixelgym/grounding/v5/reference_visible.py",
     "pixelgym/grounding/v5/memory_generator.py",

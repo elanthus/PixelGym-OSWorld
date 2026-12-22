@@ -45,7 +45,8 @@ The [admission record](../artifacts/grounding-v5-reference-visible-v1/admission.
   1.0 exactly once, with identical replays.
 - The six near-miss and mutation policies and the random policy earned 0.0.
 - On the golden path, the deferred and visible screens differed only on the two consumer stages,
-  and only inside the reference line. Rewards and episode status matched at every step.
+  and only inside the reference line. Each differing screen had 2,102 to 2,275 changed pixels, by up
+  to 202 in one channel. Rewards and episode status matched at every step.
 - On both consumer stages, the reference on the screen names exactly one of the three controls, and
   it is the correct one. In the deferred task the same rule finds no answer.
 

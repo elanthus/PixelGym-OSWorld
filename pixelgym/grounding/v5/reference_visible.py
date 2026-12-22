@@ -91,14 +91,19 @@ def compare_frames(seed: int) -> dict[str, Any]:
     if plans[0] != plans[1]:
         raise ValueError(f"seed {seed}: the golden actions differ")
     boxes: list[tuple[int, int, int, int]] = []
+    pixels: list[int] = []
+    max_delta = 0
     differing: set[int] = set()
     rewards: list[float] = []
     for step in range(len(plans[0]) + 1):
         index = backends[0].stage_index
         if index != backends[1].stage_index:
             raise ValueError(f"seed {seed}: the variants reached different stages")
-        ys, xs = np.nonzero((frames[0] != frames[1]).any(axis=2))
+        delta = np.abs(frames[0].astype(np.int16) - frames[1].astype(np.int16))
+        ys, xs = np.nonzero(delta.any(axis=2))
         if ys.size:
+            pixels.append(int(ys.size))
+            max_delta = max(max_delta, int(delta.max()))
             differing.add(index)
             boxes.append((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
         if step < len(plans[0]):
@@ -121,6 +126,8 @@ def compare_frames(seed: int) -> dict[str, Any]:
         "frames_compared": len(rewards) + 1,
         "frames_differing": len(boxes),
         "stages_differing": sorted(differing),
+        "differing_pixels_per_frame": pixels,
+        "max_channel_delta": max_delta,
         "differing_pixels_bbox": box,
     }
 

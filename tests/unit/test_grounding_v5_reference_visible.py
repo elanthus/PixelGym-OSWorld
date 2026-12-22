@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from pixelgym.grounding.v5 import reference_visible as variant
-from pixelgym.grounding.v5.contracts import content_digest
+from pixelgym.grounding.v5.contracts import WorkflowFamily, content_digest
 from pixelgym.grounding.v5.memory_focus_backend import FocusMemoryBackend
 from pixelgym.grounding.v5.memory_generator import CONSUMERS, generate_memory_task
 from scripts import admit_v5_reference_visible as admission
@@ -80,11 +80,19 @@ def test_a_changed_title_is_detected(monkeypatch):
         variant.check_single_change(6000)
 
 
+def test_the_default_sample_has_one_task_per_family():
+    families = [generate_memory_task(seed).family for seed in admission.SAMPLE]
+    assert len(families) == len(set(families)) == len(WorkflowFamily)
+
+
 @pytest.mark.parametrize("seed", admission.SAMPLE)
 def test_screens_differ_only_on_the_reference_line_of_consumer_stages(seed, stored):
     record = next(task for task in stored["tasks"] if task["seed"] == seed)
     assert variant.compare_frames(seed) == record["compared_with_deferred"]
-    assert record["compared_with_deferred"]["stages_differing"] == [5, 7]
+    compared = record["compared_with_deferred"]
+    assert compared["stages_differing"] == [5, 7]
+    assert len(compared["differing_pixels_per_frame"]) == compared["frames_differing"]
+    assert min(compared["differing_pixels_per_frame"]) > 0 < compared["max_channel_delta"]
 
 
 def test_a_pixel_outside_the_reference_line_is_detected(monkeypatch):

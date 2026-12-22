@@ -50,9 +50,9 @@ The [admission record](../artifacts/grounding-v5-reference-visible-v1/admission.
 - On both consumer stages, the reference on the screen names exactly one of the three controls, and
   it is the correct one. In the deferred task the same rule finds no answer.
 
-A wrong choice still gets no feedback until the final commit, as in D5.9. To check the stored record
-against the current code, run the first command. It rebuilds all 192 tasks and repeats the full
-admission for one task per family. Add `--all` to repeat it for every task.
+A wrong choice still gets no feedback until the final commit, as in D5.9. This command checks
+the stored record against the current code. It rebuilds all 192 tasks and repeats the full admission
+for one task per family. Add `--all` to repeat it for every task.
 
 ```bash
 .venv/bin/python -m scripts.admit_v5_reference_visible

@@ -5,7 +5,7 @@
 
 Writing runs the D5.9 admission rules on all 192 tasks, compares every golden screen with the
 deferred version, and refuses to overwrite. Checking rebuilds every task and repeats the full
-admission for ``--seeds`` (by default one per workflow family). ``--all`` repeats all of it.
+admission for one task per workflow family, or for every task with ``--all``.
 """
 
 from __future__ import annotations

@@ -73,7 +73,7 @@ charges and source revisions are in the `supersedes` entry of the version 4 plan
 | [3](../artifacts/grounding-randomized-v3/plan.json) | Recovery from lost calls | Stopped 2026-12-15 with 61 of 72 calls complete and one unresolved |
 | [4](../artifacts/grounding-randomized-v4/plan.json) | Cut-off responses | Completed 2026-12-15 with 72 of 72 calls |
 
-An earlier plan can be verified only at its own source revision.
+Plans for versions 1 to 3 can be verified only at their own source revisions.
 
 - **Code fences.** All 33 Haiku 4.5 responses in version 1 were invalid because each was wrapped
   in a Markdown code fence, which the frozen parsers reject. One fence that surrounds the whole
@@ -137,16 +137,16 @@ prompt, scoring rule or input, prepare a new plan before proceeding.
 Run these commands from the repository root. Verification checks the input bytes, policy
 sources, prompts and request order against the plan. Rehearsal uses deliberately invalid
 fixture responses and an in-memory journal. It tests retention without creating scores
-that could be mistaken for model evidence. The ticket command prints an unsigned template.
+that could be mistaken for model evidence.
 
 ```bash
 .venv/bin/python -m scripts.prepare_randomized_grounding
 .venv/bin/python -m scripts.run_randomized_grounding rehearse
-.venv/bin/python -m scripts.run_randomized_grounding ticket --phase pilot
 .venv/bin/python -m pytest -q tests/unit/test_randomized_grounding.py
 ```
 
-The digest on the ticket is SHA-256 of the canonical JSON plan. The freeze stores the original PNG
+After freezing a new version, `scripts.run_randomized_grounding ticket --phase pilot` prints an
+unsigned approval template. The digest on the ticket is SHA-256 of the canonical JSON plan. The freeze stores the original PNG
 bytes since fonts and Pillow builds can change rendering. The scorer uses the boxes and mark
 mappings from the [control record](../artifacts/grounding-layout-control-v1.json). Only one inline
 PNG and the question reach the model. The host keeps the answer, file paths and candidate map. The
@@ -220,18 +220,33 @@ command resumes at the first unfinished request. It never repeats a terminal res
   Zero-usage rejections and confirmed pre-send failures add attempts to the journal,
   never extra scored cases. No model receives a previous answer.
 
-## Known runner defects
+## Changes since the version 4 run
 
-Review found these after the run. The plan pins the runner's source, so the code is unchanged.
-Fix them before preparing another version.
+The version 4 results do not depend on these changes. The source has changed since the freeze, so
+`ticket` and `execute` refuse to run until a new version is frozen.
 
-- **Missing session IDs.** The cut-off check would accept a stream in which no event has a session
-  ID. All three diagnostic streams had valid IDs. The streams of the run's 12 cut-off responses were
-  not stored, so this cannot be checked for them. The checks on model, tools and turn count applied.
-- **Unencodable text.** A reply containing an unpaired Unicode surrogate would stop the run instead
-  of being scored. This did not happen: the HTTP 502 was the only call without a stored response.
-- **Pilot report.** `--phase pilot` fails while a full-phase call is unresolved, even though the
-  pilot is complete.
+**Verification no longer pins shared code.** The version 4 plan records a hash of each source file,
+including modules that other experiments use. Verification used to compare those hashes with the
+working tree, so an unrelated edit to a shared module would have failed it. There are now three
+checks:
+
+- **Reading, reporting and rehearsing** rebuild the frozen prompts, images, request order, parser
+  versions and limits from the current code. Any difference is an error.
+- **Sending requests** also needs every source file to match the plan. This covers `ticket` and
+  `execute`.
+- **The recorded source** is checked against Git. The run used `700ad6b8`. The hashes are checked at
+  `88fc1c94`, a commit on `main` with the same file contents.
+
+**Three runner defects found after the run are fixed:**
+
+- **Missing session IDs.** The cut-off check accepted a stream in which no event had a session ID. It
+  now needs one non-empty ID shared by every event. All three diagnostic streams had valid IDs. The
+  streams of the run's 12 cut-off responses were not stored, so this cannot be checked for them.
+- **Unencodable text.** A reply containing an unpaired Unicode surrogate stopped the run. It is now
+  scored and stored as an ASCII JSON string, and `raw_response_encoding` says which form was used.
+  This did not happen in version 4: the HTTP 502 was the only call without a stored response.
+- **Pilot report.** `--phase pilot` failed while a full-phase call was unresolved. It now reads the
+  pilot's attempts only.
 
 ## Read the results
 

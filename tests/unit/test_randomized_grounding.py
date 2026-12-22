@@ -178,6 +178,64 @@ def test_freeze_rejects_swapped_png_and_wrong_plan(tmp_path, exp):
         prep.verify(root, frames)
 
 
+def _changed_source(tmp_path, monkeypatch, name="pixelgym/grounding/evaluation.py"):
+    """Copy the frozen sources to another root and change one of them."""
+    for source in prep.SOURCES:
+        path = tmp_path / source
+        path.parent.mkdir(parents=True, exist_ok=True)
+        data = subprocess.run(
+            ["git", "show", f"{prep.SOURCE_REVISION}:{source}"],
+            cwd=prep.ROOT,
+            capture_output=True,
+            check=True,
+        ).stdout
+        path.write_bytes(data)
+    monkeypatch.setattr(prep, "ROOT", tmp_path)
+    assert prep.verify_live().identity
+    (tmp_path / name).write_bytes((tmp_path / name).read_bytes() + b"# later edit\n")
+
+
+def test_frozen_source_hashes_match_the_recorded_revision(exp):
+    prep.verify_source_revision(exp.plan)
+    name = prep.SOURCES[0]
+    changed = dict(exp.plan, source_sha256=dict(exp.plan["source_sha256"], **{name: "0" * 64}))
+    with pytest.raises(ValueError, match="differs from the frozen plan"):
+        prep.verify_source_revision(changed)
+
+
+def test_a_later_source_edit_blocks_sending_but_not_reading(exp, tmp_path, monkeypatch):
+    _changed_source(tmp_path, monkeypatch)
+    assert prep.verify().identity == exp.identity
+    with pytest.raises(ValueError, match="source drift: pixelgym/grounding/evaluation.py"):
+        prep.verify_live()
+
+
+@pytest.mark.parametrize("action", ["ticket", "execute"])
+def test_commands_that_lead_to_sending_need_the_frozen_source(
+    exp, tmp_path, monkeypatch, capsys, action
+):
+    _changed_source(tmp_path, monkeypatch)
+    monkeypatch.setattr(run, "PRIVATE", tmp_path)
+    monkeypatch.setattr(routes, "LiveRoutes", lambda *args: pytest.fail("live"))
+    (tmp_path / "pilot-approval.json").write_text(json.dumps(approved(exp)))
+    monkeypatch.setattr("sys.argv", ["run", action, "--phase", "pilot"])
+    with pytest.raises(ValueError, match="source drift"):
+        run.main()
+    assert not (tmp_path / "attempts.sqlite").exists()
+
+
+@pytest.mark.parametrize(
+    "sources", [{}, {"extra.py": "0" * 64}, None], ids=["empty", "other", "missing"]
+)
+def test_a_plan_with_another_source_list_is_rejected(exp, tmp_path, sources):
+    plan = dict(exp.plan, source_sha256=sources)
+    if sources is None:
+        del plan["source_sha256"]
+    (tmp_path / "plan.json").write_text(json.dumps(plan))
+    with pytest.raises(ValueError, match="plan drift"):
+        prep.verify(tmp_path)
+
+
 def test_offline_rehearsal_never_constructs_live_routes(exp, monkeypatch):
     def blocked(*args, **kwargs):
         pytest.fail("live transport constructed")
@@ -884,6 +942,9 @@ def test_lost_range_covers_both_sides():
 def test_commands_stop_resolve_and_continue(exp, tmp_path, monkeypatch, capsys):
     clock, sent = Clock(), []
     send = losing([0], exp, sent, routes.Unverified("openrouter_http_403"))
+    # Version 4 is complete and its sources have changed since. Exercise the commands as they
+    # would run on an unchanged freeze.
+    monkeypatch.setattr(prep, "verify_live", prep.verify)
     monkeypatch.setattr(run, "PRIVATE", tmp_path)
     monkeypatch.setattr(routes, "LiveRoutes", lambda directory: send)
     # One controlled clock for dispatch, the owner wait and the decision.
@@ -1026,6 +1087,10 @@ def _change(events, kind, **fields):
         lambda e: _change(
             e, "assistant", message={"model": routes.HAIKU, "content": [{"type": "tool_use"}]}
         ),
+        lambda e: [event.pop("session_id") for event in e],
+        lambda e: [event.update(session_id=" ") for event in e],
+        lambda e: [event.update(session_id=7) for event in e],
+        lambda e: e[-1].pop("session_id"),
         lambda e: _change(e, "result", num_turns=3),
         lambda e: _change(e, "result", is_error=True),
         lambda e: _change(e, "result", modelUsage={routes.HAIKU: {}, "other": {}}),
@@ -1074,6 +1139,60 @@ def test_both_models_record_and_report_cut_off_responses(db, exp):
     for model in routes.MODELS:
         for counts in report["models"][model]["scores"].values():
             assert (counts["truncated"], counts["invalid"], counts["correct"]) == (12, 12, 0)
+
+
+@pytest.mark.parametrize("model", routes.MODELS)
+def test_a_reply_with_an_unpaired_surrogate_is_scored_and_kept(db, exp, model):
+    text = '{"mark_id": 1} \ud83d'
+    if model == routes.GPT:
+        body = json.loads(
+            json.dumps(
+                {
+                    "model": routes.GPT,
+                    "provider": "OpenAI",
+                    "usage": {"cost": 0.001},
+                    "choices": [{"finish_reason": "stop", "message": {"content": text}}],
+                }
+            )
+        )
+        reply = routes.router_reply(body)
+    else:
+        reply = read_stream(cut_off_stream(text)[:1] + cut_off_stream(text)[4:])
+    assert reply.text == text
+
+    def send(name, prompt, png):
+        return reply if name == model else fixture(name, prompt, png)
+
+    result = run.run_phase(exp, db, "pilot", approved(exp), lambda: send)
+    assert result["completed_total"] == prep.PILOT
+    records = [json.loads(row[5]) for row in run.history(db, exp.identity)]
+    kept = [r for r in records if r["model"] == model]
+    assert len(kept) == prep.PILOT // 2 and {r["status"] for r in kept} == {"invalid"}
+    assert {r["raw_response_encoding"] for r in kept} == {"json_ascii"}
+    assert all(json.loads(r["raw_response"]) == text for r in kept)
+    assert {r["raw_response_encoding"] for r in records if r not in kept} == {"utf-8"}
+
+
+def test_pilot_report_ignores_an_unresolved_full_phase_call(db, exp):
+    from scripts import report_randomized_grounding as reporting
+
+    receipt = run.run_phase(exp, db, "pilot", approved(exp), lambda: fixture)[
+        "pilot_receipt_sha256"
+    ]
+    before = reporting.report(exp, db, "pilot")
+
+    def fail(*args):
+        raise routes.Unverified("openrouter_http_403")
+
+    with pytest.raises(RuntimeError, match="reconcile"):
+        run.run_phase(exp, db, "full", approved(exp, "full", receipt), lambda: fail)
+    assert reporting.report(exp, db, "pilot") == before
+    with pytest.raises(ValueError, match="reconciliation"):
+        reporting.report(exp, db, "full")
+    with db:
+        db.execute("UPDATE attempts SET record=NULL,status='pending' WHERE id=3")
+    with pytest.raises(ValueError, match="reconciliation"):
+        reporting.report(exp, db, "pilot")
 
 
 def _add_cut_off(results, model, condition, case):

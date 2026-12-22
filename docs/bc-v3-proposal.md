@@ -1,7 +1,10 @@
-# Proposal: behaviour cloning v3 (one change: train to convergence)
+# Behaviour cloning v3 (one change: train to convergence)
 
-- **Status:** proposal only, written 2026-11-15. Nothing here has been run. It changes no layout,
-  resolution, task, action space, or observation; those would be scope changes.
+- **Status:** proposed 2026-11-15. The owner approved implementing and running it on 2026-12-21.
+  No v3 result exists yet. It changes no layout, resolution, task, action space, or observation;
+  those would be scope changes.
+- **Runner:** [`scripts/run_bc_experiment_v3.py`](../scripts/run_bc_experiment_v3.py). The
+  [amendments](#amendments-2026-12-21) below were made before any v3 training.
 - **Evidence:** the [BC v2 diagnosis](../artifacts/bc-diagnosis-v1/REPORT.md) and its probes, all
   from stored predictions and digest-verified stored weights, plus three probes under 30 minutes
   each (the convergence probe ran 32 minutes in total; see its provenance row).
@@ -77,6 +80,20 @@ stays low after convergence, the evidence would point next at helping the model 
 card character, for example aligned crops of the card row and the focused field. That is a
 separate proposal and is not part of v3.
 
-## Not decided here
+## Amendments, 2026-12-21
 
-Whether to run v3, and the host and time window, are the owner's decisions.
+Both were made before any v3 gate or training run.
+
+1. **Data identity compares the demonstrations, not a source fingerprint.** Gate 3 above asks for
+   version 2's producer fingerprint. That fingerprint hashes whole source files, and
+   `pixelgym/env.py` and `scripts/run_bc_experiment_v2.py` have both changed since version 2 ran, so
+   it can no longer match. The gate instead regenerates every train, validation and test
+   demonstration from version 2's recorded source revision and requires the same SHA-256 over every
+   frame, action, click position and seed. It also requires the seed lists stored in the version 2
+   results. Both fingerprints are recorded.
+2. **Runs go one at a time, so the time estimate above is too low.** The version 2 grid trained its
+   16 runs one after another. Its `--processes 8` option applied only to generating demonstrations.
+   A timing check on this host with synthetic frames took about 0.42 s per step for one process,
+   0.75 s for each of two, and 1.5 s for each of four, so parallel training saves about 7 to 10%. At
+   0.42 s per step, four runs take about 5 hours if each stops at 10,000 steps, 14 hours at 30,000
+   and 28 hours at the cap. The gates add about an hour.

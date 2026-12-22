@@ -193,6 +193,15 @@ def test_refused_gates_store_no_baseline_scores(
     assert json.loads((tmp_path / "gates-refused.json").read_text())["baselines"] == {}
 
 
+def test_stored_gates_stop_a_repeated_command_before_any_work(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "gates.json").write_text("{}")
+    monkeypatch.setattr(bc, "_torch", lambda: pytest.fail("work started"))
+    with pytest.raises(v3.ExperimentError, match="already stored"):
+        v3.command_gates(tmp_path, 1)
+
+
 def test_a_stored_result_is_never_overwritten(tmp_path: Path) -> None:
     v3.write_new(tmp_path / "x.json", {"a": 1})
     with pytest.raises(FileExistsError):

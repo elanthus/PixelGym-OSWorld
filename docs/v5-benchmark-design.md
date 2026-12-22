@@ -196,7 +196,8 @@ were evaluated. The consequence is that the stateful-versus-stateless comparison
 tilted against the stateless arm: without memory it can only guess or apply a fixed rule to what
 the screen shows, while the history arm can carry the answer forward. The three campaigns show that history beat a design-limited
 reference arm. They do not isolate the contribution of episode-local state. A control in which the
-stateless arm can succeed is [proposed, not run](v5-stateless-control-proposal.md).
+stateless arm can succeed is [built and admitted, but no model has run on
+it](v5-stateless-control-proposal.md).
 
 **Every model-facing v5 run used the in-process PIL backend.** Every v5 runner in this tree
 instantiates `V5FakeBackend` from

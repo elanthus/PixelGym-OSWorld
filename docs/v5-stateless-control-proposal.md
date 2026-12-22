@@ -46,13 +46,15 @@ The [admission record](../artifacts/grounding-v5-reference-visible-v1/admission.
 - The six near-miss and mutation policies and the random policy earned 0.0.
 - On the golden path, the deferred and visible screens differed only on the two consumer stages,
   and only inside the reference line. Each differing screen had 2,102 to 2,275 changed pixels, by up
-  to 202 in one channel. Rewards and episode status matched at every step.
+  to 202 in one channel, on the recording host. Rewards and episode status matched at every step.
 - On both consumer stages, the reference on the screen names exactly one of the three controls, and
   it is the correct one. In the deferred task the same rule finds no answer.
 
 A wrong choice still gets no feedback until the final commit, as in D5.9. This command checks
 the stored record against the current code. It rebuilds all 192 tasks and repeats the full admission
-for one task per family. Add `--all` to repeat it for every task.
+for one task per family. Add `--all` to repeat it for every task. Fonts are drawn slightly
+differently on other platforms, so exact pixel counts and frame digests are compared only where the
+font renderer matches the recorded one. The command prints whether it compared them.
 
 ```bash
 .venv/bin/python -m scripts.admit_v5_reference_visible

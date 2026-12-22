@@ -88,11 +88,38 @@ def test_the_default_sample_has_one_task_per_family():
 @pytest.mark.parametrize("seed", admission.SAMPLE)
 def test_screens_differ_only_on_the_reference_line_of_consumer_stages(seed, stored):
     record = next(task for task in stored["tasks"] if task["seed"] == seed)
-    assert variant.compare_frames(seed) == record["compared_with_deferred"]
+    current = variant.compare_frames(seed)
     compared = record["compared_with_deferred"]
+    for key in ("frames_compared", "frames_differing", "stages_differing"):
+        assert current[key] == compared[key]
+    if stored["renderer"] == admission.renderer():
+        assert current == compared
     assert compared["stages_differing"] == [5, 7]
     assert len(compared["differing_pixels_per_frame"]) == compared["frames_differing"]
     assert min(compared["differing_pixels_per_frame"]) > 0 < compared["max_channel_delta"]
+
+
+@pytest.mark.parametrize("same_renderer", [True, False])
+def test_stored_pixels_are_compared_only_for_the_recorded_renderer(
+    stored, tmp_path, monkeypatch, same_renderer
+):
+    value = copy.deepcopy(stored)
+    value["renderer"] = admission.renderer()
+    if not same_renderer:
+        value["renderer"]["freetype"] = "0.0"
+    changed = dict(value["tasks"][0], golden=dict(value["tasks"][0]["golden"]))
+    monkeypatch.setattr(admission, "run", lambda seeds, processes: [changed])
+    changed["golden"]["screenshot_chain_digest"] = "sha256:other"
+    path = tmp_path / "admission.json"
+    path.write_text(json.dumps(value))
+    if same_renderer:
+        with pytest.raises(ValueError, match="admission differs"):
+            admission.verify(path=path)
+    else:
+        assert admission.verify(path=path) is False
+    changed["golden"]["reward_sum"] = 0.0
+    with pytest.raises(ValueError, match="admission differs"):
+        admission.verify(path=path)
 
 
 def test_a_pixel_outside_the_reference_line_is_detected(monkeypatch):

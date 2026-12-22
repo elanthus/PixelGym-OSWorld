@@ -2,6 +2,13 @@
  "backend_identity": "pixelgym-v5-reference-visible-fake-backend-v1",
  "generator_version": "pixelgym-agent-v5-generator-reference-visible-v1",
  "provider_calls_made": 0,
+ "renderer": {
+  "freetype": "2.13.2",
+  "machine": "arm64",
+  "pillow": "11.0.0",
+  "raqm": false,
+  "system": "Darwin"
+ },
  "schema_version": "pixelgym-agent-v5-reference-visible-admission-v1",
  "source_sha256": {
   "pixelgym/grounding/v5/admission.py": "1d3a6bf1fa998ef59309551cedeceaca50242f8363ff30cb3df834c826adc744",
@@ -11,7 +18,7 @@
   "pixelgym/grounding/v5/memory_generator.py": "bcc2d58c052a485b6438da55a96a271a2df9a0c4793a6aa299499a9e369da960",
   "pixelgym/grounding/v5/policies.py": "74cf34c5b275471be32fe6c11af53c48632e13f2fe61c1de74f1bd2f625d774a",
   "pixelgym/grounding/v5/reference_visible.py": "a88f681e943e7ebb7c80a1edcf014d3cc91c6a9241ae74a982adcede77d9158a",
-  "scripts/admit_v5_reference_visible.py": "79c7b7440bc3f4c3aec3a0da527af276aac9c220e0db9bd072329ba5a851022c"
+  "scripts/admit_v5_reference_visible.py": "e1568e1de43420f3f5d4ed43753caafbb4ab0c3c5af2f9e1ed375d707e5a54b8"
  },
  "step_limit_sum": 5415,
  "task_count": 192,

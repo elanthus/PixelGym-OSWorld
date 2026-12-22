@@ -62,6 +62,25 @@ The recorded raw prompts matched across runs. The CLI harness and parser differe
 [Error review](artifacts/grounding-ambiguity-split-v1.md) ·
 [Haiku comparison](artifacts/grounding-v3-haiku-gemini-report.md)
 
+**Do marks help when the layout moves?** Another experiment moved the controls and shuffled the
+mark numbers, then asked two models for the same 300 targets in three ways.
+
+| Answer | GPT-5.4 mini | Haiku 4.5 |
+| --- | ---: | ---: |
+| Coordinates on the raw image | 247/300 | 274/300 |
+| Coordinates on the marked image | 278/300 | 296/300 |
+| Mark number on the marked image | 299/300 | 227/300 |
+
+Both models gave more accurate coordinates on the marked image, whose prompt also described the
+marks. Answering with a mark number was the most accurate method for GPT-5.4 mini and the least
+accurate for Haiku 4.5. An instruction-only lookup fitted to the other layouts scored 26/300 on
+coordinates and 19/300 on mark numbers. Every target had a mark, so the scores do not cover finding
+the controls to mark. This is one synthetic form with one request per model, method and target. The
+models ran through different transports and system prompts, so compare methods within a model, not
+the models with each other.
+[Method, intervals and limits](docs/randomized-grounding.md) ·
+[Recorded results](artifacts/grounding-randomized-v4/results.json)
+
 **What the learned policy could do.** A behavior-cloning policy trained on scripted demonstrations
 completed 0/800 held-out episode evaluations across 16 training runs. The runs reused the test
 seeds within each split. In every largest-training-set run, the first wrong action in every test

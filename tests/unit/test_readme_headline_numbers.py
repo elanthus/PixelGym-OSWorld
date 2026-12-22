@@ -136,6 +136,38 @@ def _claims() -> Iterator[str]:
         "screenshots. The recorded raw prompts matched across runs."
     )
 
+    randomized = _json("grounding-randomized-v4/results.json")["models"]
+    gpt, haiku_model = randomized["openai/gpt-5.4-mini"], randomized["claude-haiku-4-5-20251001"]
+    assert len(randomized) == 2
+    (targets,) = {s["total"] for m in randomized.values() for s in m["scores"].values()}
+    yield f"asked two models for the same {targets} targets in three ways"
+    yield "| Answer | GPT-5.4 mini | Haiku 4.5 |"
+    labels = {
+        "raw_xy": "Coordinates on the raw image",
+        "marked_xy": "Coordinates on the marked image",
+        "mark_id": "Mark number on the marked image",
+    }
+    correct_by_model = [
+        {name: model["scores"][name]["correct"] for name in labels} for model in (gpt, haiku_model)
+    ]
+    for name, label in labels.items():
+        cells = " | ".join(f"{scores[name]}/{targets}" for scores in correct_by_model)
+        yield f"| {label} | {cells} |"
+    assert all(scores["marked_xy"] > scores["raw_xy"] for scores in correct_by_model)
+    assert max(correct_by_model[0], key=correct_by_model[0].__getitem__) == "mark_id"
+    assert min(correct_by_model[1], key=correct_by_model[1].__getitem__) == "mark_id"
+    yield (
+        "Answering with a mark number was the most accurate method for GPT-5.4 mini and the least "
+        "accurate for Haiku 4.5."
+    )
+    control = _json("grounding-layout-control-v1.json")
+    assert control["examples"] == control["proposal_covered"] == targets
+    fitted = {kind: control["summary"][kind]["correct"] for kind in ("raw", "marks")}
+    yield (
+        f"An instruction-only lookup fitted to the other layouts scored {fitted['raw']}/{targets} "
+        f"on coordinates and {fitted['marks']}/{targets} on mark numbers."
+    )
+
     training = _json("bc-experiment-v2/results.json")["runs"]
     episode_records = [run["closed_loop"]["per_episode"] for run in training]
     successes = sum(episode["success"] for records in episode_records for episode in records)
@@ -192,6 +224,13 @@ def test_repeated_numeric_claim_is_reported() -> None:
 def test_results_reject_a_different_request_card_row() -> None:
     changed = _results().replace("matching row", "unrelated row", 1)
     with pytest.raises(AssertionError, match="matching row"):
+        _unchecked_numbers(changed)
+
+
+def test_results_reject_swapped_randomized_scores() -> None:
+    changed = _results().replace("299/300 | 227/300", "227/300 | 299/300", 1)
+    assert changed != _results()
+    with pytest.raises(AssertionError, match="Mark number on the marked image"):
         _unchecked_numbers(changed)
 
 

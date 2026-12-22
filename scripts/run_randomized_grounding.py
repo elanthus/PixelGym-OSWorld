@@ -113,6 +113,19 @@ def pending_digest(db: sqlite3.Connection, attempt: int) -> str:
     return prep.digest(canonical_json_bytes(list(row)))
 
 
+def storable(text: str) -> tuple[str, str]:
+    """Return text the journal can encode, and how it was encoded.
+
+    A JSON reply can carry an unpaired surrogate, which UTF-8 cannot represent. Such a response is
+    kept as an ASCII JSON string, so it is still scored and nothing is lost.
+    """
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        return json.dumps(text), "json_ascii"
+    return text, "utf-8"
+
+
 def resolve_lost(
     db: sqlite3.Connection, attempt: int, decided: datetime, decision: dict[str, Any] | None = None
 ) -> None:
@@ -129,8 +142,12 @@ def resolve_lost(
     )
 
 
-def history(db: sqlite3.Connection, identity: str) -> list[tuple[Any, ...]]:
-    """Return verified attempts. A pending attempt with a matching resolution reads as lost."""
+def history(db: sqlite3.Connection, identity: str, end: int = prep.TOTAL) -> list[tuple[Any, ...]]:
+    """Return verified attempts. A pending attempt with a matching resolution reads as lost.
+
+    ``end`` leaves out requests from that position on, so a finished phase can be read while a
+    later request is unresolved.
+    """
     resolved = {row[0]: row[1:] for row in db.execute("SELECT * FROM resolutions")}
     rows = []
     position = 0
@@ -138,6 +155,8 @@ def history(db: sqlite3.Connection, identity: str) -> list[tuple[Any, ...]]:
         "SELECT id,plan,approval,idx,status,due,record,failure FROM attempts ORDER BY id"
     ).fetchall():
         resolution = resolved.pop(attempt, None)
+        if end <= idx < prep.TOTAL:
+            continue
         if resolution is not None:
             digest, decided, basis, _ = resolution
             if status != "pending" or digest != pending_digest(db, attempt):
@@ -149,6 +168,7 @@ def history(db: sqlite3.Connection, identity: str) -> list[tuple[Any, ...]]:
         if (
             plan != identity
             or idx != position
+            or idx >= prep.TOTAL
             or status not in {"quota", "network", "done", "lost"}
         ):
             raise ValueError("plan mismatch or unresolved attempt: stop for reconciliation")
@@ -345,6 +365,7 @@ def run_phase(
             ):
                 raise routes.Unverified("unverified_cost_or_model")
             scored = req.score(reply.text)
+            raw_response, encoding = storable(reply.text)
             record = canonical_json_bytes(
                 {
                     "case": req.case,
@@ -352,7 +373,8 @@ def run_phase(
                     "model": req.model,
                     "resolved_model": reply.resolved_model,
                     "usage": reply.usage,
-                    "raw_response": reply.text,
+                    "raw_response": raw_response,
+                    "raw_response_encoding": encoding,
                     "truncated": reply.truncated,
                     "charged_usd": str(reply.cost),
                     "subscription_equivalent_usd": str(reply.informational_usd)
@@ -457,7 +479,10 @@ def main() -> None:
     )
     parser.add_argument("--phase", choices=("pilot", "full"))
     args = parser.parse_args()
-    exp = prep.verify()
+    # A ticket authorizes sending, so it needs the frozen source as much as sending does.
+    # Resolving a lost call sends nothing and must stay possible after the source changes.
+    live = args.action in {"ticket", "execute"}
+    exp = prep.verify_live() if live else prep.verify()
     if args.action == "rehearse":
         print(json.dumps(rehearse(exp), indent=2))
         return

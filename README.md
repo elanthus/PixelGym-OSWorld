@@ -12,7 +12,7 @@ The same synthetic vendor-onboarding task runs in a fast local simulator and a p
 
 | Question | What we observed |
 | --- | --- |
-| Can a shortcut solve the task? | An instruction-only lookup predicted correct click coordinates for [100/100 targets on a fixed form](artifacts/grounding-lookup-baseline-v1.md) and [26/300 on randomized layouts](docs/grounding-layout-control.md) (8.7%). The fixed form allowed a shortcut. We don’t know whether a model used it. |
+| Can a shortcut solve the task? | An instruction-only lookup predicted correct click coordinates for [100/100 targets on a fixed form](artifacts/grounding-lookup-baseline-v1.md) and [26/300 on randomized layouts](artifacts/grounding-layout-control-v1.json) (8.7%). The [layout control](docs/grounding-layout-control.md) shows the fixed form allowed a shortcut. We don’t know whether a model used it. |
 | Do numbered marks help? | On the same [randomized form tasks](docs/randomized-grounding.md), GPT-5.4 mini was most accurate returning mark IDs. Haiku 4.5 was most accurate returning coordinates on marked images. Compare methods within each model. |
 | Does the simulator agree with Chromium? | Form state and submissions matched after every action across [480 seeded sequences and 2,865 actions](artifacts/browser-differential-v1/REPORT.md). |
 | Did better keystroke accuracy lead to more completed tasks? | [Longer training](artifacts/bc-experiment-v3/REPORT.md) improved keystroke accuracy on scripted frames. The policy still completed 0 of 200 episode evaluations across four runs. |

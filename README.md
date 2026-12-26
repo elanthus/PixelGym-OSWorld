@@ -1,11 +1,25 @@
 # PixelGym-OSWorld
 
-PixelGym is a screenshot-only Gymnasium environment for a synthetic vendor-onboarding form.
-**When an agent clicks Submit, can the evaluator tell that the action succeeded on that step?** A fast in-process backend and a pinned
-OSWorld-V2 guest run the same task. A local evaluation platform tracks which data, policy, and
-scorer produced each result.
+PixelGym is a screenshot-only Gymnasium environment for reproducible evaluations of computer-use agents.
+
+Can an agent pass a visual test without looking at the screen? Can it use information from earlier screens, recover from mistakes, and receive credit for submitting a form on the correct step?
+
+The same synthetic vendor-onboarding task runs in a fast local simulator and a pinned OSWorld-V2 guest. Agents see screenshots. The host scores their submissions independently. A local platform tracks experiments and evidence, manages human approval, and supports deployment and rollback.
 
 [![CI](https://github.com/elanthus/PixelGym-OSWorld/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/elanthus/PixelGym-OSWorld/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE) ![Python](https://img.shields.io/badge/python-3.12-blue)
+
+## Key findings
+
+| Question | What we observed |
+| --- | --- |
+| Can a shortcut solve the task? | An instruction-only lookup predicted correct click coordinates for [100/100 targets on a fixed form](artifacts/grounding-lookup-baseline-v1.md) and [26/300 on randomized layouts](docs/grounding-layout-control.md) (8.7%). The fixed form allowed a shortcut. We don’t know whether a model used it. |
+| Do numbered marks help? | On the same [randomized form tasks](docs/randomized-grounding.md), GPT-5.4 mini was most accurate returning mark IDs. Haiku 4.5 was most accurate returning coordinates on marked images. Compare methods within each model. |
+| Does the simulator agree with Chromium? | Form state and submissions matched after every action across [480 seeded sequences and 2,865 actions](artifacts/browser-differential-v1/REPORT.md). |
+| Did better keystroke accuracy lead to more completed tasks? | [Longer training](artifacts/bc-experiment-v3/REPORT.md) improved keystroke accuracy on scripted frames. The policy still completed 0 of 200 episode evaluations across four runs. |
+
+[Platform architecture and component responsibilities](docs/platform-design.md#components) ·
+[How changes are reviewed and what escaped review](docs/development-process.md) ·
+[Quickstart](#quickstart)
 
 **Related work.** [MiniWoB++](https://openreview.net/forum?id=ryTp3f-0-) provides controlled web
 tasks. [WebArena](https://proceedings.iclr.cc/paper_files/paper/2024/hash/4410c0711e9154a7a2d26f9b3816d1ef-Abstract-Conference.html)

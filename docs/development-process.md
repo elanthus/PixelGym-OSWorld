@@ -29,19 +29,19 @@ Review found real defects. Each reviewer is named from the record, not inferred:
 
 - **Claude code review.** The repository's Claude reviewer found that the platform lock verifier
   compared package names but not declared versions in
-  [PR #21](https://github.com/elanthus/OSWorldTasks/pull/21#issuecomment-5301476422). A
-  [later review](https://github.com/elanthus/OSWorldTasks/pull/21#issuecomment-5301543161) confirmed
+  [PR #21](https://github.com/elanthus/PixelGym-OSWorld/pull/21#issuecomment-5301476422). A
+  [later review](https://github.com/elanthus/PixelGym-OSWorld/pull/21#issuecomment-5301543161) confirmed
   the new version-mismatch coverage. This reviewer is the non-blocking job in
   [`claude-code-review.yml`](../.github/workflows/claude-code-review.yml).
 - **CodeRabbit.** CodeRabbit found that the recovery control could skip the required recovery state
-  in [PR #87](https://github.com/elanthus/OSWorldTasks/pull/87#discussion_r3849730562); the
-  [thread reply](https://github.com/elanthus/OSWorldTasks/pull/87#discussion_r3849840791) names the
+  in [PR #87](https://github.com/elanthus/PixelGym-OSWorld/pull/87#discussion_r3849730562); the
+  [thread reply](https://github.com/elanthus/PixelGym-OSWorld/pull/87#discussion_r3849840791) names the
   fix and its regression test. CodeRabbit is identified by the GitHub App author on that thread. The
   repository holds no CodeRabbit configuration of its own.
 - **Orchestrator review with an independent read-only pass.** In
-  [PR #155](https://github.com/elanthus/OSWorldTasks/pull/155#issuecomment-5557419773), this review
+  [PR #155](https://github.com/elanthus/PixelGym-OSWorld/pull/155#issuecomment-5557419773), this review
   showed that policy violations were lost when a CLI fault was classified. The
-  [follow-up](https://github.com/elanthus/OSWorldTasks/pull/155#issuecomment-5557506551) records the
+  [follow-up](https://github.com/elanthus/PixelGym-OSWorld/pull/155#issuecomment-5557506551) records the
   fixing commit and the rerun checks. It is distinct from both review bots.
 
 ### Defects that escaped
@@ -51,16 +51,16 @@ and were found later through backlog analysis or independent review:
 
 | Escaped defect | Later record | Fixing pull request |
 |---|---|---|
-| Reward-hacking evidence contained unconditional audit truths, while navigation remained expressible through visible browser chrome. | [Issue #95](https://github.com/elanthus/OSWorldTasks/issues/95) | [PR #156](https://github.com/elanthus/OSWorldTasks/pull/156) |
-| A non-ASCII CSRF token could raise `hmac.compare_digest` and return HTTP 500 instead of rejection. | [Issue #96](https://github.com/elanthus/OSWorldTasks/issues/96) | [PR #129](https://github.com/elanthus/OSWorldTasks/pull/129) |
-| Privileged environment diagnostics were passed into policy state. | [Issue #98](https://github.com/elanthus/OSWorldTasks/issues/98) | No fixing PR existed at this record's cutoff; the issue remained open. |
-| Repeated rollback could reactivate the build that had just been abandoned. | [Issue #99](https://github.com/elanthus/OSWorldTasks/issues/99) | [PR #131](https://github.com/elanthus/OSWorldTasks/pull/131) |
-| Fake widget geometry and keyboard behavior drifted from Chromium. | [Issue #94](https://github.com/elanthus/OSWorldTasks/issues/94) | [PR #151](https://github.com/elanthus/OSWorldTasks/pull/151) |
-| Browser evidence and the OSWorld guest used different renderer arguments. | [Issue #101](https://github.com/elanthus/OSWorldTasks/issues/101) | [PR #156](https://github.com/elanthus/OSWorldTasks/pull/156) |
-| In-flight panel requests had no retained worst-case spend hold. | [Issue #103](https://github.com/elanthus/OSWorldTasks/issues/103) | [PR #130](https://github.com/elanthus/OSWorldTasks/pull/130) |
-| Cross-phase summaries omitted unknown spend reservations and mixed enforcement conventions. | [Issue #104](https://github.com/elanthus/OSWorldTasks/issues/104) | [PR #133](https://github.com/elanthus/OSWorldTasks/pull/133) |
-| A guest frame was captured before page initialization even though every navigation check passed. | The late [PR #156 review finding](https://github.com/elanthus/OSWorldTasks/pull/156#issuecomment-5558082637) and [round follow-up](https://github.com/elanthus/OSWorldTasks/pull/156#issuecomment-5558229333) record the defect and corrected interpretation. | [PR #156](https://github.com/elanthus/OSWorldTasks/pull/156) (found and fixed in flight) |
-| CLI-fault handling erased independently detected policy violations. | The independent [PR #155 finding](https://github.com/elanthus/OSWorldTasks/pull/155#issuecomment-5557419773) and [fix record](https://github.com/elanthus/OSWorldTasks/pull/155#issuecomment-5557506551) preserve the distinction. | [PR #155](https://github.com/elanthus/OSWorldTasks/pull/155) (found and fixed in flight) |
+| Reward-hacking evidence contained unconditional audit truths, while navigation remained expressible through visible browser chrome. | [Issue #95](https://github.com/elanthus/PixelGym-OSWorld/issues/95) | [PR #156](https://github.com/elanthus/PixelGym-OSWorld/pull/156) |
+| A non-ASCII CSRF token could raise `hmac.compare_digest` and return HTTP 500 instead of rejection. | [Issue #96](https://github.com/elanthus/PixelGym-OSWorld/issues/96) | [PR #129](https://github.com/elanthus/PixelGym-OSWorld/pull/129) |
+| Privileged environment diagnostics were passed into policy state. | [Issue #98](https://github.com/elanthus/PixelGym-OSWorld/issues/98) | No fixing PR existed at this record's cutoff; the issue remained open. |
+| Repeated rollback could reactivate the build that had just been abandoned. | [Issue #99](https://github.com/elanthus/PixelGym-OSWorld/issues/99) | [PR #131](https://github.com/elanthus/PixelGym-OSWorld/pull/131) |
+| Fake widget geometry and keyboard behavior drifted from Chromium. | [Issue #94](https://github.com/elanthus/PixelGym-OSWorld/issues/94) | [PR #151](https://github.com/elanthus/PixelGym-OSWorld/pull/151) |
+| Browser evidence and the OSWorld guest used different renderer arguments. | [Issue #101](https://github.com/elanthus/PixelGym-OSWorld/issues/101) | [PR #156](https://github.com/elanthus/PixelGym-OSWorld/pull/156) |
+| In-flight panel requests had no retained worst-case spend hold. | [Issue #103](https://github.com/elanthus/PixelGym-OSWorld/issues/103) | [PR #130](https://github.com/elanthus/PixelGym-OSWorld/pull/130) |
+| Cross-phase summaries omitted unknown spend reservations and mixed enforcement conventions. | [Issue #104](https://github.com/elanthus/PixelGym-OSWorld/issues/104) | [PR #133](https://github.com/elanthus/PixelGym-OSWorld/pull/133) |
+| A guest frame was captured before page initialization even though every navigation check passed. | The late [PR #156 review finding](https://github.com/elanthus/PixelGym-OSWorld/pull/156#issuecomment-5558082637) and [round follow-up](https://github.com/elanthus/PixelGym-OSWorld/pull/156#issuecomment-5558229333) record the defect and corrected interpretation. | [PR #156](https://github.com/elanthus/PixelGym-OSWorld/pull/156) (found and fixed in flight) |
+| CLI-fault handling erased independently detected policy violations. | The independent [PR #155 finding](https://github.com/elanthus/PixelGym-OSWorld/pull/155#issuecomment-5557419773) and [fix record](https://github.com/elanthus/PixelGym-OSWorld/pull/155#issuecomment-5557506551) preserve the distinction. | [PR #155](https://github.com/elanthus/PixelGym-OSWorld/pull/155) (found and fixed in flight) |
 
 The last two rows were found and fixed inside the pull requests that introduced them, so no
 separate backlog issue exists. Issue #98 has no fixing PR in this record on purpose: at the cutoff
@@ -111,7 +111,7 @@ approval.
 | Layer | Permitted | Not implied |
 |---|---|---|
 | Agent-written change | Implement the scoped issue, add failure-mode tests, generate a new versioned artifact, and open a review-ready PR under the [working agreements](../AGENTS.md#5-working-agreements). | That the code is correct because an agent wrote it, or that a wider scope was authorized. |
-| Automated review | Inspect a PR and report actionable findings. The Claude reviewer is read-only and non-blocking. | That silence means no defect. The job tolerates reviewer failure, and CodeRabbit can be rate-limited, as in [PR #129](https://github.com/elanthus/OSWorldTasks/pull/129#issuecomment-5532055304). |
+| Automated review | Inspect a PR and report actionable findings. The Claude reviewer is read-only and non-blocking. | That silence means no defect. The job tolerates reviewer failure, and CodeRabbit can be rate-limited, as in [PR #129](https://github.com/elanthus/PixelGym-OSWorld/pull/129#issuecomment-5532055304). |
 | Deterministic checks | Enforce formatting and static rules and run the offline fast suite through CI and preflight. | Scientific validity, security completeness, visual correctness outside the tested conditions, or a milestone verdict. |
 | Human gate | Decide scope changes, milestone gates, provider and cloud spend, paid model calls, and public claims, as listed in [`AGENTS.md`](../AGENTS.md#4-human-gates--stop-and-ask). | Approval by silence. Agents report raw results and stop at these points. |
 
@@ -133,7 +133,7 @@ Unicode case had no test until issue #96 required a rejection matrix.
 **Automated review as the approval gate.** Rejected. The named reviewers found real defects but
 also passed changes later covered by the escaped-defect backlog: `claude[bot]` reported no
 high-confidence issues on the rollback rewrite in
-[PR #22](https://github.com/elanthus/OSWorldTasks/pull/22#issuecomment-5301594146), which issue #99
+[PR #22](https://github.com/elanthus/PixelGym-OSWorld/pull/22#issuecomment-5301594146), which issue #99
 later covered. Automated review produces falsifiable findings, not a security or scientific
 sign-off.
 
@@ -149,11 +149,11 @@ deterministic checks, and the human decision. Generated history counts replace u
 productivity claims.
 
 The costs are real. Review can churn through several heads, as in
-[PR #31](https://github.com/elanthus/OSWorldTasks/pull/31#issuecomment-5303651791) and the long
-[PR #87 conversation](https://github.com/elanthus/OSWorldTasks/pull/87). Large changes raise
+[PR #31](https://github.com/elanthus/PixelGym-OSWorld/pull/31#issuecomment-5303651791) and the long
+[PR #87 conversation](https://github.com/elanthus/PixelGym-OSWorld/pull/87). Large changes raise
 reviewer load and the chance that one fix introduces another. The grounding package accumulated
 experiment-specific runners and scripts;
-[issue #111](https://github.com/elanthus/OSWorldTasks/issues/111) records the duplicated calibration
+[issue #111](https://github.com/elanthus/PixelGym-OSWorld/issues/111) records the duplicated calibration
 surface and proposes a versioned, manifest-driven consolidation that leaves frozen evidence alone.
 
 Overclaiming evidence remains a primary failure mode. The hard-coded audit truths in issue #95, the
@@ -170,7 +170,7 @@ judgment is still needed to challenge the measurement, the threat model, and the
   diagnostics are built. Issue #98 was open at this record's cutoff and was closed on 2026-09-07.
 - Evidence claims read a stored result that carries provenance. Report generators never execute
   the check they report, and a hard-coded boolean does not count as evidence
-  ([PR #156 review](https://github.com/elanthus/OSWorldTasks/pull/156#discussion_r3943508362)).
+  ([PR #156 review](https://github.com/elanthus/PixelGym-OSWorld/pull/156#discussion_r3943508362)).
 - Tests target the actual readiness and mutation boundary, not a stand-in such as navigation
   chrome, stable intermediate pixels, or reward that eventually stays at zero. Adversarial cases
   for Unicode, duplicate fields, rollback lineage, concurrent reservations, interruption, and
